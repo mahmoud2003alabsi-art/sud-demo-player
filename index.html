@@ -520,6 +520,14 @@ const DEMOS = [
     author: 'HaMsY', downloads: 0,
     players: ['alynutz', 'CriS', 'Praz', 'HiroimPLS', 'AlmogHyper', 'MoHHHaMeD', 'alekzander', 'Borz', 'MATEIUUUUTSSSS', 'Luffy`', 'Fps', 'Arghy', 'Dumu', 'Emrys', 'nim :)', 'nepo_', 'hNr^Patrik', "BRATAN'BONZAI", 'HaMsY'],
   },
+  {
+    id: null,
+    file: 'lufy.dem',
+    player: 'Luffy`', reason: 'Wallhack', server: 'PUBLIC',
+    map: 'de_dust2_3x3', duration: 699, sizeMB: 26.0, date: '2026-11-28',
+    author: 'HaMsY', downloads: 0,
+    players: ['Leron Ixtar', 'Kirel Vornak', 'Deyran Korvin', 'jimmy yutube peru', 'kipiu', 'TwisT', '-=`B.U.G`=-Pepsy', 'HaMsY', 'SchutzStaffel', 'Laith', '<BCS16> MR Counter Strike', 'ciruzzo', 'Luffy`', 'Meta', 'Q4@', 'Deadman_from_Odessa', 'SAO', 'cCr', 'xtjq', 'Cristi2', 'SORALUCE', 'Sunt Cret', 'Unikov', 'RoLLeR'],
+  },
 ]
 
 const fmtTime = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`
@@ -547,7 +555,7 @@ for (const d of DEMOS) {
         <button class="btn play-now" data-watch="${d.file}">
           <i class="fas fa-play"></i> شغّل الديمو
         </button>
-        <a class="btn" href="https://sudnation.ro/test/demo-download.php?id=${d.id}" download>
+        <a class="btn" href="${d.id ? 'https://sudnation.ro/test/demo-download.php?id=' + d.id : R2_BASE + d.file}" download>
           <i class="fas fa-download"></i> .dem
         </a>
       </div>
