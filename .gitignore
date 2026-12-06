@@ -1,0 +1,2 @@
+# ملفات الديمو تُخزَّن في Cloudflare R2 فقط (bucket sud-demos) — لا تُرفع للمستودع
+*.dem
