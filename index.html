@@ -304,6 +304,54 @@ button.btn.play-now:hover { filter: brightness(1.1); }
   border: 1px solid var(--border);
   background: #030712;
 }
+
+/* ===== HUD داخل المشهد (بأسلوب CS — بيانات حقيقية من الديمو فقط) ===== */
+.viewer-wrap { position: relative; }
+.cs-hud {
+  position: absolute; left: 0; right: 0; bottom: 56px; z-index: 6;
+  display: none; direction: ltr; pointer-events: none;
+  justify-content: center; align-items: flex-end;
+  font-family: "Exo 2", "Segoe UI", Tahoma, sans-serif;
+}
+.cs-hud.on { display: flex; }
+.cs-hud-card {
+  display: flex; align-items: center; gap: 16px;
+  background: linear-gradient(180deg, rgba(13,17,23,.90), rgba(13,17,23,.76));
+  border: 1px solid rgba(255,255,255,.14);
+  border-bottom: 2px solid var(--cs-team, #6a9bd8);
+  padding: 8px 20px; border-radius: 6px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+.cs-hud-team {
+  min-width: 54px; text-align: center; border: 1px solid var(--cs-team, #6a9bd8);
+  border-radius: 4px; padding: 5px 8px; background: rgba(0,0,0,.4);
+}
+.cs-hud-team b { display: block; font-size: 18px; line-height: 1.05; color: var(--cs-team, #6a9bd8); letter-spacing: 1px; }
+.cs-hud-team span { display: block; font-size: 7.5px; color: #aab3c0; letter-spacing: 1.5px; margin-top: 3px; white-space: nowrap; }
+.cs-hud-name { font-size: 15px; font-weight: 800; color: #f3f5f8; text-shadow: 0 1px 2px #000; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.cs-hud-sub { font-size: 8.5px; color: #8b93a3; letter-spacing: 2.5px; text-transform: uppercase; }
+.cs-hud-weapon {
+  font-size: 21px; font-weight: 800; letter-spacing: 2px; color: #e8b93d; white-space: nowrap; text-align: center;
+  text-shadow: 0 0 16px rgba(232,185,61,.35), 0 1px 2px #000;
+  border-right: 1px solid rgba(255,255,255,.14); border-left: 1px solid rgba(255,255,255,.14);
+  padding: 2px 18px; min-width: 96px; direction: ltr;
+}
+.cs-hud-kd { text-align: center; min-width: 64px; }
+.cs-hud-kd b { font-size: 19px; font-weight: 800; color: #f3f5f8; font-variant-numeric: tabular-nums; }
+.cs-hud-kd b i { color: #5b636f; font-style: normal; padding: 0 2px; }
+.cs-hud-kd > span { display: block; font-size: 8.5px; color: #8b93a3; letter-spacing: 2.5px; }
+.cs-hud-rounds {
+  position: absolute; left: 0; right: 0; top: 10px; z-index: 6; text-align: center; pointer-events: none; display: none; direction: ltr;
+}
+.cs-hud-rounds.on { display: block; }
+.cs-hud-rounds-inner {
+  display: inline-flex; gap: 12px; align-items: center;
+  background: rgba(13,17,23,.72); border: 1px solid rgba(255,255,255,.12); border-radius: 4px;
+  padding: 3px 16px; font-family: "Exo 2", sans-serif; font-size: 12px; color: #cfd6df; letter-spacing: 2px;
+}
+.cs-hud-rounds-inner b.t { color: #eccb5d; font-variant-numeric: tabular-nums; }
+.cs-hud-rounds-inner b.ct { color: #6a9bd8; font-variant-numeric: tabular-nums; }
+.cs-hud-rounds-inner em { font-style: normal; color: #5b636f; }
 .viewer-note {
   color: var(--muted); font-size: .84em;
   margin-top: 10px;
@@ -473,7 +521,18 @@ footer a { color: var(--gold); }
       </div>
     </div>
     <div class="modal-body">
-      <div class="replay-slot" id="replaySlot"></div>
+      <div class="viewer-wrap">
+        <div class="replay-slot" id="replaySlot"></div>
+        <div class="cs-hud" id="csHud" aria-hidden="true">
+          <div class="cs-hud-card" id="csHudCard">
+            <div class="cs-hud-team"><b id="csHudTeam">?</b><span id="csHudTeamName">TEAM</span></div>
+            <div><div class="cs-hud-name" id="csHudName">—</div><div class="cs-hud-sub">اللاعب المتابع</div></div>
+            <div class="cs-hud-weapon" id="csHudWeapon">—</div>
+            <div class="cs-hud-kd"><b><span id="csHudFrags">0</span><i>/</i><span id="csHudDeaths">0</span></b><span>K / D</span></div>
+          </div>
+        </div>
+        <div class="cs-hud-rounds" id="csRounds" aria-hidden="true"><div class="cs-hud-rounds-inner"><b class="t">T <span id="csRoundT">0</span></b><em>:</em><b class="ct"><span id="csRoundCT">0</span> CT</b></div></div>
+      </div>
       <p class="loading-hint" id="loadHint">جارٍ تحميل الديمو وتحليله… (23MB قد تستغرق بضع ثوانٍ)</p>
       <p class="viewer-note">
         التحكم: <b>سحب الفأرة</b> لتدوير الكاميرا · <b>العجلة</b> للتقريب · <b>مفاتيح 1-9</b> لمتابعة لاعب ·
@@ -563,6 +622,106 @@ for (const d of DEMOS) {
   grid.appendChild(card)
 }
 
+/* ===== HUD بأسلوب CS داخل المشهد ===== */
+/* ملاحظة: ملفات الديمو (HLTV) لا تحمل HP/الدرع/السلاح-الذخيرة للاعبين — تُسجَّل فقط في clientdata للاعب المحلي بسجلات POV.
+   لذا يعرض هذا الـ HUD ما هو مسجّل فعلًا: الفريق، الاسم، السلاح الحالي (من weaponmodel)، القتل/الموت، والجولات. */
+const CS_WEAPONS = {
+  ak47: 'AK-47', m4a1: 'M4A1', awp: 'AWP', deagle: 'Desert Eagle', glock18: 'Glock-18', usp: 'USP',
+  p228: 'P228', fiveseven: 'Five-SeveN', elite: 'Dual Berettas', xm1014: 'XM1014', m3: 'M3 Super90',
+  mp5n: 'MP5-Navy', mac10: 'MAC-10', tmp: 'TMP', ump45: 'UMP-45', p90: 'P90', m249: 'M249',
+  g3sg1: 'G3SG1', sg550: 'SG550', sg552: 'SG552', famas: 'FAMAS', galil: 'Galil', aug: 'AUG', scout: 'Scout',
+  knife: 'سكين', c4: 'C4', hegrenade: 'HE Grenade', flashbang: 'Flashbang', smokegrenade: 'Smoke Grenade',
+}
+const CS_TEAMS = {
+  1: { code: 'T', name: 'TERRORISTS', color: '#eccb5d' },
+  2: { code: 'CT', name: 'COUNTER-TERRORISTS', color: '#6a9bd8' },
+}
+const CS_T_WINS = new Set(['Terrorists win', 'Target bombed', 'Terrorists Escaped', 'Terrorists escaped', 'VIP assassinated', 'VIP Assassinated', 'Hostages not rescued', 'Hostages Not Rescued'])
+const CS_CT_WINS = new Set(['Counter-Terrorists win', 'Target saved', 'Bomb defused', 'VIP escaped', 'VIP Escaped', 'Escape prevented', 'CTs prevent escape', 'All Hostages Rescued', 'All hostages rescued'])
+let hudTimer = null
+
+function csWeaponName(models, weaponmodel) {
+  const idx = Math.round(Number(weaponmodel) || 0)
+  const path = (models && idx ? models.get(idx) : '') || ''
+  const base = path.split('/').pop().replace(/\.mdl$/i, '').replace(/^[wpv]_/i, '').toLowerCase()
+  return CS_WEAPONS[base] || (base ? base.toUpperCase().slice(0, 16) : '—')
+}
+
+function stopCsHud() {
+  if (hudTimer) { clearInterval(hudTimer); hudTimer = null }
+  document.getElementById('csHud')?.classList.remove('on')
+  document.getElementById('csRounds')?.classList.remove('on')
+}
+
+function setupCsHud(viewer) {
+  stopCsHud()
+  const hud = document.getElementById('csHud')
+  const roundsEl = document.getElementById('csRounds')
+  if (!hud || !roundsEl) return
+  const elTeam = document.getElementById('csHudTeam')
+  const elTeamName = document.getElementById('csHudTeamName')
+  const elName = document.getElementById('csHudName')
+  const elWeapon = document.getElementById('csHudWeapon')
+  const elFrags = document.getElementById('csHudFrags')
+  const elDeaths = document.getElementById('csHudDeaths')
+  const elRoundT = document.getElementById('csRoundT')
+  const elRoundCT = document.getElementById('csRoundCT')
+
+  const update = () => {
+    const replay = viewer.replay
+    if (!replay) return
+    const t = viewer.currentTime
+    const followSlot = viewer.viewer ? viewer.viewer.followSlot : null
+    const mode = (viewer.ui && viewer.ui.mode && viewer.ui.mode.value) || 'eye'
+    const player = replay.players.find(pl => pl.slot === followSlot)
+
+    /* الجولات تظهر دائمًا أثناء التشغيل */
+    let tw = 0, ctw = 0
+    for (const r of replay.rounds) {
+      if (r.time > t) break
+      if (CS_T_WINS.has(r.label)) tw++
+      else if (CS_CT_WINS.has(r.label)) ctw++
+    }
+    elRoundT.textContent = String(tw)
+    elRoundCT.textContent = String(ctw)
+    roundsEl.classList.add('on')
+
+    if (!player || mode === 'free') { hud.classList.remove('on'); return }
+
+    /* السلاح الحالي من weaponmodel في مسار اللاعب */
+    let weapon = '—'
+    try {
+      const i = player.track.indexAt(t)
+      if (i >= 0) weapon = csWeaponName(replay.models, player.track.valueAt(i, 9))
+    } catch {}
+
+    /* القتل/الموت حتى اللحظة t — الأسماء في أحداث القتل قد تكون الاسم الأصلي أو «Player <slot>»
+       (إذا حذف الـ parser سجل userinfo مؤقتًا)، لذا نطابق الاسم وبدائله معًا */
+    const aliases = [player.name, 'Player ' + player.slot]
+    let frags = 0, deaths = 0
+    for (const k of replay.kills) {
+      if (k.time > t) break
+      if (k.attacker === aliases[0] || k.attacker === aliases[1]) frags++
+      if (k.victim === aliases[0] || k.victim === aliases[1]) deaths++
+    }
+
+    const team = CS_TEAMS[player.team] || { code: '—', name: 'UNASSIGNED', color: '#9aa3af' }
+    elTeam.textContent = team.code
+    elTeamName.textContent = team.name
+    elName.textContent = player.name
+    elName.style.color = team.color
+    document.getElementById('csHudCard')?.style.setProperty('--cs-team', team.color)
+    elWeapon.textContent = weapon
+    elFrags.textContent = String(frags)
+    elDeaths.textContent = String(deaths)
+    hud.classList.add('on')
+  }
+
+  viewer.on('followchange', update)
+  hudTimer = setInterval(update, 200)
+  update()
+}
+
 /* ===== إدارة المشاهد (viewer) ===== */
 const modal = document.getElementById('viewerModal')
 const slot = document.getElementById('replaySlot')
@@ -582,6 +741,7 @@ function openViewer(demoUrl, demoTitle) {
     mode: 'eye',
     autoplay: false,
   })
+  setupCsHud(currentViewer)
   currentViewer.on('ready', () => {
     hint.style.display = 'none'
     // المودال قد يكون مغلقًا عند الإنشاء — أجبر إعادة قياس الحجم بعد الظهور
@@ -594,6 +754,7 @@ function openViewer(demoUrl, demoTitle) {
 }
 
 function closeModal() {
+  stopCsHud()
   if (currentViewer) { currentViewer.destroy(); currentViewer = null }
   slot.replaceChildren()
   modal.classList.remove('open')
