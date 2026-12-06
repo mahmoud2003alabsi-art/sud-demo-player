@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 1.6 × Xash3D — SUD Demo Player</title>
+<meta name="description" content="تشغيل ديموهات CS 1.6 بالمحرك الأصلي (Xash3D-FWGS) داخل المتصفح — Base Game + cstrike من ملفات HLDS الرسمية">
+<style>
+  :root {
+    --bg: #0b0e13;
+    --panel: #12161d;
+    --panel2: #171c25;
+    --card: #1c222d;
+    --line: #262d3a;
+    --text: #e6e9ee;
+    --muted: #8b93a3;
+    --green: #22c55e;
+    --green2: #16a34a;
+    --gold: #eab308;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; overflow: hidden; }
+
+  /* ===== شاشة البداية ===== */
+  #start-screen {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0;
+    background:
+      radial-gradient(1000px 500px at 50% -10%, rgba(34,197,94,.12), transparent 60%),
+      radial-gradient(800px 400px at 50% 110%, rgba(234,179,8,.07), transparent 60%),
+      var(--bg);
+    padding: 24px; text-align: center; transition: opacity .4s;
+  }
+  #start-screen.hidden { opacity: 0; pointer-events: none; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--green);
+    border: 1px solid rgba(34,197,94,.35); background: rgba(34,197,94,.08);
+    padding: 6px 16px; border-radius: 999px; margin-bottom: 18px; letter-spacing: .5px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+
+  h1 { font-size: clamp(22px, 4vw, 34px); font-weight: 800; margin-bottom: 6px; }
+  h1 .x { color: var(--gold); }
+  .sub { color: var(--muted); font-size: 14px; max-width: 560px; line-height: 1.9; }
+  .demo-chip {
+    margin-top: 10px; font-family: Consolas, monospace; font-size: 13px; color: var(--gold);
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 18px; direction: ltr;
+  }
+
+  .facts { display: flex; gap: 10px; margin: 20px 0 6px; flex-wrap: wrap; justify-content: center; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; min-width: 128px; }
+  .fact b { display: block; font-size: 15px; color: var(--text); }
+  .fact span { font-size: 11px; color: var(--muted); }
+
+  #start-btn {
+    margin-top: 14px; font-size: 18px; font-weight: 800; color: #052e12;
+    background: linear-gradient(180deg, var(--green), var(--green2));
+    border: 0; border-radius: 12px; padding: 16px 64px; cursor: pointer;
+    box-shadow: 0 10px 40px rgba(34,197,94,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    transition: transform .15s, box-shadow .15s;
+  }
+  #start-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 54px rgba(34,197,94,.45), inset 0 1px 0 rgba(255,255,255,.4); }
+  #start-btn:disabled { opacity: .55; cursor: default; }
+
+  .hint { margin-top: 12px; font-size: 12px; color: var(--muted); max-width: 520px; line-height: 1.9; }
+  .hint a { color: var(--green); text-decoration: none; border-bottom: 1px dashed rgba(34,197,94,.5); }
+  .warn { color: var(--gold); }
+
+  /* ===== التقدم ===== */
+  #progress-wrap { width: min(560px, 92vw); margin-top: 22px; display: none; }
+  #progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; direction: ltr; font-family: Consolas, monospace; }
+  #progress-bar { height: 12px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  #progress-fill { height: 100%; width: 0%; border-radius: 999px;
+    background: repeating-linear-gradient(45deg, var(--green) 0 12px, #4ade80 12px 24px);
+    transition: width .15s linear; }
+
+  /* ===== الخطأ ===== */
+  #error-box {
+    display: none; margin-top: 18px; max-width: 560px; font-size: 13px; color: #fecaca;
+    background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4); border-radius: 10px; padding: 12px 16px; line-height: 1.8; text-align: right;
+  }
+  #retry-btn { display: none; margin-top: 10px; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 8px 22px; cursor: pointer; font-size: 13px; }
+
+  /* ===== الكانفاس ===== */
+  #xash-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #000; outline: none; z-index: 5; }
+
+  #back-btn {
+    position: fixed; top: 12px; right: 12px; z-index: 30; display: none;
+    background: rgba(11,14,19,.72); border: 1px solid var(--line); color: var(--text);
+    padding: 8px 18px; border-radius: 8px; text-decoration: none; font-size: 13px; backdrop-filter: blur(6px);
+  }
+  #back-btn:hover { border-color: var(--green); color: var(--green); }
+
+  /* ===== سجل المحرك ===== */
+  #log-toggle { position: fixed; bottom: 12px; left: 12px; z-index: 30; display: none; background: rgba(11,14,19,.72);
+    border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 14px; font-size: 11px; cursor: pointer; }
+  #log-box {
+    position: fixed; bottom: 46px; left: 12px; z-index: 30; width: min(520px, 92vw); max-height: 180px;
+    overflow: auto; display: none; direction: ltr; text-align: left;
+    background: rgba(6,8,11,.85); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font: 11px/1.6 Consolas, monospace; color: #9fe8b4; white-space: pre-wrap; display: none;
+  }
+  #log-box.open { display: block; }
+
+  #clear-cache { position: fixed; bottom: 12px; right: 12px; z-index: 30; background: none; border: none;
+    color: var(--muted); font-size: 11px; cursor: pointer; text-decoration: underline; display: none; }
+  #clear-cache:hover { color: var(--red); }
+
+  @media (max-width: 640px) {
+    .facts { gap: 6px } .fact { min-width: 100px; padding: 8px 10px }
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة البداية -->
+<div id="start-screen">
+  <div class="badge"><span class="dot"></span> XASH3D-FWGS · محرك GoldSrc مفتوح المصدر (GPL)</div>
+  <h1>Counter-Strike <span class="x">1.6</span> — بالكامل داخل المتصفح</h1>
+  <p class="sub">تشغيل ديموهات الموقع بمحرك اللعبة الحقيقي نفسه: نفس الرندر، نفس الـ HUD، نفس الأسلحة والأصوات — وليس نسخة معاد بناؤها. الملفات تُنقل إلى الذاكرة مرة واحدة ثم تُحفظ في المتصفح للزيارات القادمة.</p>
+  <div class="demo-chip" id="demo-chip">demo.dem</div>
+
+  <div class="facts">
+    <div class="fact"><b id="fact-size">~251 MB</b><span>ملفات عبر R2 (تُحفظ بعد أول تحميل)</span></div>
+    <div class="fact"><b>WebGL2</b><span>يلزم دعم WebGL2 في المتصفح</span></div>
+    <div class="fact"><b id="fact-ram">≥ 8 GB RAM</b><span>الجهاز المحمول/الضعيف ينتقل للخفيفة تلقائيًا</span></div>
+  </div>
+
+  <button id="start-btn">▶ ابدأ اللعبة</button>
+
+  <div id="progress-wrap">
+    <div id="progress-label"><span id="progress-text">…</span><span id="progress-bytes">0 / 0 MB</span></div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+  </div>
+
+  <div id="error-box"></div>
+  <button id="retry-btn">↻ إعادة المحاولة</button>
+
+  <p class="hint">
+    <span class="warn">ملاحظة:</span> اللعبة كاملة من ملفات HLDS الرسمية (Valve) مرفوعة على R2 — لا تُحمَّل أي ملفات من سيرفرات خارجية.<br>
+    داخل اللعبة: <b>ESC</b> للقائمة · <b>~</b> للكونسول · اكتب <b>quit</b> للخروج · الماوس يُقفل على الشاشة بعد النقر.<br>
+    <span id="pkg-note">الحزمة الكاملة (كل الخرائط والملفات الرسمية)</span><br>
+    <a id="pkg-switch" href="#">التبديل إلى النسخة الخفيفة (~44MB)</a> · <a href="./index.html">← رجوع إلى sud-demo-player</a>
+  </p>
+</div>
+
+<!-- الكانفاس (المحرك) -->
+<canvas id="xash-canvas" tabindex="0"></canvas>
+
+<!-- أدوات فوق اللعبة -->
+<a id="back-btn" href="./index.html">✕ رجوع للموقع</a>
+<button id="log-toggle">☰ سجل المحرك</button>
+<pre id="log-box"></pre>
+<button id="clear-cache">مسح الملفات المحفوظة</button>
+
+<script type="module">
+import { Xash3D } from './xash3d/index.js'
+import { Unzip, UnzipInflate } from './xash3d/fflate.js'
+
+/* ================= الإعدادات ================= */
+const R2 = 'https://pub-2ffc9d32c3f744a5995184f384d512d3.r2.dev'
+const BUNDLE_URL = `${R2}/assets/xash/bundle.zip`
+const BUNDLE_SIZE = 45061682
+const VALVE_URL = `${R2}/assets/xash/valve.zip`
+const VALVE_SIZE = 118373053
+const CSTRIKE_URL = `${R2}/assets/xash/cstrike.zip`
+const CSTRIKE_SIZE = 143598426
+const FULL_TOTAL = VALVE_SIZE + CSTRIKE_SIZE
+const MAP_URL = (map) => `${R2}/assets/maps/${encodeURIComponent(map)}.bsp`
+const DB_NAME = 'sud-xash-cache'
+const DB_VERSION = 2
+const BUNDLE_KEY = 'bundle-zip-v3'
+const VALVE_KEY = 'valve-zip-v1'
+const CSTRIKE_KEY = 'cstrike-zip-v1'
+
+/* اسم الديمو من الرابط — حماية من path traversal */
+const rawFile = new URLSearchParams(location.search).get('file') || 'lufy.dem'
+const demoFile = /^[A-Za-z0-9._-]{1,64}\.dem$/.test(rawFile) ? rawFile : 'lufy.dem'
+const demoBase = demoFile.replace(/\.dem$/i, '')
+const demoURL = `${R2}/demos/${demoFile}`
+const rawMap = new URLSearchParams(location.search).get('map') || 'de_dust2_3x3'
+const mapName = /^[A-Za-z0-9._-]{1,48}$/.test(rawMap) ? rawMap : 'de_dust2_3x3'
+
+/* اختيار الحزمة: كاملة (251MB) افتراضيًا — خفيفة (~44MB) تلقائيًا للأجهزة < 4GB، أو يدويًا عبر ?pkg=full|lite */
+const params = new URLSearchParams(location.search)
+const pkgParam = (params.get('pkg') || '').toLowerCase()
+const deviceMem = Number(navigator.deviceMemory) || 0
+const chosenPkg = (pkgParam === 'full' || pkgParam === 'lite')
+  ? pkgParam
+  : (deviceMem && deviceMem < 4 ? 'lite' : 'full')
+const PKG_INFO = {
+  full: { label: 'الحزمة الكاملة', size: FULL_TOTAL, sizeText: '~251', cacheText: '~251MB' },
+  lite: { label: 'الحزمة الخفيفة', size: BUNDLE_SIZE, sizeText: '~44', cacheText: '~44MB' },
+}
+const pkgInfo = PKG_INFO[chosenPkg]
+
+/* ================= عناصر الصفحة ================= */
+const $ = (id) => document.getElementById(id)
+const startScreen = $('start-screen')
+const startBtn = $('start-btn')
+const demoChip = $('demo-chip')
+const progressWrap = $('progress-wrap')
+const progressFill = $('progress-fill')
+const progressText = $('progress-text')
+const progressBytes = $('progress-bytes')
+const errorBox = $('error-box')
+const retryBtn = $('retry-btn')
+const canvas = $('xash-canvas')
+const backBtn = $('back-btn')
+const logToggle = $('log-toggle')
+const logBox = $('log-box')
+const clearCacheBtn = $('clear-cache')
+
+demoChip.textContent = demoFile
+
+/* ================= سجل المحرك ================= */
+const LOG_MAX = 150
+const logLines = []
+function logEngine(line) {
+  if (!line) return
+  logLines.push(String(line))
+  if (logLines.length > LOG_MAX) logLines.shift()
+  logBox.textContent = logLines.join('\n')
+  logBox.scrollTop = logBox.scrollHeight
+}
+logToggle.addEventListener('click', () => logBox.classList.toggle('open'))
+
+/* ================= IndexedDB cache ================= */
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION)
+    req.onupgradeneeded = () => { req.result.createObjectStore('zips') }
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+}
+async function idbGet(key) {
+  try {
+    const db = await idbOpen()
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('zips', 'readonly')
+      const req = tx.objectStore('zips').get(key)
+      req.onsuccess = () => resolve(req.result ?? null)
+      req.onerror = () => reject(req.error)
+    })
+  } catch { return null }
+}
+async function idbSet(key, value) {
+  try {
+    const db = await idbOpen()
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('zips', 'readwrite')
+      tx.objectStore('zips').put(value, key)
+      tx.oncomplete = resolve
+      tx.onerror = () => reject(tx.error)
+    })
+  } catch (e) { console.warn('cache write failed:', e) }
+}
+async function idbClear() {
+  const db = await idbOpen()
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('zips', 'readwrite')
+    tx.objectStore('zips').clear()
+    tx.oncomplete = resolve
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
+/* عرض الحزمة المختارة + رابط التبديل اليدوي */
+const otherPkg = chosenPkg === 'full' ? 'lite' : 'full'
+const switchParams = new URLSearchParams(location.search)
+switchParams.set('pkg', otherPkg)
+$('fact-size').textContent = pkgInfo.sizeText + ' MB'
+$('fact-ram').textContent = chosenPkg === 'full' ? '≥ 8 GB RAM' : 'تعمل على أجهزة ضعيفة'
+$('pkg-note').textContent = chosenPkg === 'full'
+  ? 'الحزمة الكاملة (كل خرائط وملفات CS 1.6 الرسمية)'
+  : 'النسخة الخفيفة (الخرائط الأكثر شيوعًا فقط)'
+$('pkg-switch').textContent = chosenPkg === 'full'
+  ? 'الجهاز ضعيف؟ استخدم النسخة الخفيفة (~44MB)'
+  : 'جهازك قوي؟ استخدم الحزمة الكاملة (~251MB)'
+$('pkg-switch').href = './game.html?' + switchParams.toString()
+clearCacheBtn.textContent = `مسح الملفات المحفوظة (${pkgInfo.cacheText})`
+
+clearCacheBtn.addEventListener('click', async () => {
+  await idbClear()
+  clearCacheBtn.textContent = '✓ انمسحت الذاكرة — سيُعاد التحميل بالمرة القادمة'
+  setTimeout(() => (clearCacheBtn.textContent = `مسح الملفات المحفوظة (${pkgInfo.cacheText})`), 2500)
+})
+
+/* ================= التحميل مع التقدم ================= */
+async function fetchWithProgress(url, onProgress) {
+  const resp = await fetch(url)
+  if (!resp.ok) throw new Error(`تعذر تحميل الملف: HTTP ${resp.status} — ${url}`)
+  const total = Number(resp.headers.get('content-length')) || 0
+  const reader = resp.body.getReader()
+  const chunks = []
+  let loaded = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    loaded += value.byteLength
+    onProgress(loaded, total)
+  }
+  const out = new Uint8Array(loaded)
+  let at = 0
+  for (const c of chunks) { out.set(c, at); at += c.byteLength }
+  return out.buffer
+}
+
+const fmtMB = (bytes) => (bytes / 1024 / 1024).toFixed(1)
+
+async function loadBundle(onPhase) {
+  const cached = await idbGet(BUNDLE_KEY)
+  if (cached) {
+    logEngine('cache hit: bundle.zip')
+    onPhase(1, 1)
+    return cached
+  }
+  const buf = await fetchWithProgress(BUNDLE_URL, (loaded, total) => onPhase(loaded, total))
+  idbSet(BUNDLE_KEY, buf) // بدون انتظار — لا تعطل الانطلاق
+  return buf
+}
+
+/* الحزمة الكاملة: valve.zip ثم cstrike.zip — تحميل وفك تسلسلي لتقليل ذروة الذاكرة */
+async function loadFullPackage(xash, onPhase) {
+  const parts = [
+    { url: VALVE_URL, size: VALVE_SIZE, key: VALVE_KEY, label: 'valve (Base Game)' },
+    { url: CSTRIKE_URL, size: CSTRIKE_SIZE, key: CSTRIKE_KEY, label: 'cstrike' },
+  ]
+  let done = 0
+  for (const part of parts) {
+    let buf = await idbGet(part.key)
+    if (buf) {
+      logEngine('cache hit: ' + part.key)
+      onPhase(done + part.size, FULL_TOTAL, part.label)
+    } else {
+      buf = await fetchWithProgress(part.url, (loaded) => onPhase(done + loaded, FULL_TOTAL, part.label))
+      idbSet(part.key, buf) // بدون انتظار
+    }
+    progressText.textContent = `فك ضغط ${part.label}…`
+    await unpackStreaming(xash, buf, part.label, (n) => {
+      progressText.textContent = `فك ضغط ${part.label}… ${n} ملف`
+    })
+    buf = null // حرر الـ zip من الذاكرة بعد الفك
+    done += part.size
+    onPhase(done, FULL_TOTAL, part.label)
+  }
+}
+
+/* ================= فك الضغط التدفقي وكتابة نظام الملفات ================= */
+/* يبث ملفًا ملفًا بدل unzipSync: يبقى في الذاكرة فقط الملف الحالي، وليس كامل الأرشيف */
+function unpackStreaming(xash, zipBuffer, label, onCount) {
+  const base = '/rodir/'
+  try { xash.em.FS.mkdirTree(base) } catch { /* موجود مسبقًا */ }
+  return new Promise((resolve, reject) => {
+    let n = 0, pending = 0, failed = false
+    const fail = (e) => { if (!failed) { failed = true; reject(e instanceof Error ? e : new Error(String(e))) } }
+    const done = () => { if (pending === 0 && !failed) resolve(n) }
+    const uz = new Unzip((file) => {
+      pending++
+      const name = file.name
+      const slash = name.lastIndexOf('/')
+      try { if (slash > 0) xash.em.FS.mkdirTree(base + name.substring(0, slash)) } catch { /* موجود مسبقًا */ }
+      if (name.endsWith('/')) { n++; pending--; done(); return }
+      const chunks = []
+      file.ondata = (err, chunk, final) => {
+        if (err) { fail(err); return }
+        if (chunk && chunk.length) chunks.push(chunk)
+        if (final) {
+          try {
+            let total = 0
+            for (const c of chunks) total += c.length
+            const content = new Uint8Array(total)
+            let at = 0
+            for (const c of chunks) { content.set(c, at); at += c.length }
+            xash.em.FS.writeFile(base + name, content)
+          } catch (e) { fail(e); return }
+          chunks.length = 0
+          n++; pending--
+          if (onCount) onCount(n, null, label)
+          done()
+        }
+      }
+      try { file.start() } catch (e) { fail(e) }
+    })
+    uz.register(UnzipInflate)
+    /* ادفع الأرشيف على دفعات 1MB — دفع الملف كله دفعة واحدة يتجاوز سعة المكدس (استدعاء متكرر لكل ملف) */
+    try {
+      const bytes = new Uint8Array(zipBuffer)
+      const CHUNK = 1024 * 1024
+      for (let off = 0; off < bytes.length; off += CHUNK) {
+        const end = Math.min(off + CHUNK, bytes.length)
+        uz.push(bytes.subarray(off, end), end === bytes.length)
+        if (failed) return
+      }
+    } catch (e) {
+      fail(e)
+      return
+    }
+    done()
+  })
+}
+
+/* ================= التشغيل ================= */
+async function start() {
+  startBtn.disabled = true
+  errorBox.style.display = 'none'
+  retryBtn.style.display = 'none'
+  progressWrap.style.display = 'block'
+  clearCacheBtn.style.display = 'inline-block'
+
+  try {
+    /* 1) تحميل الديمو والخريطة (صغار) */
+    progressText.textContent = `تحميل الديمو ${demoFile}…`
+    const demoResp = await fetch(demoURL)
+    if (!demoResp.ok) throw new Error(`تعذر تحميل الديمو: HTTP ${demoResp.status}`)
+    const demoBytes = new Uint8Array(await demoResp.arrayBuffer())
+    logEngine(`demo loaded: ${demoFile} (${demoBytes.length} bytes)`)
+
+    progressText.textContent = `تحميل الخريطة ${mapName}.bsp…`
+    const mapResp = await fetch(MAP_URL(mapName))
+    if (!mapResp.ok) throw new Error(`تعذر تحميل الخريطة: HTTP ${mapResp.status}`)
+    const mapBytes = new Uint8Array(await mapResp.arrayBuffer())
+    logEngine(`map loaded: ${mapName}.bsp (${mapBytes.length} bytes)`)
+
+    /* 2) إقلاع المحرك */
+    progressText.textContent = 'تشغيل المحرك…'
+    progressFill.style.width = '15%'
+
+    /* حجم الكانفاس على كامل الشاشة */
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+
+    const xash = new Xash3D({
+      canvas,
+      module: {
+        arguments: [
+          '-game', 'cstrike',
+          '+_vgui_menus', '0',
+          '+hud_scale', '2.5',
+          '+volume', '0.25',
+          '-windowed',
+          '-ref', 'webgl2',
+          '+playdemo', 'demos/' + demoBase,
+        ],
+        locateFile: (path) => './xash3d/' + path,
+        print: (line) => logEngine(line),
+        printErr: (line) => logEngine('[err] ' + line),
+      },
+    })
+    await xash.init()
+
+    /* 3) تحميل + فك ملفات اللعبة (حسب الجهاز) */
+    progressFill.style.width = '18%'
+    if (chosenPkg === 'full') {
+      await loadFullPackage(xash, (loaded, total, label) => {
+        progressText.textContent = `تحميل ${label}…`
+        progressFill.style.width = `${Math.min(95, 18 + (loaded / FULL_TOTAL) * 77)}%`
+        progressBytes.textContent = `${fmtMB(loaded)} / ${fmtMB(FULL_TOTAL)} MB`
+      })
+    } else {
+      let buf = await loadBundle((loaded) => {
+        progressFill.style.width = `${Math.min(95, 18 + (loaded / BUNDLE_SIZE) * 77)}%`
+        progressText.textContent = 'تحميل ملفات اللعبة (النسخة الخفيفة)…'
+        progressBytes.textContent = `${fmtMB(loaded)} / ${fmtMB(BUNDLE_SIZE)} MB`
+      })
+      progressText.textContent = 'فك ضغط ملفات اللعبة…'
+      const n = await unpackStreaming(xash, buf, 'bundle', (n) => {
+        progressText.textContent = `فك ضغط ملفات اللعبة… ${n} ملف`
+      })
+      buf = null
+      logEngine(`bundle unpacked: ${n} files`)
+    }
+    progressBytes.textContent = ''
+    try { xash.em.FS.mkdirTree('/rodir/cstrike/maps') } catch {}
+    xash.em.FS.writeFile(`/rodir/cstrike/maps/${mapName}.bsp`, mapBytes)
+
+    /* extras.pk3 ثم الديمو بنسختين (داخل demos/ وجذر cstrike) */
+    const extras = await (await fetch('./xash3d/extras.pk3')).arrayBuffer()
+    try { xash.em.FS.mkdirTree('/rodir/cstrike/demos') } catch {}
+    xash.em.FS.writeFile('/rodir/extras.pk3', new Uint8Array(extras))
+    xash.em.FS.writeFile(`/rodir/cstrike/demos/${demoFile}`, demoBytes)
+    xash.em.FS.writeFile(`/rodir/cstrike/${demoFile}`, demoBytes)
+    xash.em.FS.chdir('/rodir')
+
+    /* 5) تشغيل الحلقة الرئيسية */
+    progressText.textContent = 'تشغيل…'
+    startScreen.classList.add('hidden')
+    backBtn.style.display = 'inline-block'
+    logToggle.style.display = 'inline-block'
+    xash.main()
+    canvas.focus()
+  } catch (err) {
+    console.error(err)
+    logEngine('FATAL: ' + (err && err.stack ? err.stack : err))
+    errorBox.style.display = 'block'
+    errorBox.textContent = 'تعذر تشغيل اللعبة: ' + (err && err.message ? err.message : err)
+    retryBtn.style.display = 'inline-block'
+    startBtn.disabled = false
+    progressWrap.style.display = 'none'
+    progressFill.style.width = '0%'
+  }
+}
+
+startBtn.addEventListener('click', start)
+retryBtn.addEventListener('click', start)
+
+/* تحذير الذاكرة على الأجهزة الضعيفة */
+if (navigator.deviceMemory && navigator.deviceMemory < 4) {
+  const hint = document.querySelector('.warn')
+  if (hint) hint.textContent = 'هذا الجهاز ضعيف الذاكرة — الأفضل استخدام الحاسوب. '
+}
+</script>
+</body>
+</html>
