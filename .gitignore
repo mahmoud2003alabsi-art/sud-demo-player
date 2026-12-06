@@ -1,2 +1,3 @@
-# ملفات الديمو تُخزَّن في Cloudflare R2 فقط (bucket sud-demos) — لا تُرفع للمستودع
+# ملفات الديمو والأصول تُخزَّن في Cloudflare R2 فقط (bucket sud-demos) — لا تُرفع للمستودع
 *.dem
+assets/

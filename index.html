@@ -312,6 +312,52 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 }
 .loading-hint { color: var(--green-2); font-size: .9em; padding: 14px 0 0; text-align: center; }
 
+/* ===== أداة تسجيل MP4 ===== */
+.rec-btn { font-size: .8em; }
+.rec-btn.recording {
+  background: rgba(239,68,68,.16);
+  border-color: rgba(239,68,68,.55);
+  color: #f87171;
+}
+.rec-btn.recording i { animation: recblink 1s infinite; }
+@keyframes recblink { 50% { opacity: .25 } }
+.rec-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 12px #ef4444;
+  animation: recblink 1s infinite;
+}
+.rec-time { color: #f87171; font-weight: 800; font-size: .85em; direction: ltr; }
+
+/* نافذة نتيجة التسجيل */
+.rec-done {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(3,7,18,.9);
+  display: flex; align-items: center; justify-content: center;
+  padding: clamp(8px, 2vw, 24px);
+}
+.rec-done[hidden] { display: none; }
+.rec-done-box {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  width: min(96vw, 900px);
+  padding: 18px 22px 22px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+}
+.rec-done-box h3 { margin: 0 0 12px; color: var(--slogan); font-size: 1.05em; }
+#recPreview {
+  width: 100%; max-height: 56vh;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: #030712;
+}
+.rec-done-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 14px;
+}
+.rec-done-row span { color: var(--muted); font-size: .85em; }
+.rec-done-row a, .rec-done-row button { margin-inline-start: auto; }
+
 /* ===== Footer ===== */
 footer {
   border-top: 1px solid var(--border);
@@ -417,15 +463,36 @@ footer a { color: var(--gold); }
   <div class="modal-box">
     <div class="modal-head">
       <h3 id="modalTitle">—</h3>
-      <button class="close" id="modalClose" aria-label="إغلاق">×</button>
+      <div style="display:flex; gap:8px; align-items:center">
+        <button class="btn rec-btn" id="recBtn" title="تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف">
+          <i class="fas fa-circle"></i> <span id="recLabel">تسجيل MP4</span>
+        </button>
+        <span class="rec-dot" id="recDot" hidden></span>
+        <span class="rec-time" id="recTime" hidden>0:00</span>
+        <button class="close" id="modalClose" aria-label="إغلاق">×</button>
+      </div>
     </div>
     <div class="modal-body">
       <div class="replay-slot" id="replaySlot"></div>
       <p class="loading-hint" id="loadHint">جارٍ تحميل الديمو وتحليله… (23MB قد تستغرق بضع ثوانٍ)</p>
       <p class="viewer-note">
         التحكم: <b>سحب الفأرة</b> لتدوير الكاميرا · <b>العجلة</b> للتقريب · <b>مفاتيح 1-9</b> لمتابعة لاعب ·
-        <b>الثالثة/عين اللاعب/حرة</b> من قائمة المشغل.
+        <b>الثالثة/عين اللاعب/حرة</b> من قائمة المشغل.<br>
+        <b>🎥 تسجيل MP4</b>: يلتقط بالضبط ما تراه على الشاشة (الكاميرا التي اخترتها، اللاعب المُتابَع، حركة الوقت) وينزّله ملف <b>.mp4</b> — ابدأ التسجيل ثم شغّل الديمو، وسيصور التشغيل من أول إطار إلى آخره.
       </p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== نافذة نتيجة التسجيل ===== -->
+<div id="recDoneModal" class="rec-done" hidden>
+  <div class="rec-done-box">
+    <h3><i class="fas fa-circle-check"></i> انتهى التسجيل</h3>
+    <video id="recPreview" controls playsinline></video>
+    <div class="rec-done-row">
+      <span id="recInfo"></span>
+      <a class="btn play-now" id="recDownload" download="demo.mp4"><i class="fas fa-download"></i> تنزيل MP4</a>
+      <button class="btn" id="recClose">إغلاق</button>
     </div>
   </div>
 </div>
@@ -503,7 +570,7 @@ function openViewer(demoUrl, demoTitle) {
   hint.style.display = 'block'
   currentViewer = createCsViewer(slot, {
     demo: demoUrl,
-    assets: './assets',
+    assets: R2_BASE.replace('demos/', 'assets/').slice(0, -1),  // أصول اللعبة الكاملة من R2
     mode: 'third-person',
     autoplay: false,
   })
@@ -570,6 +637,133 @@ function handleLocal(file) {
   }
   const url = URL.createObjectURL(file)
   openViewer(url, file.name)
+}
+
+/* ===== أداة تسجيل الديمو إلى MP4 =====
+   تلتقط بالضبط ما يُعرض على الشاشة: canvas المشاهد نفسه (الكاميرا المختارة،
+   اللاعب المُتابَع، شريط الوقت والقائمة إن ظهرت داخل الكانفس) — نفس ما تراه. */
+const recBtn = document.getElementById('recBtn')
+const recLabel = document.getElementById('recLabel')
+const recDot = document.getElementById('recDot')
+const recTimeEl = document.getElementById('recTime')
+const recDoneModal = document.getElementById('recDoneModal')
+const recPreview = document.getElementById('recPreview')
+const recDownload = document.getElementById('recDownload')
+const recInfo = document.getElementById('recInfo')
+
+let mediaRecorder = null
+let recChunks = []
+let recTimer = null
+let recStartTs = 0
+
+function getViewerCanvas() {
+  // الكانفس داخل shadow root للمشاهد
+  return currentViewer && currentViewer.shadow
+    ? currentViewer.shadow.querySelector('canvas')
+    : slot.shadowRoot ? slot.shadowRoot.querySelector('canvas') : null
+}
+
+function pickMime() {
+  const candidates = [
+    'video/mp4;codecs=avc1.640028,mp4a.40.2',  // H.264 High
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ]
+  for (const m of candidates) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m
+  }
+  return ''
+}
+
+function fmtRec(sec) {
+  return `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`
+}
+
+function startRecording() {
+  const canvas = getViewerCanvas()
+  if (!canvas) { alert('افتح الديمو أولاً ثم ابدأ التسجيل'); return }
+  if (!window.MediaRecorder || !canvas.captureStream) {
+    alert('متصفحك لا يدعم التسجيل — استخدم Chrome أو Edge حديث')
+    return
+  }
+  const mime = pickMime()
+  try {
+    // 60fps لالتقاط الحركة بسلاسة، وbitrate عالٍ للوضوح
+    const stream = canvas.captureStream(60)
+    // نضيف صوت المشاهد إن وُجد (ما تسمعه يُسجَّل أيضاً)
+    const ctx = currentViewer && currentViewer.viewer && currentViewer.viewer.audio
+    let audioTracks = []
+    try {
+      if (ctx && ctx.destination) {
+        audioTracks = ctx.destination.stream ? ctx.destination.stream.getAudioTracks() : []
+      }
+    } catch (e) { /* بلا صوت إن تعذر */ }
+    for (const t of audioTracks) stream.addTrack(t)
+
+    mediaRecorder = new MediaRecorder(stream, {
+      mimeType: mime || undefined,
+      videoBitsPerSecond: 12_000_000,  // 12 Mbps — وضوح عالٍ
+      audioBitsPerSecond: 192_000,
+    })
+  } catch (e) {
+    alert('تعذّر بدء التسجيل: ' + e.message)
+    return
+  }
+  recChunks = []
+  mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data) }
+  mediaRecorder.onstop = saveRecording
+  mediaRecorder.start(1000)
+
+  recStartTs = performance.now()
+  recBtn.classList.add('recording')
+  recLabel.textContent = 'إيقاف التسجيل'
+  recDot.hidden = false
+  recTimeEl.hidden = false
+  recTimer = setInterval(() => {
+    recTimeEl.textContent = fmtRec((performance.now() - recStartTs) / 1000)
+  }, 250)
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop()
+  clearInterval(recTimer)
+  recBtn.classList.remove('recording')
+  recLabel.textContent = 'تسجيل MP4'
+  recDot.hidden = true
+  recTimeEl.hidden = true
+}
+
+function saveRecording() {
+  const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'video/mp4' })
+  recChunks = []
+  if (!blob.size) { alert('التسجيل فارغ — تأكد أن الديمو كان قيد التشغيل'); return }
+  const url = URL.createObjectURL(blob)
+  const ext = (mediaRecorder.mimeType || 'video/mp4').includes('webm') ? 'webm' : 'mp4'
+  recPreview.src = url
+  recDownload.href = url
+  recDownload.download = `${title.textContent.replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 40) || 'demo'}.${ext}`
+  recInfo.textContent = `${(blob.size / 1e6).toFixed(1)} MB · ${ext.toUpperCase()} · ${(performance.now() - recStartTs) / 1000 | 0} ثانية`
+  recDoneModal.hidden = false
+  // لا نغلق المشاهد — فقط نعرض النتيجة فوقه
+}
+
+recBtn.addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording()
+  else startRecording()
+})
+document.getElementById('recClose').addEventListener('click', () => {
+  recDoneModal.hidden = true
+  recPreview.pause()
+})
+/* إيقاف التسجيل تلقائياً عند إغلاق المشاهد */
+const _closeModal = closeModal
+closeModal = function () {
+  if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording()
+  _closeModal()
 }
 </script>
 </body>
