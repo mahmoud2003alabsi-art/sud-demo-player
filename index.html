@@ -579,7 +579,7 @@ function openViewer(demoUrl, demoTitle) {
   currentViewer = createCsViewer(slot, {
     demo: demoUrl,
     assets: R2_BASE.replace('demos/', 'assets/').slice(0, -1),  // أصول اللعبة الكاملة من R2
-    mode: 'third-person',
+    mode: 'eye',
     autoplay: false,
   })
   currentViewer.on('ready', () => {
