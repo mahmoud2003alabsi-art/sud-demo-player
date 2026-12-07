@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>SUD — ديمو ext</title>
+<meta name="description" content="رابط خاص: عرض ديمو ext (Wallhack) على de_amr — مشغّل ثلاثي الأبعاد مباشرة داخل المتصفح.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800;900&family=Rajdhani:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg: #070b14;
+  --panel-2: linear-gradient(160deg, rgba(15,23,42,.96), rgba(3,7,18,.96));
+  --border: rgba(148,163,184,.18);
+  --text: #cbd5e1;
+  --bright: #e2e8f0;
+  --muted: #a7b6c8;
+  --green: #00a979;
+  --green-2: #25e0a5;
+  --slogan: #24e3a4;
+  --gold: #facc15;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', system-ui, sans-serif;
+}
+a { color: var(--green-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 70% at 80% 0%, rgba(0,169,121,.13), transparent 60%),
+    radial-gradient(ellipse 45% 55% at 10% 100%, rgba(3,105,161,.12), transparent 55%);
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: clamp(12px, 2.4vw, 28px); }
+
+header.top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 4px 16px;
+  border-bottom: 1px solid var(--border); margin-bottom: clamp(14px, 2vw, 22px);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, #00a979, #25e0a5);
+  display: grid; place-items: center;
+  color: #041510; font-weight: 900; font-size: .95rem;
+  box-shadow: 0 8px 24px rgba(16,185,129,.25);
+}
+.brand .t { font-weight: 900; color: var(--bright); font-size: .98em; line-height: 1.25; }
+.brand .t small { display: block; color: var(--slogan); font-size: .58em; letter-spacing: .2em; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: 999px; background: rgba(20,184,166,.13);
+  font-size: 10px; letter-spacing: .14em; padding: 7px 12px;
+  color: var(--green-2); font-weight: 700; text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.34);
+  overflow: hidden;
+}
+.card-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  padding: clamp(16px, 2.6vw, 26px) clamp(16px, 2.6vw, 26px) 0;
+}
+.card-head h1 {
+  margin: 0; font-family: 'Rajdhani', sans-serif; font-weight: 900;
+  font-size: clamp(1.3rem, 3.6vw, 2rem); color: var(--bright); letter-spacing: .02em;
+}
+.reason {
+  color: #f87171; font-size: .72em; font-weight: 800;
+  background: rgba(239,68,68,.12); padding: 2px 10px; border-radius: 6px;
+  vertical-align: middle;
+}
+.meta { color: var(--muted); font-size: .85em; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px clamp(16px, 2.6vw, 26px) clamp(12px, 2vw, 18px); }
+.meta .v { color: var(--bright); font-weight: 600; }
+.meta i { color: var(--green); }
+
+.viewer-box { position: relative; width: 100%; aspect-ratio: 16/9; max-height: 72vh; background: #000; border-top: 1px solid var(--border); }
+.viewer-box > #extViewer { position: absolute; inset: 0; }
+
+.note { color: var(--muted); font-size: .78em; padding: 12px clamp(16px, 2.6vw, 26px) 0; display: flex; align-items: center; gap: 8px; }
+.note b { color: var(--gold); }
+
+footer {
+  margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border);
+  color: var(--muted); font-size: .78em; text-align: center;
+}
+
+@media (max-width: 640px) {
+  .pill { display: none; }
+  .viewer-box { aspect-ratio: auto; height: 62vh; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">SUD</div>
+      <div class="t">SUD.LALEAGANE.RO<small>LEGENDS NEVER DIE</small></div>
+    </div>
+    <span class="pill"><i class="fas fa-link"></i> رابط خاص</span>
+  </header>
+
+  <main class="card">
+    <div class="card-head">
+      <h1>ديمو ext <span class="reason">Wallhack</span></h1>
+    </div>
+    <div class="meta">
+      <span><i class="fas fa-map-location-dot"></i> الخريطة: <span class="v">de_amr</span></span>
+      <span><i class="fas fa-clock"></i> المدة: <span class="v">6:02</span></span>
+      <span><i class="fas fa-database"></i> الحجم: <span class="v">23.6 MB</span></span>
+      <span><i class="fas fa-calendar"></i> التاريخ: <span class="v">2026-12-05</span></span>
+      <span><i class="fas fa-users"></i> <span class="v">18</span> لاعبًا · بواسطة <span class="v">alekzander</span></span>
+    </div>
+
+    <div class="viewer-box">
+      <div id="extViewer"></div>
+    </div>
+
+    <p class="note"><i class="fas fa-lock"></i> هذه الصفحة رابط <b>خاص</b> — تعرض ديمو ext فقط، ولا تظهر في أي قائمة على الموقع. المشاركة بهذا الرابط تعني السماح لمن يصل إليه بالمشاهدة.</p>
+  </main>
+
+  <footer>
+    التشغيل ثلاثي الأبعاد عبر <a href="https://github.com/Elkhan-Isayev/cs-viewer" rel="noopener" target="_blank">cs-viewer</a> مفتوحة المصدر (MIT) —
+    ملف الديمو مخزّن على Cloudflare R2 — حقوق الخرائط والنماذج لمالكها الأصلي.
+  </footer>
+</div>
+
+<script type="module">
+import { createCsViewer } from './cs-viewer.js'
+
+/* الرابط الخاص يعرض ext_wall.dem فقط — لا توجد هنا قائمة أو ديموهات أخرى. */
+const R2_DEMO = 'https://pub-2ffc9d32c3f744a5995184f384d512d3.r2.dev/demos/ext_wall.dem'
+const R2_ASSETS = 'https://pub-2ffc9d32c3f744a5995184f384d512d3.r2.dev/assets'
+
+createCsViewer(document.getElementById('extViewer'), {
+  demo: R2_DEMO,
+  assets: R2_ASSETS,
+  mode: 'eye',
+  autoplay: true,
+  esp: true,
+  roster: true,
+  brightness: 1.15,
+})
+</script>
+</body>
+</html>
