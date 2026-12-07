@@ -17644,9 +17644,25 @@ class Hm {
    * the game shows you who you watch, dead or alive.
    */
   spectatorTarget = null;
+  spectateSticky = null;
+  /**
+   * The spectator GUI's watched slot, when it names a player that actually
+   * exists in this demo. The stream also carries slots with no entity behind
+   * them (HLTV proxy itself, departed players); chasing one parks the camera
+   * in the sky. Invalid stretches hold the last real target instead of
+   * snapping back to the default player.
+   */
+  spectatorResolved(t) {
+    const e = this.spectatorTarget?.(t) ?? null;
+    return e !== null && this.actors.has(e) ? (this.spectateSticky = e, e) : this.spectateSticky ?? null;
+  }
+  /** Forget the sticky spectate target (called on hard seeks). */
+  resetSpectatorStick() {
+    this.spectateSticky = null;
+  }
   /** Slot the camera actually follows at `time` (spectateCam-aware). */
   followedSlot(t) {
-    return this.spectatorTarget?.(t) ?? this.followSlot;
+    return this.spectatorResolved(t) ?? this.followSlot;
   }
   showNameTags = !0;
   /** Called when the viewer picks a different player on its own. */
@@ -17791,7 +17807,7 @@ class Hm {
    */
   radarPoints(t) {
     if (!this.replay) return [];
-    const e = [], n = Zn(), s = this.spectatorTarget?.(t) ?? this.followSlot;
+    const e = [], n = Zn(), s = this.spectatorResolved(t) ?? this.followSlot;
     for (const r of this.actors.values()) {
       const a = bn(r.player, t, n);
       if (!a.present) continue;
@@ -17827,7 +17843,7 @@ class Hm {
   render(t) {
     const e = performance.now(), n = Math.min((e - this.lastFrameAt) / 1e3, 0.1);
     this.lastFrameAt = e;
-    const s = this.spectatorTarget?.(t) ?? null, r = s ?? this.followSlot;
+    const s = this.spectatorResolved(t), r = s ?? this.followSlot;
     let a = null, o = null, l = 0;
     const c = [];
     for (const [u, d] of this.actors) {
@@ -17861,7 +17877,7 @@ class Hm {
    */
   espTargets(t) {
     if (!this.replay) return [];
-    const e = [], s = this.spectatorTarget?.(t) ?? null ?? this.followSlot, r = /* @__PURE__ */ new Set(["death1", "death2", "death3", "head", "gutshot", "back", "forward", "left", "right", "crouch_die"]);
+    const e = [], s = this.spectatorResolved(t) ?? this.followSlot, r = /* @__PURE__ */ new Set(["death1", "death2", "death3", "head", "gutshot", "back", "forward", "left", "right", "crouch_die"]);
     for (const [a, o] of this.actors) {
       if (a === s) continue;
       const l = bn(o.player, t, Zn());
@@ -18526,7 +18542,7 @@ class ko {
     this.playing ? this.pause() : this.play();
   }
   seek(t) {
-    this.replay && (this.time = Math.min(Math.max(t, 0), this.replay.duration), this.viewer.rig.reframe(), this.syncTransport(!0));
+    this.replay && (this.time = Math.min(Math.max(t, 0), this.replay.duration), this.viewer.resetSpectatorStick(), this.viewer.rig.reframe(), this.syncTransport(!0));
   }
   setSpeed(t) {
     this.rate = t, this.ui.speed.value = String(t);
@@ -18555,9 +18571,10 @@ class ko {
       this.viewer.spectatorTarget = null;
       return;
     }
-    this.viewer.spectatorTarget = (e) => {
-      const n = Ce(t.spectating, e);
-      return n ? n.slot : null;
+    const e = new Set((this.replay?.players ?? []).map((n) => n.slot));
+    this.viewer.spectatorTarget = (n) => {
+      const s = Ce(t.spectating, n);
+      return s && e.has(s.slot) ? s.slot : null;
     };
   }
   players() {
