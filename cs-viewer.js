@@ -16645,6 +16645,8 @@ class hm {
   /** Time of this player's last death in the recording, or null if never killed. */
   /** Last kill-event time naming this player dead, or null. Public: the ESP needs it too. */
   deathTime = null;
+  /** True while this actor is drawn as a body on the ground (markers hook). */
+  lying = !1;
   deathHeadshot = !1;
   /** Round-end markers, ascending — corpses are deleted when the round restarts. */
   roundEnds;
@@ -16683,12 +16685,15 @@ class hm {
     if (t.stale) {
       const o = this.isDeathPose(t), l = this.deathTime !== null && this.deathTime <= n, c = o || l, h = this.roundEnds.some((u) => u > t.sampleTime && u <= n);
       if (c && h) {
-        this.root.visible = !1;
+        this.lying = !1, this.root.visible = !1;
         return;
       }
-      if (this.root.visible = t.present, !t.present) return;
+      if (this.lying = c, this.root.visible = t.present, !t.present) {
+        this.lying = !1;
+        return;
+      }
       o ? t.frame = 255 : l && (t.sequence = this.genericDeath(), t.frame = 255), t.speed = 0;
-    } else if (this.root.visible = t.present, !t.present) return;
+    } else if (this.lying = !1, this.root.visible = t.present, !t.present) return;
     this.root.position.copy(t.position);
     const i = this.updateGaitYaw(t, e);
     Xa.setFromAxisAngle(sm, pe.degToRad(i)), this.body.quaternion.copy(im).multiply(Xa), this.ensureModel(t.modelIndex);
@@ -17948,6 +17953,27 @@ class Xm {
     }
     return e;
   }
+  /**
+   * Bodies still lying in the world: players whose kill event this round
+   * names them dead (their corpse has not been cleared by a round restart).
+   * The HUD draws a skull and their name above each — no brackets, by
+   * request; this is the only concession the wallhack gets for a body.
+   */
+  corpseTargets(t) {
+    if (!this.replay) return [];
+    const e = [], i = this.spectatorResolved(t) ?? this.followSlot;
+    for (const [r, a] of this.actors) {
+      if (r === i || !a.lying || !a.root.visible) continue;
+      const o = a.root.position.clone();
+      e.push({
+        slot: r,
+        name: a.player.name,
+        position: o,
+        distance: this.rig.camera.position.distanceTo(o)
+      });
+    }
+    return e;
+  }
   start(t) {
     if (this.running) return;
     this.running = !0;
@@ -18757,6 +18783,12 @@ class Go {
         m -= 15;
       }
       e.globalAlpha = 1, e.fillStyle = "rgba(8, 10, 14, 0.72)", e.fillRect(p.cx - _, m - 12, _ * 2, 14), e.fillStyle = p.color, e.fillText(p.label, p.cx, m - 1);
+    }
+    e.font = '10px system-ui, -apple-system, "Segoe UI", sans-serif', e.textAlign = "center";
+    for (const p of this.viewer.corpseTargets(this.time)) {
+      if (l.copy(p.position), l.y += 14, l.project(o), l.z > 1) continue;
+      const g = (l.x + 1) / 2 * r, _ = (l.y + 1) / 2 * a, m = Math.round(p.distance * 0.0254), f = `☠ ${p.name} · ${m}m`, b = e.measureText(f).width + 8;
+      e.globalAlpha = 0.85, e.fillStyle = "rgba(8, 10, 14, 0.72)", e.fillRect(g - b / 2, _ - 11, b, 13), e.fillStyle = "#a8b0bd", e.fillText(f, g, _ - 1);
     }
     e.globalAlpha = 1;
   }
