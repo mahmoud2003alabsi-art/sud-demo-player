@@ -406,6 +406,90 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 .rec-done-row span { color: var(--muted); font-size: .85em; }
 .rec-done-row a, .rec-done-row button { margin-inline-start: auto; }
 
+/* ===== V2: أدوات المشاهدة داخل المشهد ===== */
+.viewer-wrap { direction: ltr; }
+.viewer-wrap:fullscreen { background: #030712; }
+.viewer-wrap:fullscreen .replay-slot { height: 100vh; border: none; border-radius: 0; }
+.vtool { position: absolute; top: 12px; right: 12px; z-index: 8; display: flex; gap: 6px; }
+.vtool button {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: rgba(9,13,22,.8); border: 1px solid rgba(255,255,255,.16);
+  color: #cfd6df; cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s;
+}
+.vtool button:hover { background: rgba(20,184,166,.2); color: #fff; }
+.vtool button.on { background: rgba(0,169,121,.28); color: var(--green-2); }
+.cs-roster {
+  position: absolute; top: 54px; right: 12px; z-index: 8;
+  width: 200px; max-height: calc(100% - 80px); overflow-y: auto;
+  background: rgba(9,13,22,.85); border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px; padding: 8px 8px 6px;
+  font-family: "Exo 2", sans-serif; font-size: 11.5px;
+}
+.cs-roster[hidden] { display: none; }
+.cs-roster h4 { margin: 4px 6px 4px; font-size: 9.5px; letter-spacing: 2px; color: #8b93a3; }
+.cs-roster h4.roster-t-h { color: #eccb5d; }
+.cs-roster h4.roster-ct-h { color: #6a9bd8; }
+.cs-roster ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.cs-roster li {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 7px; border-radius: 6px; cursor: pointer;
+  color: #cfd6df; white-space: nowrap; overflow: hidden;
+}
+.cs-roster li .nm { overflow: hidden; text-overflow: ellipsis; }
+.cs-roster li:hover { background: rgba(20,184,166,.16); color: #fff; }
+.cs-roster li.active { background: rgba(0,169,121,.26); color: #fff; }
+.cs-roster li .sl { color: #5b636f; font-size: 10px; min-width: 16px; text-align: center; }
+.cs-roster .roster-tip { color: #5b636f; font-size: 9.5px; text-align: center; padding: 2px 0 4px; }
+.rec-overlay {
+  position: absolute; top: 12px; left: 12px; z-index: 8;
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(13,17,23,.82); border: 1px solid rgba(239,68,68,.55);
+  border-radius: 7px; padding: 4px 12px;
+  color: #f87171; font-weight: 800; font-size: 12px; letter-spacing: 1px;
+  pointer-events: none; direction: ltr;
+  font-family: "Exo 2", sans-serif;
+}
+.rec-overlay[hidden] { display: none; }
+.rec-overlay .rdot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: recblink 1s infinite; }
+.cs-free-badge {
+  position: absolute; left: 0; right: 0; bottom: 56px; z-index: 6;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.cs-free-badge[hidden] { display: none; }
+.cs-free-badge span {
+  background: rgba(13,17,23,.78); border: 1px solid rgba(255,255,255,.14);
+  border-radius: 6px; padding: 4px 14px; font-size: 11px; color: #cfd6df;
+  font-family: "Exo 2", sans-serif;
+}
+.help-overlay {
+  position: absolute; inset: 0; z-index: 9;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(3,7,18,.6);
+}
+.help-overlay[hidden] { display: none; }
+.help-card {
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 26px; max-width: 430px; width: 88%;
+  color: var(--text); font-size: .9em; text-align: center;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+}
+.help-card h4 { margin: 0 0 12px; color: var(--bright); font-size: 1.05em; }
+.help-card .keys { text-align: right; margin: 0 0 10px; line-height: 2.1; }
+.help-card kbd {
+  background: rgba(148,163,184,.15); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1px 8px; font-family: inherit; font-size: .85em; color: var(--bright);
+}
+.load-box { display: none; align-items: center; gap: 10px; margin-top: 8px; }
+.load-box.on { display: flex; }
+.load-bar-wrap { flex: 1; height: 8px; border-radius: 99px; background: rgba(148,163,184,.14); overflow: hidden; }
+.load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00a979, #25e0a5); transition: width .2s; }
+.load-pct { color: var(--green-2); font-weight: 800; font-size: .85em; min-width: 52px; text-align: center; direction: ltr; }
+@media (max-width: 640px) {
+  .cs-roster { width: 160px; }
+}
+
 /* ===== Footer ===== */
 footer {
   border-top: 1px solid var(--border);
@@ -532,12 +616,45 @@ footer a { color: var(--gold); }
           </div>
         </div>
         <div class="cs-hud-rounds" id="csRounds" aria-hidden="true"><div class="cs-hud-rounds-inner"><b class="t">T <span id="csRoundT">0</span></b><em>:</em><b class="ct"><span id="csRoundCT">0</span> CT</b></div></div>
+        <!-- شريط أدوات المشاهدة (V2) -->
+        <div class="vtool">
+          <button id="rosterBtn" title="قائمة اللاعبين — اضغط على اسم لمتابعته"><i class="fas fa-users"></i></button>
+          <button id="shotBtn" title="لقطة شاشة PNG للحظة الحالية"><i class="fas fa-camera"></i></button>
+          <button id="fsBtn" title="ملء الشاشة"><i class="fas fa-expand"></i></button>
+          <button id="helpBtn" title="تعليمات التحكم"><i class="fas fa-question"></i></button>
+        </div>
+        <div class="cs-roster" id="csRoster" hidden>
+          <h4 class="roster-t-h">T — الإرهابيون</h4>
+          <ul class="roster-t"></ul>
+          <h4 class="roster-ct-h">CT — مكافحة الإرهاب</h4>
+          <ul class="roster-ct"></ul>
+          <div class="roster-tip">اضغط على لاعب لمتابعته</div>
+        </div>
+        <div class="rec-overlay" id="recOverlay" hidden><span class="rdot"></span>REC <span id="recOvTime">0:00</span></div>
+        <div class="cs-free-badge" id="csFreeBadge" hidden><span>كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة</span></div>
+        <div class="help-overlay" id="helpOverlay" hidden>
+          <div class="help-card">
+            <h4><i class="fas fa-gamepad"></i> التحكم بالمشاهدة</h4>
+            <div class="keys">
+              <div><kbd>سحب الفأرة</kbd> تدوير الكاميرا</div>
+              <div><kbd>العجلة</kbd> تقريب / إبعاد</div>
+              <div><kbd>1 - 9</kbd> متابعة لاعب</div>
+              <div><kbd>القائمة</kbd> كاميرا: الثالثة / عين اللاعب / حرة</div>
+            </div>
+            <div style="font-size:.85em;color:var(--muted)"><i class="fas fa-users"></i> قائمة اللاعبين · <i class="fas fa-camera"></i> لقطة شاشة · <i class="fas fa-expand"></i> ملء الشاشة</div>
+            <button class="btn play-now" id="helpClose" style="margin-top:12px">فهمت — ابدأ</button>
+          </div>
+        </div>
       </div>
-      <p class="loading-hint" id="loadHint">جارٍ تحميل الديمو وتحليله… (23MB قد تستغرق بضع ثوانٍ)</p>
+      <p class="loading-hint" id="loadHint">جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)</p>
+      <div class="load-box" id="loadBox">
+        <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+        <span class="load-pct" id="loadPct">0%</span>
+        <button class="btn" id="loadCancel">إلغاء</button>
+      </div>
       <p class="viewer-note">
-        التحكم: <b>سحب الفأرة</b> لتدوير الكاميرا · <b>العجلة</b> للتقريب · <b>مفاتيح 1-9</b> لمتابعة لاعب ·
-        <b>الثالثة/عين اللاعب/حرة</b> من قائمة المشغل.<br>
-        <b>🎥 تسجيل MP4</b>: يلتقط بالضبط ما تراه على الشاشة (الكاميرا التي اخترتها، اللاعب المُتابَع، حركة الوقت) وينزّله ملف <b>.mp4</b> — ابدأ التسجيل ثم شغّل الديمو، وسيصور التشغيل من أول إطار إلى آخره.
+        <b>أدوات داخل المشهد</b>: قائمة لاعبين قابلة للنقر <i class="fas fa-users"></i> · لقطة شاشة <i class="fas fa-camera"></i> · ملء الشاشة <i class="fas fa-expand"></i> · تعليمات <i class="fas fa-question"></i><br>
+        <b>🎥 تسجيل MP4</b>: يبدأ تشغيل الديمو تلقائيًا مع مؤشر REC داخل المشهد، ويلتقط بالضبط ما تراه (الكاميرا، اللاعب المُتابَع، الصوت) ثم ينزّل الملف عند الإيقاف.
       </p>
     </div>
   </div>
@@ -651,6 +768,7 @@ function stopCsHud() {
   if (hudTimer) { clearInterval(hudTimer); hudTimer = null }
   document.getElementById('csHud')?.classList.remove('on')
   document.getElementById('csRounds')?.classList.remove('on')
+  document.getElementById('csFreeBadge')?.setAttribute('hidden', '')
 }
 
 function setupCsHud(viewer) {
@@ -686,7 +804,11 @@ function setupCsHud(viewer) {
     elRoundCT.textContent = String(ctw)
     roundsEl.classList.add('on')
 
-    if (!player || mode === 'free') { hud.classList.remove('on'); return }
+    /* في الكاميرا الحرة: تختفي بطاقة اللاعب وتبقى النتيجة مع شارة إرشادية */
+    const free = !player || mode === 'free'
+    hud.classList.toggle('on', !free)
+    document.getElementById('csFreeBadge')?.toggleAttribute('hidden', !free)
+    if (free) return
 
     /* السلاح الحالي من weaponmodel في مسار اللاعب */
     let weapon = '—'
@@ -729,37 +851,250 @@ const title = document.getElementById('modalTitle')
 const hint = document.getElementById('loadHint')
 let currentViewer = null
 
-function openViewer(demoUrl, demoTitle) {
+/* ===== الفيديو حسب صاحب الديمو + سلاسة الكاميرا =====
+ * المكتبة تملك ثلاث معلومات نستخدمها:
+ *  hud.localSlot  — فتحة صاحب التسجيل (POV)، و null في HLTV
+ *  hud.spectating — سلسلة «مَن يشاهده صاحب الديمو» لحظة بلحظة
+ *  spectateCam    — مُلحق يجعل الكاميرا تلاحق ذلك المشاهَد بنعومة
+ * الاستراتيجية:
+ *  1) POV حقيقي (سجّل نفسه ولا يُشاهد أحدًا): عين صاحب الديمو مباشرة.
+ *  2) POV مشاهدة أو HLTV بكاميرا مخرج: تلاحُق سلس لمشاهَد صاحب الديمو.
+ *  3) لا معلومات متابعة: نتبع أول لاعب حقيقي بدل كاميرا حرة معلقة في الهواء.
+ */
+function followDemoOwner(viewer) {
+  try {
+    const hud = viewer.replay?.hud
+    const spectating = hud?.spectating?.length > 0
+    if (hud?.localSlot && !spectating) {
+      // POV حقيقي — عين صاحب الديمو مباشرة
+      viewer.follow(hud.localSlot)
+      viewer.setMode('eye')
+      return
+    }
+    // HLTV أو POV مشاهدة — نبدأ بمطاردة سلسة ثم نترك spectateCam يتولى التتبع
+    const players = (viewer.players() || []).filter(p => p.slot > 0)
+    if (players.length) viewer.follow(players[0].slot)
+    viewer.applySpectatorCam()
+    viewer.setMode('third-person')
+  } catch (err) { /* أي فشل هنا لا يجب أن يوقف التشغيل */ }
+}
+
+/* ===== أدوات المشاهدة V2 (ملء شاشة / لقطة / قائمة لاعبين / تعليمات / تحميل بنسبة) ===== */
+const vwrap = document.querySelector('.viewer-wrap')
+const fsBtn = document.getElementById('fsBtn')
+const shotBtn = document.getElementById('shotBtn')
+const helpBtn = document.getElementById('helpBtn')
+const rosterBtn = document.getElementById('rosterBtn')
+const rosterEl = document.getElementById('csRoster')
+const recOv = document.getElementById('recOverlay')
+const recOvTime = document.getElementById('recOvTime')
+const helpOv = document.getElementById('helpOverlay')
+const loadBox = document.getElementById('loadBox')
+const loadBar = document.getElementById('loadBar')
+const loadPct = document.getElementById('loadPct')
+const loadCancel = document.getElementById('loadCancel')
+let loadAbort = null
+
+/* تحميل مع نسبة تقدم حقيقية من الشبكة */
+async function fetchWithProgress(url, signal, onProgress) {
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw new Error('HTTP ' + res.status)
+  const total = Number(res.headers.get('content-length')) || 0
+  if (!res.body) return new Uint8Array(await res.arrayBuffer())
+  const reader = res.body.getReader()
+  const chunks = []
+  let loaded = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    loaded += value.length
+    onProgress(loaded, total)
+  }
+  const out = new Uint8Array(loaded)
+  let off = 0
+  for (const c of chunks) { out.set(c, off); off += c.length }
+  return out
+}
+
+function setLoadProgress(loaded, total) {
+  if (total) {
+    loadBar.style.width = Math.round(loaded / total * 100) + '%'
+    loadPct.textContent = Math.round(loaded / total * 100) + '%'
+  } else {
+    loadBar.style.width = Math.min(95, loaded / 300000 * 100) + '%'
+    loadPct.textContent = (loaded / 1048576).toFixed(1) + ' MB'
+  }
+}
+
+/* ملء الشاشة */
+fsBtn.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  else vwrap.requestFullscreen().catch(() => alert('متصفحك لا يدعم ملء الشاشة هنا'))
+})
+document.addEventListener('fullscreenchange', () => {
+  fsBtn.querySelector('i').className = document.fullscreenElement ? 'fas fa-compress' : 'fas fa-expand'
+  fsBtn.classList.toggle('on', !!document.fullscreenElement)
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
+})
+
+/* لقطة شاشة PNG — عبر grabFrame لأن كانفس WebGL لا يحتفظ بالبفر */
+shotBtn.addEventListener('click', async () => {
+  const canvas = getViewerCanvas()
+  if (!canvas) { alert('افتح الديمو أولاً'); return }
+  let blob = null
+  try {
+    const track = canvas.captureStream(60).getVideoTracks()[0]
+    if (window.ImageCapture) {
+      const frame = await new ImageCapture(track).grabFrame()
+      const c = document.createElement('canvas')
+      c.width = frame.width; c.height = frame.height
+      c.getContext('2d').drawImage(frame, 0, 0)
+      blob = await new Promise(r => c.toBlob(r, 'image/png'))
+    }
+    track.stop()
+  } catch (err) { /* نجرّب البديل */ }
+  if (!blob) { try { blob = await new Promise(r => canvas.toBlob(r, 'image/png')) } catch (err) {} }
+  if (!blob) { alert('تعذّر التقاط اللقطة — جرّب Chrome أو Edge حديث'); return }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `screenshot-${(title.textContent || 'demo').replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 40)}-${Date.now()}.png`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+})
+
+/* قائمة اللاعبين */
+rosterBtn.addEventListener('click', () => {
+  rosterEl.hidden = !rosterEl.hidden
+  rosterBtn.classList.toggle('on', !rosterEl.hidden)
+})
+
+function setRosterActive(slotNo) {
+  if (slotNo == null) return
+  rosterEl.querySelectorAll('li').forEach(li => li.classList.toggle('active', Number(li.dataset.slot) === Number(slotNo)))
+}
+
+async function buildRoster(viewer) {
+  let ps = []
+  try { ps = viewer.players(); if (ps && ps.then) ps = await ps } catch (err) {}
+  if ((!ps || !ps.length) && viewer.replay && viewer.replay.players) {
+    ps = viewer.replay.players.map(p => ({ slot: p.slot, name: p.name, team: p.team }))
+  }
+  const listT = rosterEl.querySelector('.roster-t')
+  const listCT = rosterEl.querySelector('.roster-ct')
+  listT.replaceChildren(); listCT.replaceChildren()
+  for (const p of (ps || [])) {
+    const li = document.createElement('li')
+    li.dataset.slot = p.slot
+    const nm = document.createElement('span')
+    nm.className = 'nm'
+    const isOwner = viewer.replay?.hud?.localSlot === p.slot
+    nm.textContent = (p.name || ('Player ' + p.slot)) + (isOwner ? ' ⭐' : '')
+    li.title = isOwner
+      ? ('صاحب الديمو — الكاميرا تلاحق ما يشاهده · اضغط لمتابعة ' + (p.name || p.slot))
+      : 'اضغط لمتابعة ' + (p.name || p.slot)
+    li.appendChild(document.createElement('span')).className = 'sl'
+    li.querySelector('.sl').textContent = p.slot
+    li.appendChild(nm)
+    li.addEventListener('click', () => {
+      try { viewer.follow(p.slot) } catch (err) {}
+      setRosterActive(p.slot)
+    })
+    ;(Number(p.team) === 1 ? listT : listCT).appendChild(li)
+  }
+  rosterEl.hidden = window.innerWidth <= 900
+  rosterBtn.classList.toggle('on', !rosterEl.hidden)
+}
+
+function setupViewTools(viewer) {
+  buildRoster(viewer).then(() => {
+    // بعد بناء القائمة: ميّز الهدف الحالي (المتابَع أو ما يشاهده صاحب الديمو)
+    setRosterActive(viewer.viewer ? viewer.viewer.followSlot : null)
+  })
+  viewer.on('followchange', () => setRosterActive(viewer.viewer ? viewer.viewer.followSlot : null))
+}
+
+/* تراكب التعليمات */
+helpBtn.addEventListener('click', () => { helpOv.hidden = false })
+helpCloseBtn().addEventListener('click', () => { helpOv.hidden = true })
+helpOv.addEventListener('click', e => { if (e.target === helpOv) helpOv.hidden = true })
+function helpCloseBtn() { return document.getElementById('helpClose') }
+function showHelpBriefly() {
+  helpOv.hidden = false
+  clearTimeout(showHelpBriefly._t)
+  showHelpBriefly._t = setTimeout(() => { helpOv.hidden = true }, 6000)
+}
+
+/* إلغاء التحميل */
+loadCancel.addEventListener('click', () => {
+  if (loadAbort) { try { loadAbort.abort() } catch (err) {} }
+  closeModal()
+})
+
+async function openViewer(demoUrl, demoTitle) {
   closeModal()
   title.textContent = demoTitle
   modal.classList.add('open')
   document.body.style.overflow = 'hidden'
-  hint.style.display = 'block'
+  hint.style.display = 'none'
+  loadBox.classList.add('on')
+  setLoadProgress(0, 0)
+  loadAbort = new AbortController()
+  let bytes
+  try {
+    bytes = await fetchWithProgress(demoUrl, loadAbort.signal, setLoadProgress)
+  } catch (e) {
+    if (e && e.name === 'AbortError') return
+    hint.textContent = 'تعذّر تحميل الديمو: ' + (e && e.message ? e.message : e)
+    hint.style.color = '#f87171'
+    hint.style.display = 'block'
+    loadBox.classList.remove('on')
+    return
+  }
+  if (!modal.classList.contains('open')) return  // أُغلق المودال أثناء التحميل
+  loadBox.classList.remove('on')
   currentViewer = createCsViewer(slot, {
-    demo: demoUrl,
+    demo: new Blob([bytes]),
     assets: R2_BASE.replace('demos/', 'assets/').slice(0, -1),  // أصول اللعبة الكاملة من R2
-    mode: 'eye',
-    autoplay: false,
+    mode: 'third-person',
+    autoplay: true,
   })
+  window.__csViewer = currentViewer  // مقبض للفحص والتشخيص
   setupCsHud(currentViewer)
   currentViewer.on('ready', () => {
     hint.style.display = 'none'
+    setupViewTools(currentViewer)
+    showHelpBriefly()
+    // الفيديو حسب صاحب الديمو: نبدأ من منظور صاحب التسجيل بسلاسة
+    // - POV حقيقي (سجل نفسه): عين صاحب الديمو مباشرة
+    // - POV مشاهدة (كان يشاهد لاعبًا) أو HLTV: الكاميرا تلاحق من يشاهده صاحب الديمو بسلاسة
+    // - بدون spectate ولا localSlot: نتبع أول لاعب حقيقي بدل الكاميرا الحرة المعلقة
+    followDemoOwner(currentViewer)
     // المودال قد يكون مغلقًا عند الإنشاء — أجبر إعادة قياس الحجم بعد الظهور
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
   })
   currentViewer.on('error', (e) => {
     hint.textContent = 'تعذّر تشغيل الديمو: ' + (e && e.message ? e.message : e)
     hint.style.color = '#f87171'
+    hint.style.display = 'block'
   })
 }
 
 function closeModal() {
+  if (loadAbort) { try { loadAbort.abort() } catch (err) {} loadAbort = null }
   stopCsHud()
+  if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording()
   if (currentViewer) { currentViewer.destroy(); currentViewer = null }
   slot.replaceChildren()
   modal.classList.remove('open')
   document.body.style.overflow = ''
-  hint.textContent = 'جارٍ تحميل الديمو وتحليله… (23MB قد تستغرق بضع ثوانٍ)'
+  helpOv.hidden = true
+  recOv.hidden = true
+  rosterEl.hidden = true
+  rosterBtn.classList.remove('on')
+  loadBox.classList.remove('on')
+  hint.textContent = 'جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)'
   hint.style.color = ''; hint.style.display = 'block'
 }
 
@@ -779,7 +1114,7 @@ document.getElementById('heroPlay').addEventListener('click', () => watchDemo(DE
 /* زر الإغلاق */
 document.getElementById('modalClose').addEventListener('click', closeModal)
 modal.addEventListener('click', e => { if (e.target === modal) closeModal() })
-window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal() })
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement) closeModal() })
 
 /* ===== رفع ديمو محلي ===== */
 const zone = document.getElementById('uploadZone')
@@ -892,8 +1227,13 @@ function startRecording() {
   recLabel.textContent = 'إيقاف التسجيل'
   recDot.hidden = false
   recTimeEl.hidden = false
+  recOv.hidden = false
+  /* تشغيل تلقائي للديمو عند بدء التسجيل */
+  try { if (currentViewer && currentViewer.isPlaying === false) currentViewer.play() } catch (err) {}
   recTimer = setInterval(() => {
-    recTimeEl.textContent = fmtRec((performance.now() - recStartTs) / 1000)
+    const ts = fmtRec((performance.now() - recStartTs) / 1000)
+    recTimeEl.textContent = ts
+    recOvTime.textContent = ts
   }, 250)
 }
 
@@ -904,6 +1244,7 @@ function stopRecording() {
   recLabel.textContent = 'تسجيل MP4'
   recDot.hidden = true
   recTimeEl.hidden = true
+  recOv.hidden = true
 }
 
 function saveRecording() {
@@ -928,12 +1269,7 @@ document.getElementById('recClose').addEventListener('click', () => {
   recDoneModal.hidden = true
   recPreview.pause()
 })
-/* إيقاف التسجيل تلقائياً عند إغلاق المشاهد */
-const _closeModal = closeModal
-closeModal = function () {
-  if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording()
-  _closeModal()
-}
+/* إيقاف التسجيل عند الإغلاق أصبح داخل closeModal نفسها */
 </script>
 </body>
 </html>
