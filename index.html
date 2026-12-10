@@ -481,11 +481,16 @@ button.btn.play-now:hover { filter: brightness(1.1); }
   background: rgba(148,163,184,.15); border: 1px solid var(--border);
   border-radius: 5px; padding: 1px 8px; font-family: inherit; font-size: .85em; color: var(--bright);
 }
-.load-box { display: none; align-items: center; gap: 10px; margin-top: 8px; }
+.load-box { display: none; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 .load-box.on { display: flex; }
-.load-bar-wrap { flex: 1; height: 8px; border-radius: 99px; background: rgba(148,163,184,.14); overflow: hidden; }
+.load-stage { color: #9fb2c8; font-size: .85em; font-weight: 700; min-width: 90px; }
+.load-bar-wrap { flex: 1; height: 8px; border-radius: 99px; background: rgba(148,163,184,.14); overflow: hidden; min-width: 120px; }
 .load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00a979, #25e0a5); transition: width .2s; }
 .load-pct { color: var(--green-2); font-weight: 800; font-size: .85em; min-width: 52px; text-align: center; direction: ltr; }
+.load-retry { background: rgba(0,169,121,.18) !important; color: var(--green-2) !important; border-color: rgba(0,169,121,.45) !important; }
+.load-error-box { border: 1px solid rgba(248,113,113,.35); background: rgba(248,113,113,.07); border-radius: 12px; padding: 10px 14px; margin-top: 8px; }
+.load-error-box b { color: #f87171; }
+.load-error-box .dbg { color: #7c8896; font-size: .78em; direction: ltr; text-align: left; margin-top: 6px; word-break: break-all; }
 @media (max-width: 640px) {
   .cs-roster { width: 160px; }
 }
@@ -648,9 +653,11 @@ footer a { color: var(--gold); }
       </div>
       <p class="loading-hint" id="loadHint">جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)</p>
       <div class="load-box" id="loadBox">
+        <span class="load-stage" id="loadStage">تحميل</span>
         <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
         <span class="load-pct" id="loadPct">0%</span>
         <button class="btn" id="loadCancel">إلغاء</button>
+        <button class="btn load-retry" id="loadRetry" hidden><i class="fas fa-rotate-right"></i> إعادة المحاولة</button>
       </div>
       <p class="viewer-note">
         <b>أدوات داخل المشهد</b>: قائمة لاعبين قابلة للنقر <i class="fas fa-users"></i> · لقطة شاشة <i class="fas fa-camera"></i> · ملء الشاشة <i class="fas fa-expand"></i> · تعليمات <i class="fas fa-question"></i><br>
@@ -892,30 +899,15 @@ const helpOv = document.getElementById('helpOverlay')
 const loadBox = document.getElementById('loadBox')
 const loadBar = document.getElementById('loadBar')
 const loadPct = document.getElementById('loadPct')
-const loadCancel = document.getElementById('loadCancel')
-let loadAbort = null
+const loadStage = document.getElementById('loadStage')
+const loadRetryBtn = document.getElementById('loadRetry')
 
-/* تحميل مع نسبة تقدم حقيقية من الشبكة */
-async function fetchWithProgress(url, signal, onProgress) {
-  const res = await fetch(url, { signal })
-  if (!res.ok) throw new Error('HTTP ' + res.status)
-  const total = Number(res.headers.get('content-length')) || 0
-  if (!res.body) return new Uint8Array(await res.arrayBuffer())
-  const reader = res.body.getReader()
-  const chunks = []
-  let loaded = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    chunks.push(value)
-    loaded += value.length
-    onProgress(loaded, total)
-  }
-  const out = new Uint8Array(loaded)
-  let off = 0
-  for (const c of chunks) { out.set(c, off); off += c.length }
-  return out
-}
+let loadAbort = null
+let lastDemoAttempt = null   // { url, title } لإعادة المحاولة
+let loadStallTimer = null
+
+/* ===== مرحلة التحميل المرئية ===== */
+function setLoadStage(label) { loadStage.textContent = label }
 
 function setLoadProgress(loaded, total) {
   if (total) {
@@ -925,6 +917,108 @@ function setLoadProgress(loaded, total) {
     loadBar.style.width = Math.min(95, loaded / 300000 * 100) + '%'
     loadPct.textContent = (loaded / 1048576).toFixed(1) + ' MB'
   }
+}
+
+/* ترجمة أخطاء المكتبة/الشبكة إلى رسائل عربية مفهومة */
+function friendlyError(e) {
+  const m = String(e && e.message ? e.message : e || '')
+  if (/Failed to fetch|NetworkError|ERR_NETWORK|aborted|timeout/i.test(m))
+    return 'انقطع الاتصال أثناء تحميل الملف — تحقق من الشبكة ثم أعد المحاولة'
+  if (/HTTP 40[34]/.test(m))
+    return 'الملف غير موجود على الخادم (404) — ربما حُذف أو تغيّر رابطه'
+  if (/Not a GoldSrc demo/.test(m))
+    return 'الملف ليس ديمو CS 1.6 صالحًا — نقبل فقط ديموهات GoldSrc (بروتوكول 5)'
+  if (/Unsupported demo protocol/.test(m))
+    return 'ديمو ببروتوكول غير مدعوم — نقبل فقط ديموهات CS 1.6 القديمة (بروتوكول 5)'
+  if (/Map .+ is not in|map/i.test(m) && /assets|maps/i.test(m))
+    return 'خريطة هذا الديمو غير متوفرة على الخادم بعد — أبلغ الإدارة لإضافتها'
+  if (/WebGL/.test(m))
+    return 'متصفحك لا يدعم WebGL أو أن العرض ثلاثي الأبعاد معطّل — فعّل تسريع العتاد من إعدادات المتصفح'
+  return 'تعذّر تشغيل الديمو: ' + (m.slice(0, 140) || 'خطأ غير معروف')
+}
+
+/* مربع خطأ واضح + زر إعادة المحاولة + سطر تشخيص صغير */
+function showLoadError(msg, dbg) {
+  loadBox.classList.remove('on')
+  clearInterval(loadStallTimer)
+  hint.innerHTML = ''
+  const box = document.createElement('span')
+  box.className = 'load-error-box'
+  box.style.display = 'block'
+  const t = document.createElement('b')
+  t.textContent = '⚠ ' + msg
+  box.appendChild(t)
+  if (dbg) {
+    const d = document.createElement('div')
+    d.className = 'dbg'
+    d.textContent = dbg
+    box.appendChild(d)
+  }
+  hint.appendChild(box)
+  hint.style.color = ''; hint.style.display = 'block'
+  loadRetryBtn.hidden = false
+  console.warn('[SUD viewer] diagnostics:', dbg)
+}
+
+function hideLoadError() {
+  loadRetryBtn.hidden = true
+  const old = hint.querySelector('.load-error-box')
+  if (old) old.remove()
+}
+
+/* فحص WebGL قبل أي شيء — رسالة فورية بدل شاشة سوداء */
+function checkWebGL() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+  } catch (err) { return false }
+}
+
+/* تحميل مع نسبة تقدم حقيقية + كشف التعليق (لا بايتات لمدة 15 ثانية = فشل) */
+async function fetchWithProgress(url, signal, onProgress) {
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw new Error('HTTP ' + res.status)
+  const total = Number(res.headers.get('content-length')) || 0
+  if (!res.body) return new Uint8Array(await res.arrayBuffer())
+  const reader = res.body.getReader()
+  const chunks = []
+  let loaded = 0, lastTick = Date.now()
+  clearInterval(loadStallTimer)
+  loadStallTimer = setInterval(() => {
+    if (Date.now() - lastTick > 15000) {
+      try { reader.cancel() } catch (err) {}
+    }
+  }, 3000)
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      loaded += value.length
+      lastTick = Date.now()
+      onProgress(loaded, total)
+    }
+  } finally { clearInterval(loadStallTimer) }
+  const out = new Uint8Array(loaded)
+  let off = 0
+  for (const c of chunks) { out.set(c, off); off += c.length }
+  return out
+}
+
+/* نفسه مع إعادة محاولة تلقائية (3 محاولات) — ينجح في الشبكات المتقطعة */
+async function fetchWithRetry(url, signal, onProgress, attempts = 3) {
+  let lastErr = null
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      setLoadStage(i === 1 ? 'تحميل' : 'تحميل (محاولة ' + i + ')')
+      return await fetchWithProgress(url, signal, onProgress)
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw e
+      lastErr = e
+      if (i < attempts) await new Promise(r => setTimeout(r, 1500))
+    }
+  }
+  throw lastErr
 }
 
 /* ملء الشاشة */
@@ -1032,28 +1126,50 @@ loadCancel.addEventListener('click', () => {
   closeModal()
 })
 
+/* إعادة المحاولة — نفس الديمو من جديد */
+loadRetryBtn.addEventListener('click', () => {
+  if (lastDemoAttempt) openViewer(lastDemoAttempt.url, lastDemoAttempt.title)
+})
+
 async function openViewer(demoUrl, demoTitle) {
   closeModal()
+  lastDemoAttempt = { url: demoUrl, title: demoTitle }
+  hideLoadError()
   title.textContent = demoTitle
   modal.classList.add('open')
   document.body.style.overflow = 'hidden'
+
+  // 1) فحص WebGL فورًا — رسالة واضحة بدل شاشة سوداء صامتة
+  if (!checkWebGL()) {
+    showLoadError(
+      'متصفحك لا يدعم WebGL أو أن العرض ثلاثي الأبعاد معطّل',
+      'فعّل Hardware Acceleration من إعدادات المتصفح (Chrome: Settings → System) أو جرّب متصفحًا حديثًا'
+    )
+    return
+  }
+
   hint.style.display = 'none'
   loadBox.classList.add('on')
+  loadRetryBtn.hidden = true
+  setLoadStage('تحميل')
   setLoadProgress(0, 0)
   loadAbort = new AbortController()
+
+  // 2) تحميل الديمو مع إعادة محاولة تلقائية (3 محاولات + كشف تعليق الشبكة)
   let bytes
   try {
-    bytes = await fetchWithProgress(demoUrl, loadAbort.signal, setLoadProgress)
+    bytes = await fetchWithRetry(demoUrl, loadAbort.signal, setLoadProgress)
   } catch (e) {
     if (e && e.name === 'AbortError') return
-    hint.textContent = 'تعذّر تحميل الديمو: ' + (e && e.message ? e.message : e)
-    hint.style.color = '#f87171'
-    hint.style.display = 'block'
-    loadBox.classList.remove('on')
+    showLoadError(friendlyError(e), 'stage=fetch url=' + demoUrl.slice(-60) + ' err=' + (e && e.message ? e.message : e))
     return
   }
   if (!modal.classList.contains('open')) return  // أُغلق المودال أثناء التحميل
-  loadBox.classList.remove('on')
+
+  // 3) إنشاء المشغّل — مراحل فك التشفير والخريطة تظهر عبر حدث progress
+  setLoadStage('فك التشفير')
+  loadBar.style.width = '0%'
+  loadPct.textContent = '0%'
   currentViewer = createCsViewer(slot, {
     demo: new Blob([bytes]),
     assets: R2_BASE.replace('demos/', 'assets/').slice(0, -1),  // أصول اللعبة الكاملة من R2
@@ -1062,7 +1178,20 @@ async function openViewer(demoUrl, demoTitle) {
   })
   window.__csViewer = currentViewer  // مقبض للفحص والتشخيص
   setupCsHud(currentViewer)
+
+  // ترجمة مراحل التحميل الداخلية للمكتبة إلى العربية
+  currentViewer.on('progress', (p) => {
+    const stage = p && p.stage ? p.stage : ''
+    let label = 'جارٍ التجهيز'
+    if (/Downloading/i.test(stage)) { label = 'تحميل'; setLoadProgress(p.fraction / 0.7 * 100, 100) }
+    else if (/Decoding/i.test(stage)) { label = 'فك التشفير'; setLoadProgress(p.fraction / 0.7 * 100, 100) }
+    else if (/Loading/i.test(stage)) { label = 'تحميل الخريطة ' + (stage.replace(/^Loading\s*/i, '') || '') }
+    else if (/Preparing/i.test(stage)) { label = 'تجهيز اللاعبين' }
+    setLoadStage(label)
+  })
+
   currentViewer.on('ready', () => {
+    loadBox.classList.remove('on')
     hint.style.display = 'none'
     setupViewTools(currentViewer)
     showHelpBriefly()
@@ -1074,10 +1203,13 @@ async function openViewer(demoUrl, demoTitle) {
     // المودال قد يكون مغلقًا عند الإنشاء — أجبر إعادة قياس الحجم بعد الظهور
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
   })
+
   currentViewer.on('error', (e) => {
-    hint.textContent = 'تعذّر تشغيل الديمو: ' + (e && e.message ? e.message : e)
-    hint.style.color = '#f87171'
-    hint.style.display = 'block'
+    const dbg = 'stage=viewer map=' + (currentViewer.replay?.mapName ?? '?') +
+      ' assets=' + R2_BASE.slice(R2_BASE.indexOf('/') + 2, 60) +
+      ' webgl=' + checkWebGL() +
+      ' err=' + (e && e.message ? e.message : e)
+    showLoadError(friendlyError(e), dbg)
   })
 }
 
@@ -1094,6 +1226,7 @@ function closeModal() {
   rosterEl.hidden = true
   rosterBtn.classList.remove('on')
   loadBox.classList.remove('on')
+  loadRetryBtn.hidden = true
   hint.textContent = 'جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)'
   hint.style.color = ''; hint.style.display = 'block'
 }
