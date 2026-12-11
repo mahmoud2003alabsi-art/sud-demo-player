@@ -106,12 +106,16 @@ function cfGeo(cf) {
   };
 }
 
-/* ---------- KV usage meter (buffered per isolate, flushed per request) ---------- */
+/* ---------- KV usage meter (buffered per isolate; flushed immediately on
+   panel actions, and only occasionally otherwise so the meter itself barely
+   costs any writes — same trade-off as the sudvotemap batching) ---------- */
 let usageBuf = { r: 0, w: 0, l: 0 };
 function U(env, kind) { if (env && env.CONFIG_KV) usageBuf[kind]++; }
-async function flushUsage(env) {
+async function flushUsage(env, force) {
   try {
     if (!env || !env.CONFIG_KV || (!usageBuf.r && !usageBuf.w && !usageBuf.l)) return;
+    const tot = usageBuf.r + usageBuf.w + usageBuf.l;
+    if (!force && tot < 60 && Math.random() > 0.05) return;
     const key = 'usage:' + todayStr();
     const u = JSON.parse(await env.CONFIG_KV.get(key) || '{"r":0,"w":0,"l":0,"d":0}');
     if (u.d !== todayStr()) { u.r = 0; u.w = 0; u.l = 0; u.d = todayStr(); }
@@ -126,6 +130,7 @@ async function allowedSet(env) {
   String(env.ADMIN_IPS || '').split(',').map(normIp).filter(Boolean).forEach(x => set.add(x));
   try {
     if (env.CONFIG_KV && env.CONFIG_KV.get) {
+      U(env, 'r');
       const a = JSON.parse(await env.CONFIG_KV.get(IPS_KEY) || 'null');
       if (Array.isArray(a)) a.map(normIp).filter(Boolean).forEach(x => set.add(x));
     }
@@ -136,6 +141,7 @@ async function allowedSet(env) {
 async function getCfg(env) {
   try {
     if (env.CONFIG_KV && env.CONFIG_KV.get) {
+      U(env, 'r');
       const raw = await env.CONFIG_KV.get(CFG_KEY);
       if (raw) {
         const j = JSON.parse(raw);
@@ -148,6 +154,7 @@ async function getCfg(env) {
 
 async function getIps(env) {
   try {
+    U(env, 'r');
     const a = JSON.parse(await env.CONFIG_KV.get(IPS_KEY) || 'null');
     if (Array.isArray(a)) return a.map(normIp).filter(Boolean);
   } catch (e) {}
@@ -249,7 +256,8 @@ export async function onRequest(context) {
   try {
     if (action === 'whoami') {
       const set = await allowedSet(env);
-      return json({ ok: true, ip, allowed: set.has(ip), set: set.size });
+      const envIps = String(env.ADMIN_IPS || '').split(',').map(normIp).filter(Boolean);
+      return json({ ok: true, ip, allowed: set.has(ip), set: set.size, envIps });
     }
 
     if (action === 'track' && request.method === 'POST') {
@@ -265,7 +273,7 @@ export async function onRequest(context) {
 
     if (action === 'get') { const r = json({ ok: true, cfg: await getCfg(env) }); await flushUsage(env); return r; }
 
-    if (action === 'status') { const r = json(await status(env, ip)); await flushUsage(env); return r; }
+    if (action === 'status') { const r = json(await status(env, ip)); await flushUsage(env, true); return r; }
 
     if (action === 'save' && request.method === 'POST') {
       const b = await request.json().catch(() => null);
@@ -290,7 +298,7 @@ export async function onRequest(context) {
       U(env, 'r'); U(env, 'w');
       await env.CONFIG_KV.put(CFG_KEY, JSON.stringify(cfg));
       const r = json({ ok: true, cfg });
-      await flushUsage(env);
+      await flushUsage(env, true);
       return r;
     }
 
@@ -315,7 +323,7 @@ export async function onRequest(context) {
       U(env, 'r'); U(env, 'w');
       await env.CONFIG_KV.put(IPS_KEY, JSON.stringify(list));
       const r = json({ ok: true, ips: list });
-      await flushUsage(env);
+      await flushUsage(env, true);
       return r;
     }
 

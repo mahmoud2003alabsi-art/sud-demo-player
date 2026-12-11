@@ -144,7 +144,7 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
       <span class="pill ok" id="pPanel">PANEL v103</span>
       <span class="pill ok" id="pSite">SITE OPEN</span>
       <span class="pill" id="pAnn">ANN OFF</span>
-      <button type="button" class="sbtn btn2" id="refreshBtn" hidden>Refresh</button>
+      <button type="button" class="sbtn btn2" id="refreshBtn">Refresh</button>
     </div>
   </div>
 
@@ -190,7 +190,7 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
       </div>
       <div class="card spanall">
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">Recent visitors</h2><button type="button" class="sbtn btn2" id="dashVisBtn">Refresh</button></div>
-        <div class="tblwrap" id="dashVisWrap"><table id="dashVisT"></table></div>
+        <div class="tblwrap" id="dashVisWrap" hidden><table id="dashVisT"></table></div>
         <div class="empty" id="dashVisEmpty" hidden>No visitors recorded yet — the demo page records its first visit on the next load.</div>
       </div>
     </div>
@@ -276,7 +276,7 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Recent visitors</h2><button type="button" class="sbtn btn2" id="visBtn">Refresh</button></div>
-      <div class="tblwrap" id="visWrap"><table id="visT"></table></div>
+      <div class="tblwrap" id="visWrap" hidden><table id="visT"></table></div>
       <div class="empty" id="visEmpty" hidden>No visitors recorded yet.</div>
     </div>
   </div>
@@ -337,7 +337,6 @@ document.querySelectorAll('.nitem[data-page]').forEach(b => b.addEventListener('
   document.querySelectorAll('.nitem[data-page]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + b.dataset.page));
   $('pageTitle').textContent = b.dataset.title;
-  $('refreshBtn').hidden = b.dataset.page !== 'dash';
 }));
 
 /* ---------- color sync ---------- */
@@ -410,9 +409,11 @@ function renderVisitors(list) {
     for (const v of list) {
       const tr = document.createElement('tr');
       const g = v.geo || {};
+      const co = String(g.co || '');
+      const flag = /^[A-Z]{2}$/.test(co) ? String.fromCodePoint(...[...co].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) + ' ' : '';
       const cells = [
         '<code>' + v.ip + '</code>',
-        (g.co ? g.co + ' ' : '') + (g.co && g.city ? '' : ''),
+        (co ? flag + co : '—'),
         String(v.n || 0),
         (Date.now() - (v.last || 0) < 300000) ? '<span class="online">● Online</span>' : '<span class="offline">' + ago(v.last || 0) + '</span>',
         [g.city, g.reg].filter(Boolean).join(' / ') || '—',
@@ -433,7 +434,6 @@ async function quickSave(section, body, okMsg) {
     if (j.ok) {
       $('dashMsg').textContent = okMsg;
       if (LAST) { LAST.cfg = j.cfg; }
-      const st = LAST || { cfg: j.cfg };
       fillForm(j.cfg);
       $('dashUpd').checked = !!(j.cfg.maint && j.cfg.maint.on);
       $('dashAnn').checked = !!(j.cfg.ann && j.cfg.ann.on);
@@ -527,6 +527,7 @@ $('ipAddBtn').addEventListener('click', async () => {
     const w = await api('whoami');
     $('navIp').textContent = 'IP ' + (w.ip || '?');
     $('gateIp').textContent = w.ip || '?';
+    if (Array.isArray(w.envIps)) ENV_SEED = w.envIps;
     $('whoBox').innerHTML = 'IP <code style="font-family:ui-monospace,monospace;color:var(--acc2)">' + (w.ip || '?') + '</code> — ' +
       (w.allowed ? '<b style="color:var(--good)">allowed ✓</b>' : '<b style="color:var(--bad)">not allowed ✗</b>');
     if (!w.allowed) {

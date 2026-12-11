@@ -5,6 +5,25 @@
 // sudvotemap's /api/site.
 const KEY = 'site:cfg';
 
+/* KV usage metering (same daily counters as api/admin.js): count this read and
+   flush only occasionally — the site polls every 15s, so flushing per request
+   would burn the free-plan write quota on the meter itself. */
+let usageBuf = { r: 0, w: 0, l: 0 };
+async function flushUsage(env, force) {
+  try {
+    if (!env || !env.CONFIG_KV || (!usageBuf.r && !usageBuf.w && !usageBuf.l)) return;
+    const tot = usageBuf.r + usageBuf.w + usageBuf.l;
+    if (!force && tot < 60 && Math.random() > 0.05) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const key = 'usage:' + today;
+    const u = JSON.parse(await env.CONFIG_KV.get(key) || '{"r":0,"w":0,"l":0,"d":0}');
+    if (u.d !== today) { u.r = 0; u.w = 0; u.l = 0; u.d = today; }
+    u.r += usageBuf.r; u.w += usageBuf.w; u.l += usageBuf.l;
+    usageBuf = { r: 0, w: 0, l: 0 };
+    await env.CONFIG_KV.put(key, JSON.stringify(u));
+  } catch (e) { usageBuf = { r: 0, w: 0, l: 0 }; }
+}
+
 function defaults() {
   return {
     v: 1,              // bumped on every panel save
@@ -30,6 +49,7 @@ export async function onRequest(context) {
   let cfg = defaults();
   try {
     if (env.CONFIG_KV && env.CONFIG_KV.get) {
+      usageBuf.r++;
       const raw = await env.CONFIG_KV.get(KEY);
       if (raw) {
         const j = JSON.parse(raw);
@@ -37,6 +57,7 @@ export async function onRequest(context) {
       }
     }
   } catch (e) { /* fail open with defaults — the site never depends on KV being healthy */ }
+  await flushUsage(env);
   return new Response(JSON.stringify(cfg), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
