@@ -1,7 +1,15 @@
 # SUD DEMO Player — موقع تشغيل ديموهات CS 1.6
 
-موقع مشاهدة ديموهات Counter-Strike 1.6 داخل المتصفح (three.js / WebGL عبر مكتبة `cs-viewer` المبنية على GoldSrc أصلي)،
-بتصميم مطابق لموقع sudnation.ro (hero-es، القائمة الجانبية، بطاقات panel-es، خط Exo 2).
+موقع مشاهدة ديموهات Counter-Strike 1.6 داخل المتصفح (WebGL عبر مكتبة `cs-viewer` المبنية على GoldSrc أصلي)،
+بتصميم **نظام SUD الموحّد المطابق لموقع sudvotemap.pages.dev** (ترويسة ثابتة، ألوان تركوازية، خط Rubik).
+
+## الترابط مع موقع Votemap
+
+- **روابط متبادلة**: زر «Votemap» في الترويسة والفوتر + زر في موقع votemap يعيد إلى هنا.
+- **زر التبرع (CryptoPay)** في الترويسة والفوتر — نفس النافذة المنبثقة في votemap
+  (USDT على TRC-20 / BEP-20، رمز QR، نسخ العنوان، تحذير الشبكة).
+- **الإعدادات من لوحة votemap**: عنواني المحافظ، تشغيل/إيقاف الزر ولونه تُدار من
+  لوحة تحكم sudvotemap وتصل هنا عبر `https://sudvotemap.pages.dev/api/site` (poll كل 15 ثانية).
 
 ## التشغيل محلياً
 
@@ -13,7 +21,8 @@ python3 -m http.server 8000
 
 ## المحتويات
 
-- `index.html` — الموقع (البطاقات + نافذة العرض + رفع ملف محلي + أداة تسجيل MP4)
+- `index.html` — الموقع (البطاقات + نافذة العرض + رفع ملف محلي + أداة تسجيل MP4 + نافذة التبرع)
+- `ext.html` — صفحة رابط خاص لعرض ديمو واحد (بنفس تصميم SUD)
 - `cs-viewer.js` — مكتبة العارض (مبنية من github.com/Elkhan-Isayev/cs-viewer، MIT)
 - `scripts/upload_r2.py` — رفع مجلد `assets/` إلى Cloudflare R2 (يُستدعى بمتغيرات البيئة R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY)
 - `scripts/patch_bsp.py` — إدماج كل خامات WAD غير المضمّنة داخل BSP (v30) حتى تظهر الخريطة كاملة بدون ملفات WAD خارجية
@@ -28,24 +37,3 @@ python3 -m http.server 8000
 | maps/ | كل خرائط CS الرسمية + Half-Life + الخرائط المخصصة (de_amr, de_tuscan32) — **كلها مُدمجة الخامات** |
 | models/ | كل النماذج (لاعبين، أسلحة p_/v_/w_) — cstrike + valve |
 | sound/ | كل الأصوات — cstrike + valve |
-| sprites/, gfx/, overviews/ | سبرايتات، صور، خرائط مصغرة (radar) |
-| env/ | كل السكاي بوكس (.tga/.bmp) بأسماء lowercase + نسخ احتياطية بحالة الأحرف الأصلية (dustUP.tga ...) |
-| wads/ | كل ملفات .wad الأصلية (halflife.wad، cstrike.wad، ...) |
-
-ملاحظة: BSP الإقليمي لـ GoldSrc لا يحتوي خامات إلا إذا دُمجت — لذا الخرائط القادمة من خادم Valve
-كان ينقصها الخامات (de_amr على سبيل المثال: 32 خامة مفقودة). السكريبت `patch_bsp.py` يدمجها
-من الـWADs الأصلية فتصبح الخريطة مكتملة العرض في المتصفح.
-
-## الرفع إلى R2
-
-```
-export R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=...
-python3 scripts/upload_r2.py assets
-```
-
-(مسؤول الموقع: المفاتيح المعروضة في أي محادثة تُعتبر مكشوفة — بدّلها من لوحة Cloudflare.)
-
-## الديموهات
-
-`demos/` على R2 فقط — الموقع يعرض الديموهات المدرجة في `DEMOS` داخل `index.html`.
-الديموهات الرسمية لآرشيف sudnation.ro: https://sudnation.ro/demos

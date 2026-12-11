@@ -3,26 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SUD.LALEAGANE.RO — DEMO Player</title>
-<meta name="description" content="مشغل ديموهات كاونتر سترايك 1.6 داخل المتصفح — شاهد ديموهات sudnation.ro بإعادة ثلاثية الأبعاد كاملة مع الخريطة واللاعبين.">
+<title>SUD.LALEAGANE.RO — Demo Player</title>
+<meta name="description" content="مشغل ديموهات كاونتر سترايك 1.6 داخل المتصفح — شاهد الديموهات ثلاثية الأبعاد مع الخريطة واللاعبين، مرتبط بموقع SUDAMX Votemap ولوحة إدارة السيرفر.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800;900&family=Rajdhani:wght@700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-/* ===== تصميم مطابق لـ sudnation.ro/home.php ===== */
+/* ===== SUD Design System — مطابق لسوق sudvotemap.pages.dev ===== */
 :root {
   --bg: #070b14;
-  --panel: linear-gradient(180deg, #101827, #090f19);
-  --panel-2: linear-gradient(160deg, rgba(15,23,42,.96), rgba(3,7,18,.96));
-  --border: rgba(148,163,184,.18);
-  --text: #cbd5e1;
+  --panel: linear-gradient(180deg, #101827, #0b111d);
+  --panel-2: linear-gradient(160deg, rgba(15,22,41,.97), rgba(7,11,20,.97));
+  --border: #1e2a3a;
+  --line: #1e2a3a;
+  --field: #101827;
+  --text: #e2e8f0;
   --bright: #e2e8f0;
-  --muted: #a7b6c8;
-  --green: #00a979;
-  --green-2: #25e0a5;
-  --slogan: #24e3a4;
-  --gold: #facc15;
-  --gold-2: #f59e0b;
+  --muted: #94a3b8;
+  --green: #14b8a6;
+  --green-2: #2dd4bf;
+  --slogan: #2dd4bf;
+  --gold: #2dd4bf;
+  --gold-2: #0d9488;
+  --acc2: #2dd4bf;
+  --accink: #06121a;
+  --accR: 20,184,166;
+  --herobg: #101a28;
+  --heroborder: #2a3948;
   --red: #ef4444;
   --blue: #0369a1;
 }
@@ -31,62 +39,35 @@ html, body {
   margin: 0; padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Exo 2', system-ui, sans-serif;
+  font-family: Rubik, 'Segoe UI', Tahoma, sans-serif;
   font-size: clamp(14px, 1.5vw, 15px);
   line-height: 1.6;
 }
 a { color: var(--green-2); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* ===== Layout: sidebar + content ===== */
-.page { display: flex; min-height: 100vh; }
-
-/* ===== Sidebar ===== */
-.sidebar {
-  width: 230px; flex-shrink: 0;
-  background: linear-gradient(180deg, #0b111c, #070b14);
-  border-left: 1px solid var(--border);
-  padding: 18px 12px;
-  position: sticky; top: 0;
-  height: 100vh; overflow-y: auto;
-}
-.sidebar .brand {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 10px 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 14px;
-}
-.brand .logo {
-  width: 38px; height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #00a979, #25e0a5);
-  display: flex; align-items: center; justify-content: center;
-  color: #041510; font-weight: 900; font-size: .95rem;
-  box-shadow: 0 8px 24px rgba(16,185,129,.25);
-}
-.brand .t { font-weight: 900; color: var(--bright); font-size: .95em; line-height: 1.2; }
-.brand .t small { display: block; color: var(--slogan); font-size: .62em; letter-spacing: .18em; }
-.sidebar-group-items { display: flex; flex-direction: column; gap: 4px; }
-.sidebar a.nav-i {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 12px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: .9em; font-weight: 600;
-  transition: background .15s, color .15s;
-}
-.sidebar a.nav-i i { width: 18px; text-align: center; font-size: .95em; }
-.sidebar a.nav-i:hover { background: rgba(20,184,166,.09); color: var(--bright); text-decoration: none; }
-.sidebar a.nav-i.active { background: rgba(0,169,121,.14); color: var(--green-2); }
+/* ===== Sticky header (سوق sudvotemap) ===== */
+header.hdr{position:sticky;top:0;z-index:80;border-bottom:1px solid var(--border);background:color-mix(in srgb,#0a0f1a 86%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 1px 0 rgba(255,255,255,.03),0 8px 24px -18px rgba(0,0,0,.6)}
+.hin{max-width:1430px;margin:auto;padding:0 clamp(16px,4vw,70px);height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--bright);letter-spacing:-1px}
+.mark{display:grid;place-items:center;background:var(--green);color:var(--accink);width:33px;height:33px;border-radius:6px;font-weight:900;font-size:.9rem;box-shadow:0 8px 24px rgba(20,184,166,.22)}
+.serverword span{color:var(--green)}
+.brand .tag{font:9px/1 ui-monospace,monospace;letter-spacing:1.6px;color:var(--muted);background:color-mix(in srgb,var(--green-2) 8%,transparent);border:1px solid color-mix(in srgb,var(--green-2) 22%,transparent);border-radius:5px;margin-inline-start:10px;padding:4px 8px;text-transform:uppercase}
+.hacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--field);border-radius:8px;padding:8px 14px;color:var(--bright);font-weight:600;font-size:13px;cursor:pointer;transition:border-color .15s,filter .15s}
+.cbtn:hover{border-color:var(--green);color:var(--bright);text-decoration:none;filter:brightness(1.08)}
+.donbtn{border-radius:999px;padding:8px 18px 9px;color:#fff;background:linear-gradient(180deg,#2dd4bf,#0d9488);border:1px solid rgba(45,212,191,.44);box-shadow:0 3px 16px rgba(20,184,166,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,filter .15s;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:inherit}
+.donbtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.donbtn[hidden]{display:none}
 
 /* ===== Content ===== */
-.content { flex: 1; padding: clamp(14px, 2.5vw, 26px); max-width: 1200px; margin: 0 auto; }
+.content { padding: clamp(14px, 2.5vw, 26px); max-width: 1430px; margin: 0 auto; }
 
 /* ===== Hero (نمط hero-es) ===== */
 .hero-es {
-  border-radius: 16px;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--herobg);
+  border: 1px solid var(--heroborder);
   box-shadow: 0 24px 80px rgba(0,0,0,.34);
   overflow: hidden;
   padding: clamp(22px, 4vw, 44px);
@@ -96,7 +77,7 @@ a:hover { text-decoration: underline; }
   content: '';
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 60% 90% at 85% 10%, rgba(0,169,121,.14), transparent 60%),
+    radial-gradient(ellipse 60% 90% at 85% 10%, rgba(20,184,166,.14), transparent 60%),
     radial-gradient(ellipse 40% 60% at 10% 90%, rgba(3,105,161,.12), transparent 60%);
   pointer-events: none;
 }
@@ -112,11 +93,11 @@ a:hover { text-decoration: underline; }
   color: var(--green-2); font-weight: 700; text-transform: uppercase;
 }
 .hero-slogan {
-  font-family: 'Rajdhani', sans-serif;
+  font-family: 'Rubik', sans-serif;
   font-size: clamp(1.4rem, 4vw, 2rem);
   font-weight: 900;
   color: var(--slogan);
-  letter-spacing: .28em;
+  letter-spacing: .1em;
   margin-top: 12px; text-transform: uppercase;
 }
 .hero-logo-row { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
@@ -140,16 +121,16 @@ a:hover { text-decoration: underline; }
 }
 .hero-btn:hover { filter: brightness(1.12); text-decoration: none; transform: translateY(-1px); }
 .hero-btn.play {
-  background: linear-gradient(135deg, #00a979, #25e0a5);
-  border-color: rgba(52,211,153,.44);
-  color: #041510;
-  box-shadow: 0 18px 45px rgba(16,185,129,.2);
+  background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+  border-color: rgba(45,212,191,.44);
+  color: #06121a;
+  box-shadow: 0 18px 45px rgba(20,184,166,.2);
 }
 .hero-btn.gold {
-  color: var(--gold);
-  border-color: rgba(234,179,8,.44);
-  background: linear-gradient(135deg, rgba(250,204,21,.14), rgba(245,158,11,.08));
-  box-shadow: 0 18px 45px rgba(245,158,11,.12);
+  color: var(--green-2);
+  border-color: rgba(45,212,191,.44);
+  background: linear-gradient(135deg, rgba(45,212,191,.14), rgba(13,148,136,.08));
+  box-shadow: 0 18px 45px rgba(20,184,166,.12);
 }
 .hero-btn.download {
   background: rgba(148,163,184,.08);
@@ -174,17 +155,17 @@ h2.sec i { color: var(--green); }
 .demo-card {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: 0 18px 60px rgba(0,0,0,.22);
   overflow: hidden;
   display: flex; flex-direction: column;
   transition: border-color .2s, transform .15s;
 }
-.demo-card:hover { border-color: rgba(52,211,153,.4); transform: translateY(-2px); }
+.demo-card:hover { border-color: rgba(45,212,191,.45); transform: translateY(-2px); }
 .demo-card .thumb {
   position: relative; aspect-ratio: 16/9;
   background:
-    radial-gradient(ellipse at 70% 25%, rgba(0,169,121,.22), transparent 55%),
+    radial-gradient(ellipse at 70% 25%, rgba(20,184,166,.22), transparent 55%),
     linear-gradient(160deg, #101827 0%, #090f19 70%);
   display: flex; align-items: center; justify-content: center;
 }
@@ -207,10 +188,10 @@ h2.sec i { color: var(--green); }
 .srv-mix { background: rgba(3,105,161,.9); }
 .thumb .play-ico {
   width: 60px; height: 60px; border-radius: 50%;
-  background: linear-gradient(135deg, #00a979, #25e0a5);
+  background: linear-gradient(135deg, #14b8a6, #2dd4bf);
   display: flex; align-items: center; justify-content: center;
-  color: #041510; font-size: 1.4rem;
-  box-shadow: 0 0 0 8px rgba(0,169,121,.18), 0 18px 45px rgba(16,185,129,.2);
+  color: #06121a; font-size: 1.4rem;
+  box-shadow: 0 0 0 8px rgba(20,184,166,.18), 0 18px 45px rgba(20,184,166,.2);
 }
 .demo-card .body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; }
 .demo-card h3 {
@@ -241,19 +222,19 @@ button.btn, a.btn {
   display: inline-flex; align-items: center; gap: 7px;
   transition: background .15s, border-color .15s;
 }
-button.btn:hover, a.btn:hover { background: rgba(20,184,166,.1); border-color: rgba(52,211,153,.4); text-decoration: none; }
+button.btn:hover, a.btn:hover { background: rgba(20,184,166,.1); border-color: rgba(45,212,191,.45); text-decoration: none; }
 button.btn.play-now {
-  background: linear-gradient(135deg, #00a979, #25e0a5);
-  border-color: rgba(52,211,153,.44);
-  color: #041510;
-  box-shadow: 0 12px 30px rgba(16,185,129,.18);
+  background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+  border-color: rgba(45,212,191,.44);
+  color: #06121a;
+  box-shadow: 0 12px 30px rgba(20,184,166,.18);
 }
 button.btn.play-now:hover { filter: brightness(1.1); }
 
 /* ===== Upload zone ===== */
 .upload-zone {
   border: 2px dashed rgba(148,163,184,.3);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: clamp(20px, 4vw, 36px);
   text-align: center;
   color: var(--muted);
@@ -278,7 +259,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 .modal-box {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 12px;
   width: min(96vw, 1100px);
   max-height: 94vh;
   display: flex; flex-direction: column;
@@ -311,7 +292,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
   position: absolute; left: 0; right: 0; bottom: 56px; z-index: 6;
   display: none; direction: ltr; pointer-events: none;
   justify-content: center; align-items: flex-end;
-  font-family: "Exo 2", "Segoe UI", Tahoma, sans-serif;
+  font-family: Rubik, "Segoe UI", Tahoma, sans-serif;
 }
 .cs-hud.on { display: flex; }
 .cs-hud-card {
@@ -347,7 +328,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 .cs-hud-rounds-inner {
   display: inline-flex; gap: 12px; align-items: center;
   background: rgba(13,17,23,.72); border: 1px solid rgba(255,255,255,.12); border-radius: 4px;
-  padding: 3px 16px; font-family: "Exo 2", sans-serif; font-size: 12px; color: #cfd6df; letter-spacing: 2px;
+  padding: 3px 16px; font-family: Rubik, sans-serif; font-size: 12px; color: #cfd6df; letter-spacing: 2px;
 }
 .cs-hud-rounds-inner b.t { color: #eccb5d; font-variant-numeric: tabular-nums; }
 .cs-hud-rounds-inner b.ct { color: #6a9bd8; font-variant-numeric: tabular-nums; }
@@ -388,7 +369,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 .rec-done-box {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 12px;
   width: min(96vw, 900px);
   padding: 18px 22px 22px;
   box-shadow: 0 24px 80px rgba(0,0,0,.5);
@@ -419,13 +400,13 @@ button.btn.play-now:hover { filter: brightness(1.1); }
   transition: background .15s, color .15s;
 }
 .vtool button:hover { background: rgba(20,184,166,.2); color: #fff; }
-.vtool button.on { background: rgba(0,169,121,.28); color: var(--green-2); }
+.vtool button.on { background: rgba(20,184,166,.28); color: var(--green-2); }
 .cs-roster {
   position: absolute; top: 54px; right: 12px; z-index: 8;
   width: 200px; max-height: calc(100% - 80px); overflow-y: auto;
   background: rgba(9,13,22,.85); border: 1px solid rgba(255,255,255,.14);
   border-radius: 10px; padding: 8px 8px 6px;
-  font-family: "Exo 2", sans-serif; font-size: 11.5px;
+  font-family: Rubik, sans-serif; font-size: 11.5px;
 }
 .cs-roster[hidden] { display: none; }
 .cs-roster h4 { margin: 4px 6px 4px; font-size: 9.5px; letter-spacing: 2px; color: #8b93a3; }
@@ -439,7 +420,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 }
 .cs-roster li .nm { overflow: hidden; text-overflow: ellipsis; }
 .cs-roster li:hover { background: rgba(20,184,166,.16); color: #fff; }
-.cs-roster li.active { background: rgba(0,169,121,.26); color: #fff; }
+.cs-roster li.active { background: rgba(20,184,166,.26); color: #fff; }
 .cs-roster li .sl { color: #5b636f; font-size: 10px; min-width: 16px; text-align: center; }
 .cs-roster .roster-tip { color: #5b636f; font-size: 9.5px; text-align: center; padding: 2px 0 4px; }
 .rec-overlay {
@@ -449,7 +430,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
   border-radius: 7px; padding: 4px 12px;
   color: #f87171; font-weight: 800; font-size: 12px; letter-spacing: 1px;
   pointer-events: none; direction: ltr;
-  font-family: "Exo 2", sans-serif;
+  font-family: Rubik, sans-serif;
 }
 .rec-overlay[hidden] { display: none; }
 .rec-overlay .rdot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: recblink 1s infinite; }
@@ -461,7 +442,7 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 .cs-free-badge span {
   background: rgba(13,17,23,.78); border: 1px solid rgba(255,255,255,.14);
   border-radius: 6px; padding: 4px 14px; font-size: 11px; color: #cfd6df;
-  font-family: "Exo 2", sans-serif;
+  font-family: Rubik, sans-serif;
 }
 .help-overlay {
   position: absolute; inset: 0; z-index: 9;
@@ -485,9 +466,9 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 .load-box.on { display: flex; }
 .load-stage { color: #9fb2c8; font-size: .85em; font-weight: 700; min-width: 90px; }
 .load-bar-wrap { flex: 1; height: 8px; border-radius: 99px; background: rgba(148,163,184,.14); overflow: hidden; min-width: 120px; }
-.load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00a979, #25e0a5); transition: width .2s; }
+.load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #14b8a6, #2dd4bf); transition: width .2s; }
 .load-pct { color: var(--green-2); font-weight: 800; font-size: .85em; min-width: 52px; text-align: center; direction: ltr; }
-.load-retry { background: rgba(0,169,121,.18) !important; color: var(--green-2) !important; border-color: rgba(0,169,121,.45) !important; }
+.load-retry { background: rgba(20,184,166,.18) !important; color: var(--green-2) !important; border-color: rgba(20,184,166,.45) !important; }
 .load-error-box { border: 1px solid rgba(248,113,113,.35); background: rgba(248,113,113,.07); border-radius: 12px; padding: 10px 14px; margin-top: 8px; }
 .load-error-box b { color: #f87171; }
 .load-error-box .dbg { color: #7c8896; font-size: .78em; direction: ltr; text-align: left; margin-top: 6px; word-break: break-all; }
@@ -495,58 +476,42 @@ button.btn.play-now:hover { filter: brightness(1.1); }
   .cs-roster { width: 160px; }
 }
 
-/* ===== Footer ===== */
-footer {
-  border-top: 1px solid var(--border);
-  color: var(--muted); font-size: .84em;
-  text-align: center;
-  padding: 22px 16px 40px;
-  margin-top: 26px;
-}
-footer a { color: var(--gold); }
+/* ===== Footer (سوق sudvotemap) ===== */
+footer.site{margin-top:26px;border-top:1px solid var(--border);padding:16px 20px 22px;background:linear-gradient(180deg,rgba(20,184,166,0),rgba(20,184,166,.06));color:var(--muted);font-size:.86em;text-align:center}
+.footin{max-width:1430px;margin:auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.crand{color:var(--muted)} .crand b{color:var(--bright);font-weight:800} .crand .fl{color:var(--green)}
+.fsep{width:1px;height:18px;background:var(--border);display:inline-block}
+footer.site span a{color:var(--green-2)}
 
 /* ===== Responsive ===== */
-@media (max-width: 900px) {
-  .page { flex-direction: column; }
-  .sidebar {
-    width: 100%; height: auto; position: static;
-    border-left: none; border-bottom: 1px solid var(--border);
-    padding: 12px;
-  }
-  .sidebar .brand { padding: 6px 8px 10px; margin-bottom: 10px; }
-  .sidebar-group-items { flex-direction: row; flex-wrap: wrap; }
-  .sidebar a.nav-i { padding: 7px 10px; font-size: .84em; }
-}
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
   .modal-body { padding: 10px; }
   .replay-slot { height: 56vh; }
+  .hin { padding: 0 14px; }
+  .brand { font-size: 18px; }
+  .brand .tag { display: none; }
+  .donbtn { padding: 7px 13px 8px; }
 }
 </style>
 </head>
 <body>
-<div class="page">
 
-  <!-- ===== Sidebar (نمط sudnation) ===== -->
-  <aside class="sidebar">
-    <div class="brand">
-      <span class="logo">SUD</span>
-      <span class="t">SUD<small>DEMO PLAYER</small></span>
+<!-- ===== Header (سوق sudvotemap — بلا قوائم) ===== -->
+<header class="hdr">
+  <div class="hin">
+    <div class="brand"><span class="mark">S</span><span class="serverword" dir="ltr">SUD<span>DEMO</span></span><span class="tag" dir="ltr">PLAYER</span></div>
+    <div class="hacts">
+      <a class="cbtn" href="https://sudvotemap.pages.dev/" target="_blank" rel="noopener" title="SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-5.5-2V6L9 8m0 12l6-2m-6-10l6-2m-6 12V8m6 10l5.5 2V4L15 6m0 12V6"/></svg>
+        <span>Votemap</span>
+      </a>
+      <button type="button" class="donbtn" data-donate aria-haspopup="dialog" title="ادعم السيرفر — CryptoPay"><span aria-hidden="true">&hearts;</span><span>تبرع</span></button>
     </div>
-    <div class="sidebar-group-items">
-      <a class="nav-i" href="https://sudnation.ro/home" target="_blank" rel="noopener"><i class="fas fa-house"></i>Home</a>
-      <a class="nav-i active" href="#"><i class="fas fa-film"></i>DEMO-uri</a>
-      <a class="nav-i" href="https://sudnation.ro/staff" target="_blank" rel="noopener"><i class="fas fa-users-gear"></i>Staff</a>
-      <a class="nav-i" href="https://sudnation.ro/top15-rank" target="_blank" rel="noopener"><i class="fas fa-ranking-star"></i>Top15</a>
-      <a class="nav-i" href="https://sudnation.ro/download-cs" target="_blank" rel="noopener"><i class="fas fa-download"></i>Download CS 1.6</a>
-      <a class="nav-i" href="https://sudnation.ro/buyvip" target="_blank" rel="noopener"><i class="fas fa-crown"></i>BuyVIP</a>
-      <a class="nav-i" href="https://sudnation.ro/donate" target="_blank" rel="noopener"><i class="fas fa-hand-holding-dollar"></i>DONATE</a>
-      <a class="nav-i" href="https://discord.gg/AcEc9ZQRwv" target="_blank" rel="noopener"><i class="fab fa-discord"></i>Discord</a>
-    </div>
-  </aside>
+  </div>
+</header>
 
-  <!-- ===== Content ===== -->
-  <main class="content">
+<main class="content">
 
     <!-- Hero -->
     <section class="hero-es">
@@ -563,11 +528,8 @@ footer a { color: var(--gold); }
             <button class="hero-btn play" id="heroPlay">
               <i class="fas fa-play"></i>شغّل أحدث ديمو
             </button>
-            <a class="hero-btn gold" href="https://sudnation.ro/demos" target="_blank" rel="noopener">
-              <i class="fas fa-crown"></i>أرشيف الديموهات
-            </a>
-            <a class="hero-btn download" href="https://sudnation.ro/download-cs" target="_blank" rel="noopener">
-              <i class="fas fa-download"></i>Download CS
+            <a class="hero-btn gold" href="https://sudvotemap.pages.dev/" target="_blank" rel="noopener" title="SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر">
+              <i class="fas fa-map"></i>Votemap — تصويت الخرائط
             </a>
           </div>
         </div>
@@ -587,13 +549,17 @@ footer a { color: var(--gold); }
     </div>
     <input type="file" id="fileInput" accept=".dem" hidden>
 
-    <footer>
-      الديموهات من أرشيف <a href="https://sudnation.ro/demos" rel="noopener" target="_blank">sudnation.ro/demos</a> —
-      التشغيل ثلاثي الأبعاد عبر مكتبة <a href="https://github.com/Elkhan-Isayev/cs-viewer" rel="noopener" target="_blank">cs-viewer</a> مفتوحة المصدر (MIT).
-      ملفات الديمو مخزّنة على Cloudflare R2. حقوق الخرائط والنماذج لمالكها الأصلي.
-    </footer>
   </main>
-</div>
+
+<!-- ===== Footer (سوق sudvotemap) ===== -->
+<footer class="site"><div class="footin">
+  <span class="crand" dir="ltr">&copy; <b>SUD</b><b class="fl">.LALEAGANE.RO</b></span>
+  <span class="fsep"></span>
+  <a class="cbtn" href="https://sudvotemap.pages.dev/" target="_blank" rel="noopener" title="SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر"><span>Votemap</span></a>
+  <button type="button" class="donbtn" data-donate aria-haspopup="dialog" title="ادعم السيرفر — CryptoPay"><span aria-hidden="true">&hearts;</span><span>تبرع</span></button>
+  <span class="fsep"></span>
+  <span>الديموهات من أرشيف <a href="https://sudnation.ro/demos" rel="noopener" target="_blank">sudnation.ro/demos</a> · التشغيل عبر <a href="https://github.com/Elkhan-Isayev/cs-viewer" rel="noopener" target="_blank">cs-viewer</a> (MIT) · جميع الحقوق محفوظة.</span>
+</div></footer>
 
 <!-- ===== Viewer Modal ===== -->
 <div id="viewerModal" aria-modal="true" role="dialog">
@@ -1403,6 +1369,340 @@ document.getElementById('recClose').addEventListener('click', () => {
   recPreview.pause()
 })
 /* إيقاف التسجيل عند الإغلاق أصبح داخل closeModal نفسها */
+</script>
+
+<!-- ===== CryptoPay donation popup (نفس نظام sudvotemap — اللوحة تتحكم به) ===== -->
+<style>
+#donateModal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+#donateModal[hidden]{display:none!important}
+.donCard{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;max-width:440px;width:100%;color:var(--bright);max-height:92vh;overflow:auto;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.donCard h3{margin:0 0 6px;font-size:19px;text-align:center;color:var(--bright)}
+.donSub{margin:0 0 12px;font-size:12px;opacity:.75;text-align:center}
+.donTabs,.donNets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}
+.donNets{margin-top:0}
+.dontab,.donnet{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--bright);cursor:pointer;transition:filter .15s}
+.dontab:hover,.donnet:hover{filter:brightness(1.25)}
+.dontab.on,.donnet.on{background:var(--acc2);border-color:transparent;color:#06231f}
+.donnet{font-size:11.5px;padding:6px 11px;font-weight:600}
+.donPay{display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+canvas.donqr{width:132px;height:auto;background:#fff;border-radius:10px;flex:0 0 auto}
+.donAddrBox{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px;text-align:start}
+.donNet{font-size:11px;letter-spacing:.14em;font-weight:700;opacity:.65;direction:ltr;text-align:start}
+#donAddr{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:var(--acc2);word-break:break-all;user-select:all;direction:ltr;text-align:left}
+#donCopy,#donateClose{width:100%;padding:8px 12px;font-size:12.5px;font-family:inherit;border:1px solid var(--border);background:var(--field);color:var(--bright);border-radius:8px;cursor:pointer}
+#donCopy:hover,#donateClose:hover{border-color:var(--green)}
+.donWarn{font-size:11.5px;opacity:.75;line-height:1.55;text-align:start}
+.donSteps{margin-top:14px;text-align:start;border-top:1px solid var(--border);padding-top:12px}
+.donStepsTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.donStepsTitle b{color:var(--bright)}
+.donStepsTitle .cr{font:700 10px ui-monospace,monospace;letter-spacing:2px;color:var(--green)}
+.donSteps ol{margin:8px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.55;opacity:.85}
+.donContact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.donContact a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--acc2);color:#06231f;font-weight:700;font-size:12.5px;text-decoration:none}
+.donContact a:hover{filter:brightness(1.1)}
+.donEmpty{font-size:12.5px;opacity:.7;padding:8px 0;text-align:center}
+</style>
+<div id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+  <div class="donCard">
+    <h3 id="donateTitle">ادعم السيرفر</h3>
+    <p class="donSub">اختر عملة، انسخ العنوان أو امسح الرمز، ثم أرسل. يعمل مع أي محفظة أو منصة تداول.</p>
+    <div id="donTabs" class="donTabs" dir="ltr" role="tablist"></div>
+    <div id="donNets" class="donNets" dir="ltr" role="tablist" hidden></div>
+    <div class="donPay" dir="ltr">
+      <canvas id="donQR" class="donqr" width="10" height="10" aria-hidden="true"></canvas>
+      <div class="donAddrBox">
+        <div class="donNet" id="donNetLabel">—</div>
+        <code id="donAddr" dir="ltr">…</code>
+        <button type="button" id="donCopy">نسخ العنوان</button>
+        <div id="donWarn" class="donWarn">أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.</div>
+      </div>
+    </div>
+    <div id="donEmpty" class="donEmpty" hidden>لا توجد عناوين محافظ مُعدَّة بعد.</div>
+    <div class="donSteps">
+      <div class="donStepsTitle"><b>طريقة الدفع</b><span class="cr">CRYPTO</span></div>
+      <ol>
+        <li>اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).</li>
+        <li>انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.</li>
+        <li>أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.</li>
+        <li>أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.</li>
+      </ol>
+    </div>
+    <div id="donContact" class="donContact" hidden>
+      <a id="donTg" target="_blank" rel="noopener noreferrer">&#9992; <span id="donTgLabel"></span></a>
+      <a id="donMail" href="#">&#9993; <span id="donMailLabel"></span></a>
+    </div>
+    <button type="button" id="donateClose">إغلاق</button>
+  </div>
+</div>
+<script>
+/* CryptoPay-style donation box — نفس نظام sudvotemap.pages.dev.
+ * QR: inline verified encoder (byte mode, v1-v3, ECC L).
+ * الإعدادات (العناوين، تشغيل/إيقاف الزر، لونه) تُدار من لوحة votemap وتصل
+ * هنا عبر /api/site — النسخة الاحتياطية الثابتة تحتوي عنواني USDT. */
+(function(){
+try{
+var VOTE_API='https://sudvotemap.pages.dev/api/site';
+var DEF_ADDR={erc:'',trc:'TVLpag9g6WRXwjfQ2aKDoEStR7tzwGD5E6',bep:'0x147d303fd2b15e96d53e0d957fdba6e3aba5456a',btc:'',eth:'',bnb:'',sol:'',trx:''};
+var LIVE=null;
+
+function cryCfg(){
+  var c=(LIVE&&LIVE.crypto)||{};
+  var a=c.addr||{};
+  function g(k){var v=(a[k]!==undefined&&a[k]!==null)?String(a[k]):DEF_ADDR[k];return(v||'').trim()}
+  return {tg:(c.tg||'').trim(),mail:(c.mail||'').trim(),
+    addr:{erc:g('erc'),trc:g('trc'),bep:g('bep'),btc:g('btc'),eth:g('eth'),bnb:g('bnb'),sol:g('sol'),trx:g('trx')}}}
+
+/* ---- QR encoder (byte mode, v1-v3, ECC L) ---- */
+const V=[
+  null,
+  { size: 21, data: 19, ecc: 7,  align: null },
+  { size: 25, data: 34, ecc: 10, align: [6, 18] },
+  { size: 29, data: 55, ecc: 15, align: [6, 22] }
+];
+const EXP=new Array(512),LOG=new Array(256);
+(function(){let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]})();
+const gmul=(a,b)=>(a===0||b===0)?0:EXP[LOG[a]+LOG[b]];
+function rsEcc(data,eccLen){
+  let gen=[1];
+  for(let i=0;i<eccLen;i++){
+    const ng=new Array(gen.length+1).fill(0);
+    for(let j=0;j<gen.length;j++){ng[j]^=gen[j];ng[j+1]^=gmul(gen[j],EXP[i])}
+    gen=ng;
+  }
+  const rem=data.concat(new Array(eccLen).fill(0));
+  for(let i=0;i<data.length;i++){
+    const f=rem[i];
+    if(f!==0)for(let j=0;j<gen.length;j++)rem[i+j]^=gmul(gen[j],f);
+  }
+  return rem.slice(data.length);
+}
+function pickVersion(byteLen){
+  for(let v=1;v<=3;v++)if(byteLen<=V[v].data-2)return v;
+  throw new Error('too long for QR v3-L');
+}
+function dataCodewords(bytes,ver){
+  const spec=V[ver],bits=[];
+  const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>i)&1)};
+  put(4,4);put(bytes.length,8);
+  for(const b of bytes)put(b,8);
+  const cap=spec.data*8;
+  for(let i=0;i<4&&bits.length<cap;i++)bits.push(0);
+  while(bits.length%8)bits.push(0);
+  const cw=[];
+  for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b)}
+  const pads=[0xEC,0x11];
+  for(let i=0;cw.length<spec.data;i++)cw.push(pads[i%2]);
+  return cw;
+}
+function baseMatrix(ver){
+  const spec=V[ver],n=spec.size;
+  const m=Array.from({length:n},()=>new Array(n).fill(0));
+  const res=Array.from({length:n},()=>new Array(n).fill(false));
+  const set=(r,c,v,fn)=>{if(r>=0&&r<n&&c>=0&&c<n){m[r][c]=v?1:0;if(fn)res[r][c]=true}};
+  const finder=(r,c)=>{
+    for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){
+      const dark=dr>=0&&dr<=6&&(dc===0||dc===6)||dc>=0&&dc<=6&&(dr===0||dr===6)
+        ||dr>=2&&dr<=4&&dc>=2&&dc<=4;
+      set(r+dr,c+dc,dark,true);
+    }
+  };
+  finder(0,0);finder(0,n-7);finder(n-7,0);
+  for(let i=8;i<n-8;i++){set(6,i,i%2===0,true);set(i,6,i%2===0,true)}
+  set(n-8,8,true,true);
+  if(spec.align)for(const r of spec.align)for(const c of spec.align){
+    if((r<=8&&c<=8)||(r<=8&&c>=n-9)||(r>=n-9&&c<=8))continue;
+    for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)
+      set(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1,true);
+  }
+  for(let i=0;i<=8;i++){res[8][i]=true;res[i][8]=true}
+  for(let i=0;i<8;i++){res[n-1-i][8]=true;res[8][n-1-i]=true}
+  return{m,res,n};
+}
+function formatBits(mask){
+  const data=(0b01<<3)|mask;
+  let rem=data<<10;
+  const G=0b10100110111;
+  for(let i=14;i>=10;i--)if((rem>>i)&1)rem^=G<<(i-10);
+  return((data<<10)|rem)^0b101010000010010;
+}
+function placeData(m,res,n,cw){
+  const bits=[];
+  for(const b of cw)for(let i=7;i>=0;i--)bits.push((b>>i)&1);
+  let bi=0,col=n-1,up=true;
+  while(col>0){
+    if(col===6)col--;
+    for(let i=0;i<n;i++){
+      const r=up?n-1-i:i;
+      for(const c of[col,col-1]){
+        if(res[r][c])continue;
+        const bit=bi<bits.length?bits[bi++]:0;
+        m[r][c]=bit;
+      }
+    }
+    up=!up;col-=2;
+  }
+}
+const MASK_F=[
+  (r,c)=>(r+c)%2===0,
+  (r,c)=>r%2===0,
+  (r,c)=>c%3===0,
+  (r,c)=>(r+c)%3===0,
+  (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,
+  (r,c)=>(r*c)%2+(r*c)%3===0,
+  (r,c)=>((r*c)%2+(r*c)%3)%2===0,
+  (r,c)=>((r+c)%2+(r*c)%3)%2===0
+];
+function penalty(m,n){
+  let p=0;
+  for(let dir=0;dir<2;dir++){
+    for(let i=0;i<n;i++){
+      let run=1;
+      for(let j=1;j<n;j++){
+        const a=dir?m[i][j-1]:m[j-1][i],b=dir?m[i][j]:m[j][i];
+        if(b===a){run++;if(run===5)p+=3;else if(run>5)p+=1}else run=1;
+      }
+    }
+  }
+  for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){
+    const v=m[r][c];
+    if(m[r][c+1]===v&&m[r+1][c]===v&&m[r+1][c+1]===v)p+=3;
+  }
+  const pat=[1,0,1,1,1,0,1];
+  for(let dir=0;dir<2;dir++){
+    for(let i=0;i<n;i++)for(let j=0;j<=n-7;j++){
+      let ok=true;
+      for(let k=0;k<7;k++){const v=dir?m[i][j+k]:m[j+k][i];if(v!==pat[k]){ok=false;break}}
+      if(!ok)continue;
+      const before=j>=4?(dir?m[i][j-4]:m[j-4][i]):0;
+      const after=j+11<=n?(dir?m[i][j+7]:m[j+7][i]):0;
+      if(j>=4&&!before)p+=40;
+      if(j+11<=n&&!after)p+=40;
+    }
+  }
+  let dark=0;for(const row of m)for(const v of row)dark+=v;
+  const pct=dark*100/(n*n);
+  p+=Math.floor(Math.abs(pct-50)/5)*10;
+  return p;
+}
+function qrMatrix(text){
+  const bytes=Array.from(new TextEncoder().encode(text));
+  const ver=pickVersion(bytes.length);
+  const cw=dataCodewords(bytes,ver);
+  const ecc=rsEcc(cw,V[ver].ecc);
+  const all=cw.concat(ecc);
+  const{m,res,n}=baseMatrix(ver);
+  let best=null,bestP=Infinity,bestMk=0;
+  for(let mk=0;mk<=7;mk++){
+    const mm=m.map(r=>r.slice());
+    placeData(mm,res,n,all);
+    const f=MASK_F[mk];
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!res[r][c]&&f(r,c))mm[r][c]^=1;
+    const fb=formatBits(mk);
+    for(let i=0;i<15;i++){
+      const bit=(fb>>i)&1;
+      if(i<6)mm[i][8]=bit;else if(i<8)mm[i+1][8]=bit;else mm[n-15+i][8]=bit;
+      if(i<8)mm[8][n-1-i]=bit;else if(i===8)mm[8][7]=bit;else mm[8][14-i]=bit;
+    }
+    mm[n-8][8]=1;
+    const p=penalty(mm,n);
+    if(p<bestP){bestP=p;best=mm;bestMk=mk}
+  }
+  return{size:n,m:best,mask:bestMk};
+}
+
+/* ---- box rendering ---- */
+var donCoins=[
+ {id:'usdt',sym:'USDT',nets:[{k:'erc',lb:'ERC-20 · Ethereum'},{k:'trc',lb:'TRC-20 · Tron'},{k:'bep',lb:'BEP-20 · BSC'}]},
+ {id:'btc',sym:'BTC',nets:[{k:'btc',lb:'Bitcoin (SegWit)'}]},
+ {id:'eth',sym:'ETH',nets:[{k:'eth',lb:'ERC-20 · Ethereum'}]},
+ {id:'bnb',sym:'BNB',nets:[{k:'bnb',lb:'BEP-20 · BSC'}]},
+ {id:'sol',sym:'SOL',nets:[{k:'sol',lb:'Solana'}]},
+ {id:'trx',sym:'TRX',nets:[{k:'trx',lb:'Tron (TRC)'}]}];
+var donSel={coin:'usdt',net:'trc'};
+function donNetsOf(coin,cfg){return coin.nets.filter(function(n){return cfg.addr[n.k]})}
+function drawDonQR(addr){var cv=document.getElementById('donQR');if(!cv)return;
+ var r;try{r=qrMatrix(addr)}catch(e){cv.width=cv.height=2;return}
+ var Q=2,S=8,px=(r.size+Q*2)*S;cv.width=px;cv.height=px;
+ var g=cv.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,px,px);g.fillStyle='#111111';
+ for(var row=0;row<r.size;row++)for(var c=0;c<r.size;c++)if(r.m[row][c])g.fillRect((c+Q)*S,(row+Q)*S,S,S)}
+function donRender(){var cfg=cryCfg();if(!document.getElementById('donateModal'))return;
+ var tabs=document.getElementById('donTabs'),nets=document.getElementById('donNets'),empty=document.getElementById('donEmpty');
+ var any=false;donCoins.forEach(function(c){if(donNetsOf(c,cfg).length)any=true});
+ tabs.replaceChildren();nets.replaceChildren();
+ empty.hidden=any;
+ document.querySelector('.donPay').style.display=any?'':'none';
+ donCoins.forEach(function(c){
+  var ns=donNetsOf(c,cfg);if(!ns.length)return;
+  var b=document.createElement('button');b.type='button';b.textContent=c.sym;
+  b.setAttribute('role','tab');b.className='dontab'+(c.id===donSel.coin?' on':'');
+  b.onclick=function(){donSel={coin:c.id,net:ns[0].k};donRender()};
+  tabs.appendChild(b);
+  if(c.id===donSel.coin){var cur=ns.some(function(n){return n.k===donSel.net})?donSel.net:ns[0].k;
+   ns.forEach(function(n){var nb=document.createElement('button');nb.type='button';nb.textContent=n.lb;
+    nb.setAttribute('role','tab');nb.className='donnet'+(n.k===cur?' on':'');
+    nb.onclick=function(){donSel.net=n.k;donRender()};nets.appendChild(nb)});
+   nets.hidden=ns.length<2;
+   var addr=cfg.addr[cur],net=ns.filter(function(n){return n.k===cur})[0];
+   document.getElementById('donAddr').textContent=addr||'—';
+   document.getElementById('donNetLabel').textContent=c.sym+' · '+net.lb;
+   drawDonQR(addr);
+   var cp=document.getElementById('donCopy');cp.onclick=function(){donCopyAddr(addr,cp)};
+  }});
+ var tg=document.getElementById('donTg'),ml=document.getElementById('donMail'),ct=document.getElementById('donContact');
+ if(cfg.tg){tg.href='https://t.me/'+cfg.tg.replace(/^@+/,'');document.getElementById('donTgLabel').textContent='@'+cfg.tg.replace(/^@+/,'');tg.style.display=''}else tg.style.display='none';
+ if(cfg.mail){ml.href='mailto:'+cfg.mail;document.getElementById('donMailLabel').textContent=cfg.mail;ml.style.display=''}else ml.style.display='none';
+ ct.hidden=!(cfg.tg||cfg.mail);
+}
+function donCopyAddr(addr,bn){if(!addr)return;
+ var done=function(){bn.textContent='تم النسخ ✓';
+  setTimeout(function(){bn.textContent='نسخ العنوان'},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(addr).then(done,function(){donCopyFallback(addr,done)});
+ else donCopyFallback(addr,done)}
+function donCopyFallback(addr,done){try{var ta=document.createElement('textarea');ta.value=addr;ta.style.position='fixed';ta.style.opacity='0';
+ document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done()}catch(e){}}
+
+/* ---- donate buttons: visibility + panel-controlled color ---- */
+function applyDonateBtns(){
+  var d=(LIVE&&LIVE.donate)||{};
+  var on=(d.on===undefined)?true:!!d.on;
+  var bs=document.querySelectorAll('[data-donate]');
+  for(var i=0;i<bs.length;i++){bs[i].hidden=!on}
+  var dc=String(d.col||'');
+  if(/^#[0-9a-fA-F]{6}$/.test(dc)){
+    var dr=parseInt(dc.substr(1,2),16),dg=parseInt(dc.substr(3,2),16),dbl=parseInt(dc.substr(5,2),16);
+    var dsh=function(f){return 'rgb('+Math.min(255,Math.round(dr*f))+','+Math.min(255,Math.round(dg*f))+','+Math.min(255,Math.round(dbl*f))+')'};
+    var dk=((0.299*dr+0.587*dg+0.114*dbl)>150)?'#0b0f14':'#ffffff';
+    for(var j=0;j<bs.length;j++){var b=bs[j];
+      b.style.borderColor=dc;
+      b.style.background='linear-gradient(180deg,'+dsh(1.22)+','+dsh(0.8)+')';
+      b.style.boxShadow='0 3px 16px rgba('+dr+','+dg+','+dbl+',0.45), inset 0 1px 0 rgba(255,255,255,0.25)';
+      b.style.color=dk;
+    }
+  }else{
+    for(var k=0;k<bs.length;k++){var b2=bs[k];
+      b2.style.background='';b2.style.borderColor='';b2.style.color='';b2.style.boxShadow=''}
+  }
+}
+
+/* ---- live config from the votemap panel (poll 15s) ---- */
+function poll(){
+  fetch(VOTE_API+'?ts='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(j){if(j){LIVE=j;applyDonateBtns()}})
+    .catch(function(){});
+}
+poll();setInterval(poll,15000);
+
+/* ---- open / close ---- */
+function dOpen(){var mm=document.getElementById('donateModal');if(!mm)return;donSel={coin:'usdt',net:'trc'};donRender();mm.hidden=false;document.documentElement.style.overflow='hidden'}
+function dClose(){var mm=document.getElementById('donateModal');if(!mm)return;mm.hidden=true;document.documentElement.style.overflow=''}
+var btns=document.querySelectorAll('[data-donate]');
+for(var bi2=0;bi2<btns.length;bi2++)btns[bi2].addEventListener('click',dOpen);
+document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='donateClose')dClose();if(ev.target&&ev.target.id==='donateModal')dClose()});
+document.addEventListener('keydown',function(ev){var mm=document.getElementById('donateModal');if(ev.key==='Escape'&&mm&&!mm.hidden)dClose()});
+applyDonateBtns();
+}catch(e){}
+})();
 </script>
 </body>
 </html>
