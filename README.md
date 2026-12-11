@@ -19,10 +19,16 @@ python3 -m http.server 8000
 
 ثم افتح http://localhost:8000/ (لا يعمل بفتح index.html مباشرة — يحتاج خادم ملفات لأسباب CORS).
 
+## اللوحة (admin.html)
+
+لوحة تحكم بنفس تصميم لوحة sudvotemap — محمية بعنوان IP فقط (بدون كلمة مرور، نفس نظام sudvotemap؛ القيم: env `ADMIN_IPS` + قائمة قابلة للتعديل في KV `adm:ips`). تتحكم فوراً في: نصوص الهيرو، شريط الإعلان الذهبي، سطر الفوتر، زر التبرع (إظهار/إخفاء + لون)، عناوين المحافظ CryptoPay وتيليجرام/الإيميل. الإعدادات تُخزَّن في KV `sud-demo-config` (`site:cfg`) وتصل الصفحة عبر `api/site` (استقصاء كل 15 ثانية).
+
 ## المحتويات
 
 - `index.html` — الموقع (البطاقات + نافذة العرض + رفع ملف محلي + أداة تسجيل MP4 + نافذة التبرع)
 - `ext.html` — صفحة رابط خاص لعرض ديمو واحد (بنفس تصميم SUD)
+- `admin.html` — لوحة التحكم (IP-gated)
+- `functions/api/` — `site.js` (الإعدادات العامة) + `admin.js` (حفظ/عناوين مسموحة)
 - `cs-viewer.js` — مكتبة العارض (مبنية من github.com/Elkhan-Isayev/cs-viewer، MIT)
 - `scripts/upload_r2.py` — رفع مجلد `assets/` إلى Cloudflare R2 (يُستدعى بمتغيرات البيئة R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY)
 - `scripts/patch_bsp.py` — إدماج كل خامات WAD غير المضمّنة داخل BSP (v30) حتى تظهر الخريطة كاملة بدون ملفات WAD خارجية

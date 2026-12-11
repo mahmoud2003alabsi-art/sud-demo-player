@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SUD DEMO — Control Panel</title>
+<script>try{if(localStorage.getItem('sudDemoPanelTheme')==='light')document.documentElement.setAttribute('data-pt','light')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* SUD DEMO Control Panel — same design system as the sudvotemap panel */
+:root{color-scheme:dark;--bg:#070b14;--bg2:#0a1120;--panel:#0f1629;--panel2:#0b111d;--field:#101827;--line:#1e2a3a;--line2:#2a3a52;--mut:#94a3b8;--text:#e2e8f0;--acc:#14b8a6;--acc2:#2dd4bf;--accR:20,184,166;--bad:#f87171;--good:#34d399;--warn:#fbbf24;--foc:0 0 0 3px rgba(var(--accR),.30);--sh1:0 2px 10px rgba(0,0,0,.35);--sh2:0 12px 32px rgba(0,0,0,.5);--grad:linear-gradient(135deg,var(--acc),#0ea5e9)}
+html[data-pt="light"]{color-scheme:light;--bg:#eef2f7;--bg2:#e7edf5;--panel:#ffffff;--panel2:#f4f7fb;--field:#eef2f8;--line:#d9e1ec;--line2:#c3d0de;--mut:#5b6b7d;--text:#0f172a;--acc:#0d9488;--acc2:#0f766e;--accR:13,148,136;--bad:#dc2626;--good:#059669;--warn:#b45309;--foc:0 0 0 3px rgba(var(--accR),.22);--sh1:0 2px 10px rgba(15,23,42,.07);--sh2:0 12px 32px rgba(15,23,42,.13)}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--acc);background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+::selection{background:rgba(var(--accR),.32)}
+:focus-visible{outline:none;box-shadow:var(--foc)!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Rubik,'Segoe UI',Tahoma,Arial,sans-serif;display:flex;min-height:100vh;transition:background .25s,color .25s}
+/* ---------- sidebar ---------- */
+aside{width:250px;flex:0 0 auto;background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);border-inline-end:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:800;letter-spacing:.08em;font-size:17px;padding:4px 10px 16px}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.brand small{display:block;color:var(--mut);letter-spacing:.24em;font-size:10px;margin-top:4px;font-weight:700}
+.nitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid transparent;color:var(--mut);font-weight:600;cursor:pointer;background:transparent;text-align:start;font-size:14px;position:relative;transition:background .15s,color .15s,transform .15s;font-family:inherit}
+.nitem::before{content:'';position:absolute;inset-inline-start:0;top:22%;bottom:22%;width:3px;border-radius:99px;background:var(--grad);opacity:0;transform:scaleY(.3);transition:.2s}
+.nitem:hover{color:var(--text);background:rgba(var(--accR),.07);transform:translateX(2px)}
+.nitem.on{color:var(--acc);background:rgba(var(--accR),.11);border-color:rgba(var(--accR),.35);box-shadow:var(--sh1)}
+.nitem.on::before{opacity:1;transform:none}
+.nitem .ico{width:20px;text-align:center;font-size:15px}
+aside .spacer{flex:1}
+#navIp{color:var(--mut);font:11px ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 2px;overflow-wrap:anywhere}
+/* ---------- topbar + cards ---------- */
+main{flex:1;min-width:0;padding:0 clamp(14px,3vw,36px) 64px;position:relative}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px;position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.topbar h1{margin:0;font-size:clamp(1.15rem,3.5vw,1.6rem);flex:1;min-width:180px;letter-spacing:-.01em}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:11.5px;padding:5px 13px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:700;letter-spacing:.03em;display:inline-flex;align-items:center;gap:7px;background:var(--panel);transition:.2s}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 3px rgba(148,163,184,.15)}
+.pill.ok{border-color:rgba(var(--accR),.5);color:var(--good)}
+.pill.ok::before{background:var(--good);box-shadow:0 0 0 3px rgba(var(--accR),.18)}
+.pill.warn{border-color:rgba(248,113,113,.5);color:var(--bad)}
+.pill.warn::before{background:var(--bad);box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,22px);margin-bottom:16px;box-shadow:var(--sh1);transition:border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--grad);opacity:0;transition:.25s}
+.card:hover{border-color:var(--line2);box-shadow:var(--sh2)}
+.card:hover::before{opacity:.55}
+.card h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:8px;height:8px;border-radius:3px;background:var(--grad);flex:0 0 auto}
+.card .hint{color:var(--mut);font-size:12.5px;margin:0 0 12px;line-height:1.6}
+.page{display:none}.page.on{display:block;animation:pagein .25s ease}
+@keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---------- forms ---------- */
+label{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 6px}
+input[type=text],input[type=color],textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:14px/1.5 Rubik,'Segoe UI',Tahoma,Arial,sans-serif;padding:10px 12px;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:var(--foc)}
+input[type=text][dir=ltr]{text-align:left;direction:ltr;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+textarea{resize:vertical;min-height:64px}
+input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-align:middle}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:pointer;vertical-align:-3px}
+.chk{display:flex;align-items:center;gap:9px;color:var(--text);font-weight:600;font-size:13.5px;margin:10px 0 2px;cursor:pointer;text-transform:none;letter-spacing:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}
+.pbtn{background:var(--grad);border:0;color:#04141c;font:700 14px Rubik,'Segoe UI',sans-serif;padding:11px 22px;border-radius:12px;cursor:pointer;box-shadow:var(--sh1);transition:filter .15s,transform .15s}
+.pbtn:hover{filter:brightness(1.08)}
+.pbtn:active{transform:scale(.97)}
+.sbtn{background:var(--field);border:1px solid var(--line);color:var(--mut);font:600 12.5px Rubik,sans-serif;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s}
+.sbtn:hover{color:var(--bad);border-color:rgba(248,113,113,.5)}
+.colorrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.colorrow code{font:12px ui-monospace,monospace;color:var(--acc2);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.iprow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:8px;font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.iprow .sbtn{margin-inline-start:auto}
+/* ---------- gate / toast ---------- */
+#gate{max-width:520px;margin:9vh auto 0;text-align:center;padding:34px 28px}
+#gate .lock{font-size:42px;margin-bottom:10px}
+#gate h2{margin:0 0 8px}
+#gate p{color:var(--mut);font-size:13.5px;line-height:1.7;margin:0 0 10px}
+#gate code{color:var(--acc2);font:14px ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;display:inline-block}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0d2f31;color:var(--acc2);border:1px solid rgba(var(--accR),.4);border-radius:10px;padding:11px 22px;z-index:99;font-weight:700;font-size:13.5px;box-shadow:var(--sh2)}
+.toast.bad{background:#331313;color:var(--bad);border-color:rgba(248,113,113,.4)}
+@media(max-width:820px){
+  body{flex-direction:column}
+  aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:8px}
+  .brand{padding:0 8px;font-size:15px}
+  aside .spacer{display:none}
+  #navIp{margin-inline-start:auto}
+  .nitem{padding:8px 12px}
+  .nitem:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">SUD <span>DEMO</span><small>CONTROL PANEL</small></div>
+  <button type="button" class="nitem on" data-page="settings"><span class="ico">⚙️</span>Settings</button>
+  <button type="button" class="nitem" data-page="admins"><span class="ico">🛡️</span>Admins</button>
+  <div class="spacer"></div>
+  <button type="button" class="nitem" id="panelThemeBtn"><span class="ico">◐</span>Theme</button>
+  <div id="navIp">IP —</div>
+</aside>
+<main>
+  <div class="topbar">
+    <h1>Demo Player — Control Panel</h1>
+    <div class="pills">
+      <span class="pill" id="pCfg">CONFIG</span>
+      <span class="pill" id="pSave">NOT SAVED YET</span>
+    </div>
+  </div>
+
+  <div class="card" id="gate" hidden>
+    <div class="lock">🔒</div>
+    <h2>Access denied</h2>
+    <p>This panel is IP-gated (no password), the same way as the sudvotemap panel.
+       Your current IP is not on the allowed list.</p>
+    <p>Your IP: <code id="gateIp">—</code></p>
+    <p>Add it from an allowed device under <b>Admins</b>, or append it to the
+       <b>ADMIN_IPS</b> env var of this Pages project.</p>
+  </div>
+
+  <div class="page on" id="page-settings">
+    <div class="card">
+      <h2>Hero texts</h2>
+      <p class="hint">Empty fields keep the page's built-in texts. Changes go live on the demo site within ~15 seconds.</p>
+      <div class="grid2">
+        <div>
+          <label for="hTitle">Title (teal slogan line)</label>
+          <input type="text" id="hTitle" maxlength="80" placeholder="SUD.LALEAGANE.RO">
+        </div>
+        <div>
+          <label for="hSub">Subtitle (description)</label>
+          <textarea id="hSub" rows="3" maxlength="300" placeholder="شاهد ديموهات Counter-Strike 1.6 …"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Announcement bar</h2>
+      <p class="hint">Gold bar shown at the very top of the demo site, above the header.</p>
+      <label class="chk"><input type="checkbox" id="annOn"> Show the announcement bar</label>
+      <label for="annText">Text</label>
+      <input type="text" id="annText" maxlength="200" placeholder="مثال: تحديث جديد على السيرفر — دخول مجاني هذا الأسبوع">
+    </div>
+
+    <div class="card">
+      <h2>Footer line</h2>
+      <p class="hint">Extra text shown at the start of the demo site footer. Empty = hidden.</p>
+      <input type="text" id="footText" maxlength="120" placeholder="مثال: الدعم الفني متاح يومياً 8مساءً — 2صباحاً">
+    </div>
+
+    <div class="card">
+      <h2>Donate button</h2>
+      <p class="hint">Controls the donate button in the demo header + the CryptoPay popup (coin tabs, QR, copy). Same system as sudvotemap.</p>
+      <label class="chk"><input type="checkbox" id="donOn"> Show the donate button</label>
+      <label for="donCol">Button color</label>
+      <div class="colorrow">
+        <input type="color" id="donCol" value="#2dd4bf">
+        <code id="donColHex">#2dd4bf</code>
+        <button type="button" class="sbtn" id="donColReset" style="color:var(--text)">Reset to default teal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Crypto wallets &amp; contacts</h2>
+      <p class="hint">Only filled wallets appear in the popup. USDT TRC-20 / BEP-20 are preseeded with the server addresses.</p>
+      <div class="grid2">
+        <div><label for="cryTrc">USDT — TRC-20 (Tron)</label><input type="text" id="cryTrc" dir="ltr" placeholder="T…"></div>
+        <div><label for="cryBep">USDT — BEP-20 (BSC)</label><input type="text" id="cryBep" dir="ltr" placeholder="0x…"></div>
+        <div><label for="cryBtc">BTC</label><input type="text" id="cryBtc" dir="ltr" placeholder="bc1… / 1… / 3…"></div>
+        <div><label for="cryEth">ETH</label><input type="text" id="cryEth" dir="ltr" placeholder="0x…"></div>
+        <div><label for="cryBnb">BNB</label><input type="text" id="cryBnb" dir="ltr" placeholder="0x…"></div>
+        <div><label for="crySol">SOL</label><input type="text" id="crySol" dir="ltr" placeholder="base58…"></div>
+        <div><label for="cryTrx">TRX</label><input type="text" id="cryTrx" dir="ltr" placeholder="T…"></div>
+        <div><label for="cryErc">USDT — ERC-20 (optional)</label><input type="text" id="cryErc" dir="ltr" placeholder="0x…"></div>
+        <div><label for="cryTg">Telegram username (contact)</label><input type="text" id="cryTg" dir="ltr" placeholder="username — no @"></div>
+        <div><label for="cryMail">Email (contact)</label><input type="text" id="cryMail" dir="ltr" placeholder="mail@domain.tld"></div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:flex-end">
+      <span class="hint" id="cfgMeta" style="margin:0"></span>
+      <button type="button" class="pbtn" id="saveBtn">💾 Save changes</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-admins">
+    <div class="card">
+      <h2>Your connection</h2>
+      <p class="hint" id="whoBox" style="margin-bottom:0">…</p>
+    </div>
+    <div class="card">
+      <h2>Allowed admin IPs</h2>
+      <p class="hint">IPs listed here can open this panel. The ADMIN_IPS env var of the Pages project always stays allowed as a backup (shown dimmed below if set).</p>
+      <div id="ipList"></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="ipAdd" dir="ltr" placeholder="e.g. 213.6.237.121 or 2001:db8::1" style="flex:1;min-width:220px">
+        <button type="button" class="pbtn" id="ipAddBtn">➕ Add IP</button>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const API = 'api/admin.js';
+const $ = id => document.getElementById(id);
+let LIVECFG = null, ENV_SEED = [];
+
+function toast(msg, bad) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('bad', !!bad);
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, 2600);
+}
+async function api(action, body) {
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+                   : {};
+  const r = await fetch(API + '?action=' + action + (body ? '' : '&ts=' + Date.now()), opt);
+  return r.json();
+}
+/* ---------- panel theme ---------- */
+$('panelThemeBtn').addEventListener('click', () => {
+  const on = document.documentElement.getAttribute('data-pt') === 'light';
+  if (on) { document.documentElement.removeAttribute('data-pt'); try { localStorage.removeItem('sudDemoPanelTheme') } catch (e) {} }
+  else { document.documentElement.setAttribute('data-pt', 'light'); try { localStorage.setItem('sudDemoPanelTheme', 'light') } catch (e) {} }
+});
+/* ---------- nav ---------- */
+document.querySelectorAll('.nitem[data-page]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.nitem[data-page]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + b.dataset.page));
+}));
+/* ---------- color sync ---------- */
+$('donCol').addEventListener('input', () => { $('donColHex').textContent = $('donCol').value; });
+$('donColReset').addEventListener('click', () => { $('donCol').value = '#2dd4bf'; $('donColHex').textContent = '#2dd4bf'; });
+/* ---------- fill form ---------- */
+function fillForm(cfg) {
+  LIVECFG = cfg;
+  $('hTitle').value = cfg.hero && cfg.hero.title || '';
+  $('hSub').value = cfg.hero && cfg.hero.sub || '';
+  $('annOn').checked = !!(cfg.ann && cfg.ann.on);
+  $('annText').value = cfg.ann && cfg.ann.text || '';
+  $('footText').value = cfg.footer && cfg.footer.text || '';
+  $('donOn').checked = cfg.donate ? !!cfg.donate.on : true;
+  const col = (cfg.donate && cfg.donate.col) || '#2dd4bf';
+  $('donCol').value = col; $('donColHex').textContent = col;
+  const a = (cfg.crypto && cfg.crypto.addr) || {};
+  for (const k of ['erc', 'trc', 'bep', 'btc', 'eth', 'bnb', 'sol', 'trx']) $('cry' + k[0].toUpperCase() + k.slice(1)).value = a[k] || '';
+  $('cryTg').value = (cfg.crypto && cfg.crypto.tg) || '';
+  $('cryMail').value = (cfg.crypto && cfg.crypto.mail) || '';
+  $('cfgMeta').textContent = 'config v' + (cfg.v || 1) + (cfg.updated ? ' · updated ' + new Date(cfg.updated).toLocaleString() : '');
+  $('pCfg').textContent = 'CONFIG v' + (cfg.v || 1);
+  $('pCfg').classList.add('ok');
+}
+/* ---------- save ---------- */
+$('saveBtn').addEventListener('click', async () => {
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  try {
+    const body = {
+      hero: { title: $('hTitle').value, sub: $('hSub').value },
+      ann: { on: $('annOn').checked, text: $('annText').value },
+      footer: { text: $('footText').value },
+      donate: { on: $('donOn').checked, col: $('donColHex').textContent === '#2dd4bf' ? '' : $('donCol').value },
+      crypto: {
+        tg: $('cryTg').value, mail: $('cryMail').value,
+        addr: { erc: $('cryErc').value, trc: $('cryTrc').value, bep: $('cryBep').value, btc: $('cryBtc').value, eth: $('cryEth').value, bnb: $('cryBnb').value, sol: $('crySol').value, trx: $('cryTrx').value }
+      }
+    };
+    const j = await api('save', body);
+    if (j.ok) { fillForm(j.cfg); $('pSave').textContent = 'SAVED ✓'; $('pSave').classList.remove('warn'); $('pSave').classList.add('ok'); toast('Saved — live on the demo site in ~15s'); }
+    else toast(j.error || 'Save failed', true);
+  } catch (e) { toast('Save failed: ' + e, true); }
+  btn.disabled = false;
+});
+/* ---------- admins page ---------- */
+function renderIps(list) {
+  const box = $('ipList');
+  box.replaceChildren();
+  if (ENV_SEED.length) {
+    for (const ip of ENV_SEED) {
+      const d = document.createElement('div');
+      d.className = 'iprow';
+      d.style.opacity = '.65';
+      d.textContent = ip + ' — (env seed)';
+      box.appendChild(d);
+    }
+  }
+  if (!list.length && !ENV_SEED.length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'No extra IPs yet.';
+    box.appendChild(p);
+  }
+  for (const ip of list) {
+    const d = document.createElement('div');
+    d.className = 'iprow';
+    const s = document.createElement('span');
+    s.textContent = ip;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sbtn';
+    b.textContent = 'Remove';
+    b.addEventListener('click', async () => {
+      const j = await api('ips', { remove: ip });
+      if (j.ok) { renderIps(j.ips); toast('Removed ' + ip); } else toast(j.error || 'Failed', true);
+    });
+    d.append(s, b);
+    box.appendChild(d);
+  }
+}
+$('ipAddBtn').addEventListener('click', async () => {
+  const v = $('ipAdd').value.trim();
+  if (!v) return;
+  const j = await api('ips', { add: v });
+  if (j.ok) { renderIps(j.ips); $('ipAdd').value = ''; toast('Added ' + v); }
+  else toast(j.error || 'Failed', true);
+});
+/* ---------- boot ---------- */
+(async function boot() {
+  try {
+    const w = await api('whoami');
+    $('navIp').textContent = 'IP ' + (w.ip || '?');
+    $('gateIp').textContent = w.ip || '?';
+    $('whoBox').innerHTML = 'IP <code style="font-family:ui-monospace,monospace;color:var(--acc2)">' + (w.ip || '?') + '</code> — ' +
+      (w.allowed ? '<b style="color:var(--good)">allowed ✓</b>' : '<b style="color:var(--bad)">not allowed ✗</b>');
+    if (!w.allowed) {
+      $('gate').hidden = false;
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+      return;
+    }
+    const g = await api('get');
+    if (g.ok) fillForm(g.cfg);
+    const envSeed = String('').split(','); // env list is not exposed to the client; whoami set size hints it
+    try {
+      const l = await api('ips');
+      if (l.ok) renderIps(l.ips);
+    } catch (e) {}
+  } catch (e) {
+    $('gate').hidden = false;
+    $('gateIp').textContent = 'API unreachable — is the CONFIG_KV binding deployed?';
+  }
+})();
+</script>
+</body>
+</html>
