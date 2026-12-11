@@ -909,9 +909,9 @@ for (const d of DEMOS) {
         </a>
       </div>
     </div>`
-  if (window.__reveal) window.__reveal(grid)
-  else grid.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in') })
   grid.appendChild(card)
+  if (window.__reveal) window.__reveal(card)
+  else card.classList.add('in')
 }
 
 /* ===== HUD بأسلوب CS داخل المشهد ===== */
@@ -1891,9 +1891,12 @@ function applyDonateBtns(){
 try{
   if(!('IntersectionObserver' in window))throw 0;
   document.documentElement.classList.add('io');
-  var __io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');__io.unobserve(en.target)}})},{threshold:.1,rootMargin:'0px 0px -6% 0px'});
+  var __io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');__io.unobserve(en.target)}})},{threshold:.08});
   document.querySelectorAll('.rv').forEach(function(el){__io.observe(el)});
-  window.__reveal=function(root){(root||document).querySelectorAll('.rv:not(.in)').forEach(function(el){__io.observe(el)})};
+  window.__reveal=function(root){
+    if(root&&root.matches&&root.matches('.rv')&&!root.classList.contains('in'))__io.observe(root);
+    (root||document).querySelectorAll('.rv:not(.in)').forEach(function(el){__io.observe(el)});
+  };
 }catch(e){}
 function applyCfg(){
   applyDonateBtns();
