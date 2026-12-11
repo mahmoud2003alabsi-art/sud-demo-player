@@ -205,7 +205,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:point
 </main>
 <div class="toast" id="toast" hidden></div>
 <script>
-const API = 'api/admin.js';
+const API = 'api/admin';  // NOTE: Pages function routes strip the extension — /api/admin.js would hit the static fallback
 const $ = id => document.getElementById(id);
 let LIVECFG = null, ENV_SEED = [];
 
