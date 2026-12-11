@@ -34,6 +34,7 @@ function defaults() {
     ann: { on: false, text: '', v: 1 },
     footer: { text: '', v: 1 },
     donate: { on: true, col: '', v: 1 },
+    theme: { slogan: '', bright: '', text: '', muted: '', acc: '', gold: '', v: 1 },
     maint: { on: false, msg: '', v: 1 },
     crypto: {
       tg: '', mail: '', v: 1,
@@ -287,6 +288,10 @@ export async function onRequest(context) {
         let col = cap(b.donate.col, 9);
         if (!/^#[0-9a-fA-F]{6}$/.test(col)) col = '';
         cfg.donate = { on: (b.donate.on === undefined) ? cfg.donate.on : !!b.donate.on, col, v: (cfg.donate.v || 0) + 1 };
+      }
+      if (b.theme) {
+        const hex = (v) => { const t = cap(v, 9).toLowerCase(); return /^#[0-9a-fA-F]{3,8}$/.test(t) ? t : ''; };
+        cfg.theme = { slogan: hex(b.theme.slogan), bright: hex(b.theme.bright), text: hex(b.theme.text), muted: hex(b.theme.muted), acc: hex(b.theme.acc), gold: hex(b.theme.gold), v: ((cfg.theme && cfg.theme.v) || 0) + 1 };
       }
       if (b.crypto) {
         const a = b.crypto.addr || {}, addr = {};

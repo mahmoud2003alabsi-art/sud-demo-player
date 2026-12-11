@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
 /* ===== SUD Design System — مطابق لسوق sudvotemap.pages.dev ===== */
+[hidden]{display:none!important}
+html.tf,html.tf *{transition:color .55s ease,background-color .55s ease,border-color .55s ease,fill .55s ease,stroke .55s ease!important}
+@media (prefers-reduced-motion:reduce){html.tf,html.tf *{transition:none!important}}
+@media (prefers-reduced-motion:no-preference){html.io .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1);transition-delay:var(--rd,0ms)}html.io .rv.in{opacity:1;transform:none}}
 :root {
   --bg: #070b14;
   --panel: linear-gradient(180deg, #101827, #0b111d);
@@ -606,14 +610,14 @@ footer.site span a{color:var(--green-2)}
     <section class="hero-es">
       <div class="hero-content">
         <div class="hero-copy">
-          <span class="hero-pill"><i class="fas fa-bolt"></i>DEMO PLAYER • BROWSER REPLAY</span>
-          <div class="hero-slogan" id="heroTitle">SUD.LALEAGANE.RO</div>
-          <div class="hero-logo-row"><span class="b1">SUD</span><span class="b2">DEMO PLAYER</span></div>
-          <p class="hero-kicker" id="heroSub">
+          <span class="hero-pill rv" style="--rd:40ms"><i class="fas fa-bolt"></i>DEMO PLAYER • BROWSER REPLAY</span>
+          <div class="hero-slogan rv" style="--rd:120ms" id="heroTitle">SUD.LALEAGANE.RO</div>
+          <div class="hero-logo-row rv" style="--rd:200ms"><span class="b1">SUD</span><span class="b2">DEMO PLAYER</span></div>
+          <p class="hero-kicker rv" style="--rd:280ms" id="heroSub">
             شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح —
             الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.
           </p>
-          <div class="hero-actions">
+          <div class="hero-actions rv" style="--rd:360ms">
             <button class="hero-btn play" id="heroPlay">
               <i class="fas fa-play"></i>شغّل أحدث ديمو
             </button>
@@ -626,14 +630,14 @@ footer.site span a{color:var(--green-2)}
     </section>
 
     <!-- Demo cards -->
-    <div class="eyebrow" id="demos">01 / DEMO ARCHIVE</div>
-    <h2 class="sec"><i class="fas fa-film"></i>أحدث الديموهات</h2>
+    <div class="eyebrow rv" id="demos">01 / DEMO ARCHIVE</div>
+    <h2 class="sec rv"><i class="fas fa-film"></i>أحدث الديموهات</h2>
     <div class="grid" id="demoGrid"></div>
 
     <!-- Upload -->
-    <div class="eyebrow" id="upload">02 / LOCAL DEMO</div>
-    <h2 class="sec"><i class="fas fa-file-arrow-up"></i>شغّل ديمو من جهازك</h2>
-    <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="اختر ملف ديمو">
+    <div class="eyebrow rv" id="upload">02 / LOCAL DEMO</div>
+    <h2 class="sec rv"><i class="fas fa-file-arrow-up"></i>شغّل ديمو من جهازك</h2>
+    <div class="upload-zone rv" id="uploadZone" role="button" tabindex="0" aria-label="اختر ملف ديمو">
       <span class="big"><i class="fas fa-bullseye"></i></span>
       اسحب ملف <b>.dem</b> هنا أو انقر لاختياره
       <small>ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.</small>
@@ -643,7 +647,7 @@ footer.site span a{color:var(--green-2)}
   </main>
 
 <!-- ===== Footer (سوق sudvotemap) ===== -->
-<footer class="site"><div class="footin">
+<footer class="site"><div class="footin rv">
   <span id="livefoot" hidden></span>
   <span class="crand" dir="ltr">&copy; <b>SUD</b><b class="fl">.LALEAGANE.RO</b></span>
   <span class="fsep"></span>
@@ -834,6 +838,7 @@ function setLang(l){
   btn.addEventListener('click',function(e){e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden))});
   document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('.langwrap')){menu.hidden=true;btn.setAttribute('aria-expanded','false')}});
   setLang(LANG);
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!menu.hidden){menu.hidden=true;btn.setAttribute('aria-expanded','false')}});
   var mo=new MutationObserver(function(){clearTimeout(applyLangAll._t);applyLangAll._t=setTimeout(function(){applyLangAll(document)},250)});
   mo.observe(document.body,{childList:true,subtree:true});
 })();
@@ -879,7 +884,8 @@ const fmtTime = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,
 const grid = document.getElementById('demoGrid')
 for (const d of DEMOS) {
   const card = document.createElement('div')
-  card.className = 'demo-card'
+  card.className = 'demo-card rv'
+  card.style.setProperty('--rd', (DEMOS.indexOf(d) * 70) + 'ms')
   card.innerHTML = `
     <div class="thumb">
       <span class="map-badge"><i class="fas fa-map-location-dot"></i> ${d.map}</span>
@@ -903,6 +909,8 @@ for (const d of DEMOS) {
         </a>
       </div>
     </div>`
+  if (window.__reveal) window.__reveal(grid)
+  else grid.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in') })
   grid.appendChild(card)
 }
 
@@ -1879,6 +1887,14 @@ function applyDonateBtns(){
 }
 
 /* ---- live config from the demo panel (api/site, poll 15s) ---- */
+/* reveal-on-scroll (votemap-style) — progressive enhancement */
+try{
+  if(!('IntersectionObserver' in window))throw 0;
+  document.documentElement.classList.add('io');
+  var __io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');__io.unobserve(en.target)}})},{threshold:.1,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){__io.observe(el)});
+  window.__reveal=function(root){(root||document).querySelectorAll('.rv:not(.in)').forEach(function(el){__io.observe(el)})};
+}catch(e){}
 function applyCfg(){
   applyDonateBtns();
   try{
@@ -1895,6 +1911,15 @@ function applyCfg(){
     if(ov){var show=!!mt.on&&!window.__SUD_OWNER__;
       ov.hidden=!show;
       if(show){document.getElementById('maintT').textContent=mt.msg||document.getElementById('maintT').textContent}}
+    var th=(LIVE&&LIVE.theme)||{},hd=document.documentElement;
+    var TMAP={slogan:'--slogan',bright:'--bright',text:'--text',muted:'--muted',acc:'--acc2',gold:'--gold'};
+    var tch=false;
+    for(var tk in TMAP){
+      var tv=th[tk];
+      if(typeof tv==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(tv)){if(hd.style.getPropertyValue(TMAP[tk]).toLowerCase()!==tv.toLowerCase())tch=true;hd.style.setProperty(TMAP[tk],tv)}
+      else{if(hd.style.getPropertyValue(TMAP[tk]))tch=true;hd.style.removeProperty(TMAP[tk])}
+    }
+    if(tch){hd.classList.add('tf');clearTimeout(applyCfg._tf);applyCfg._tf=setTimeout(function(){hd.classList.remove('tf')},700)}
   }catch(e){}
 }
 function poll(){

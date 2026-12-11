@@ -242,6 +242,19 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
       </div>
     </div>
     <div class="card">
+      <h2>Text colors</h2>
+      <p class="hint">Every text color of the demo page: the hero slogan, bright headings, body text, secondary text, accent highlights and the gold labels. Changes go live in ~15s and fade in with a smooth animation. Setting a color back to its default value resets it. Custom colors also apply while visitors use the light theme.</p>
+      <div class="grid2">
+        <div><label for="thSlogan">Hero slogan / title accent</label><div class="colorrow"><input type="color" id="thSlogan" value="#2dd4bf"><code id="thSloganHex">#2dd4bf</code><button type="button" class="sbtn" data-thdef="#2dd4bf" data-thfor="thSlogan">Default</button></div></div>
+        <div><label for="thBright">Bright headings</label><div class="colorrow"><input type="color" id="thBright" value="#e2e8f0"><code id="thBrightHex">#e2e8f0</code><button type="button" class="sbtn" data-thdef="#e2e8f0" data-thfor="thBright">Default</button></div></div>
+        <div><label for="thText">Body text</label><div class="colorrow"><input type="color" id="thText" value="#e2e8f0"><code id="thTextHex">#e2e8f0</code><button type="button" class="sbtn" data-thdef="#e2e8f0" data-thfor="thText">Default</button></div></div>
+        <div><label for="thMuted">Secondary text</label><div class="colorrow"><input type="color" id="thMuted" value="#94a3b8"><code id="thMutedHex">#94a3b8</code><button type="button" class="sbtn" data-thdef="#94a3b8" data-thfor="thMuted">Default</button></div></div>
+        <div><label for="thAcc">Accent highlights (links, active)</label><div class="colorrow"><input type="color" id="thAcc" value="#2dd4bf"><code id="thAccHex">#2dd4bf</code><button type="button" class="sbtn" data-thdef="#2dd4bf" data-thfor="thAcc">Default</button></div></div>
+        <div><label for="thGold">Gold / eyebrow labels</label><div class="colorrow"><input type="color" id="thGold" value="#2dd4bf"><code id="thGoldHex">#2dd4bf</code><button type="button" class="sbtn" data-thdef="#2dd4bf" data-thfor="thGold">Default</button></div></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button type="button" class="sbtn" id="thReset">↺ Reset all to defaults</button></div>
+    </div>
+    <div class="card">
       <h2>Crypto wallets &amp; contacts</h2>
       <p class="hint">Only filled wallets appear in the popup. USDT TRC-20 / BEP-20 are preseeded with the server addresses.</p>
       <div class="grid2">
@@ -343,6 +356,21 @@ document.querySelectorAll('.nitem[data-page]').forEach(b => b.addEventListener('
 $('donCol').addEventListener('input', () => { $('donColHex').textContent = $('donCol').value; });
 $('donColReset').addEventListener('click', () => { $('donCol').value = '#2dd4bf'; $('donColHex').textContent = '#2dd4bf'; });
 
+/* ---------- text colors (cfg.theme) ---------- */
+const TH = [
+  ['thSlogan', 'slogan', '#2dd4bf'], ['thBright', 'bright', '#e2e8f0'],
+  ['thText', 'text', '#e2e8f0'], ['thMuted', 'muted', '#94a3b8'],
+  ['thAcc', 'acc', '#2dd4bf'], ['thGold', 'gold', '#2dd4bf']
+];
+function thSync(id) { $(id + 'Hex').textContent = $(id).value; }
+for (const [id] of TH) {
+  $(id).addEventListener('input', () => thSync(id));
+  document.querySelector('[data-thfor="' + id + '"]').addEventListener('click', function () {
+    $(id).value = this.dataset.thdef; thSync(id);
+  });
+}
+$('thReset').addEventListener('click', () => { for (const [id, , def] of TH) { $(id).value = def; thSync(id); } });
+
 /* ---------- fill forms from cfg ---------- */
 function fillForm(cfg) {
   $('hTitle').value = cfg.hero && cfg.hero.title || '';
@@ -351,6 +379,11 @@ function fillForm(cfg) {
   $('footText').value = cfg.footer && cfg.footer.text || '';
   const col = (cfg.donate && cfg.donate.col) || '#2dd4bf';
   $('donCol').value = col; $('donColHex').textContent = col;
+  const t = (cfg.theme || {});
+  for (const [id, k, def] of TH) {
+    const v = /^#[0-9a-fA-F]{3,8}$/.test(t[k] || '') ? t[k] : def;
+    $(id).value = v; $(id + 'Hex').textContent = v;
+  }
   const a = (cfg.crypto && cfg.crypto.addr) || {};
   for (const k of ['erc', 'trc', 'bep', 'btc', 'eth', 'bnb', 'sol', 'trx']) $('cry' + k[0].toUpperCase() + k.slice(1)).value = a[k] || '';
   $('cryTg').value = (cfg.crypto && cfg.crypto.tg) || '';
@@ -458,8 +491,14 @@ $('saveContent').addEventListener('click', async () => {
 });
 /* ---------- appearance save ---------- */
 $('saveAppear').addEventListener('click', async () => {
+  const thOut = {};
+  for (const [id, k, def] of TH) {
+    const v = $(id).value.toLowerCase();
+    thOut[k] = (v !== def.toLowerCase()) ? v : '';
+  }
   const j = await api('save', {
     donate: { on: $('dashDon').checked, col: $('donColHex').textContent === '#2dd4bf' ? '' : $('donCol').value },
+    theme: thOut,
     crypto: {
       tg: $('cryTg').value, mail: $('cryMail').value,
       addr: { erc: $('cryErc').value, trc: $('cryTrc').value, bep: $('cryBep').value, btc: $('cryBtc').value, eth: $('cryEth').value, bnb: $('cryBnb').value, sol: $('crySol').value, trx: $('cryTrx').value }
