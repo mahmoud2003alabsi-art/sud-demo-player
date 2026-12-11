@@ -1,19 +1,25 @@
-// Cloudflare Pages Function: owner-only admin API for the demo player panel
-// (/admin.html). Same IP-only, no-password model as the sudvotemap panel:
-// the caller IP comes from the CF-Connecting-IP header set by the edge (a
-// client cannot spoof it). Allowed IPs = ADMIN_IPS env var (comma-separated
-// seed) OR the panel-editable list stored in CONFIG_KV under `adm:ips`.
+// Cloudflare Pages Function: admin API for the demo player panel (/admin.html).
+// Same IP-only, no-password model as the sudvotemap panel: the caller IP comes
+// from the CF-Connecting-IP header set by the edge (a client cannot spoof it).
+// Allowed IPs = ADMIN_IPS env var (seed) OR the panel-editable KV list.
 //
-// Endpoints (all JSON, no-store, same-origin only):
-//   GET  ?action=whoami -> { ok, ip, allowed, set }   (always open — reveals
-//                        only the caller's own IP, for the denial screen)
-//   GET  ?action=get    -> { ok, cfg }                (full live config)
-//   POST ?action=save   -> body { hero, ann, footer, donate, crypto } merged
-//                        into the stored config, version bumped
-//   GET  ?action=ips    -> { ok, ips }                (panel-editable list)
-//   POST ?action=ips    -> body { add } or { remove }
+// Endpoints (all JSON, no-store):
+//   GET  ?action=whoami  -> { ok, ip, allowed, set }   (always open — reveals
+//                         only the caller's own IP, for the denial screen)
+//   POST ?action=track   -> PUBLIC hit collector (same model as sudvotemap):
+//                         totals, daily counters, per-visitor records, recent
+//                         list + geo, all in CONFIG_KV. Fail-soft.
+//   GET  ?action=status  -> { cfg, stats, usage, visitors } for the Dashboard
+//   GET  ?action=get     -> { cfg }
+//   POST ?action=save    -> merge partial config sections (hero/ann/footer/
+//                         donate/crypto/maint), version bumped
+//   GET  ?action=ips     -> { ips }
+//   POST ?action=ips     -> { add } or { remove }
+// KV usage is metered (buffered per isolate, flushed per request) so the panel
+// shows the real daily Reads/Writes/Lists like the sudvotemap panel.
 const CFG_KEY = 'site:cfg';
 const IPS_KEY = 'adm:ips';
+const LIMITS = { reads: 100000, writes: 1000, lists: 1000 };
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status,
@@ -28,6 +34,7 @@ function defaults() {
     ann: { on: false, text: '', v: 1 },
     footer: { text: '', v: 1 },
     donate: { on: true, col: '', v: 1 },
+    maint: { on: false, msg: '', v: 1 },
     crypto: {
       tg: '', mail: '', v: 1,
       addr: { erc: '', trc: 'TVLpag9g6WRXwjfQ2aKDoEStR7tzwGD5E6', bep: '0x147d303fd2b15e96d53e0d957fdba6e3aba5456a', btc: '', eth: '', bnb: '', sol: '', trx: '' }
@@ -35,9 +42,6 @@ function defaults() {
   };
 }
 
-// Canonical IP normalization (RFC 5952) — IPv4 validated as-is; IPv6 parsed
-// from any notation and re-emitted compressed lowercase; IPv4-mapped collapses
-// to plain dotted IPv4. Returns '' for anything that is not a plain IP literal.
 function normIp(s) {
   s = String(s || '').trim();
   const m4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
@@ -85,6 +89,38 @@ function callerIP(req) {
   return normIp(raw);
 }
 
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function cfGeo(cf) {
+  cf = cf || {};
+  return {
+    co: String(cf.country || '').slice(0, 8),
+    city: String(cf.city || '').slice(0, 60),
+    reg: String(cf.region || '').slice(0, 60),
+    aso: String(cf.asOrganization || '').slice(0, 80),
+    asn: parseInt(cf.asn, 10) || 0,
+    tz: String(cf.timezone || '').slice(0, 40),
+    colo: String(cf.colo || '').slice(0, 8)
+  };
+}
+
+/* ---------- KV usage meter (buffered per isolate, flushed per request) ---------- */
+let usageBuf = { r: 0, w: 0, l: 0 };
+function U(env, kind) { if (env && env.CONFIG_KV) usageBuf[kind]++; }
+async function flushUsage(env) {
+  try {
+    if (!env || !env.CONFIG_KV || (!usageBuf.r && !usageBuf.w && !usageBuf.l)) return;
+    const key = 'usage:' + todayStr();
+    const u = JSON.parse(await env.CONFIG_KV.get(key) || '{"r":0,"w":0,"l":0,"d":0}');
+    if (u.d !== todayStr()) { u.r = 0; u.w = 0; u.l = 0; u.d = todayStr(); }
+    u.r += usageBuf.r; u.w += usageBuf.w; u.l += usageBuf.l;
+    usageBuf = { r: 0, w: 0, l: 0 };
+    await env.CONFIG_KV.put(key, JSON.stringify(u));
+  } catch (e) { usageBuf = { r: 0, w: 0, l: 0 }; }
+}
+
 async function allowedSet(env) {
   const set = new Set();
   String(env.ADMIN_IPS || '').split(',').map(normIp).filter(Boolean).forEach(x => set.add(x));
@@ -124,65 +160,170 @@ function sameOrigin(req) {
   try { return new URL(o).host === new URL(req.url).host; } catch (e) { return false; }
 }
 
+/* ---------- public hit collector (same model as sudvotemap ?action=track) ---------- */
+async function track(env, req, ip) {
+  if (!ip || !env.CONFIG_KV || !env.CONFIG_KV.put) return { ok: true };
+  const kv = env.CONFIG_KV;
+  const now = Date.now();
+  const today = todayStr();
+  const geo = cfGeo(req.cf);
+  const ua = cap(req.headers.get('User-Agent') || '', 120);
+  U(env, 'r'); U(env, 'r'); U(env, 'r');
+  const [vraw, raw, recentRaw] = await Promise.all([kv.get('v:' + ip), kv.get('t'), kv.get('recent')]);
+  let v = null;
+  try { v = JSON.parse(vraw || 'null'); } catch (e) {}
+  const isNew = !v;
+  // refresh / re-navigation within 60s: skip all writes (60s-granular "online now")
+  if (v && (now - (v.last || 0)) < 60000) return { ok: true };
+  v = v || { n: 0, first: now };
+  v.n += 1; v.last = now; v.ua = ua || v.ua || ''; v.geo = geo;
+  const t = (parseInt(raw, 10) || 0) + 1;
+  let d = null;
+  try { d = JSON.parse(await kv.get('d:' + today) || 'null'); } catch (e) {}
+  U(env, 'r');
+  d = d || { h: 0, u: 0, dd: '' };
+  if (d.dd !== today) { d.h = 0; d.u = 0; d.dd = today; }
+  d.h += 1; if (isNew) d.u += 1;
+  let recent = null;
+  try { recent = JSON.parse(recentRaw || 'null'); } catch (e) {}
+  if (!Array.isArray(recent)) recent = [];
+  const i = recent.findIndex(x => x.ip === ip);
+  const entry = { ip, n: v.n, last: now, geo, ua };
+  if (i === -1) recent.unshift(entry); else { recent[i] = entry; recent.sort((a, b) => b.last - a.last); }
+  if (recent.length > 80) recent.length = 80;
+  U(env, 'w'); U(env, 'w'); U(env, 'w'); U(env, 'w');
+  await Promise.all([
+    kv.put('v:' + ip, JSON.stringify(v)),
+    kv.put('t', String(t)),
+    kv.put('d:' + today, JSON.stringify(d)),
+    kv.put('recent', JSON.stringify(recent))
+  ]);
+  if (isNew) {
+    const u = (parseInt(await kv.get('u'), 10) || 0) + 1;
+    U(env, 'r'); U(env, 'w');
+    await kv.put('u', String(u));
+  }
+  return { ok: true };
+}
+
+async function status(env, ip) {
+  const kv = env.CONFIG_KV;
+  const cfg = await getCfg(env);
+  const today = todayStr();
+  U(env, 'r'); U(env, 'r'); U(env, 'r'); U(env, 'r'); U(env, 'r');
+  const [t, u, dRaw, recentRaw, usageRaw] = await Promise.all([
+    kv.get('t'), kv.get('u'), kv.get('d:' + today), kv.get('recent'), kv.get('usage:' + today)
+  ]);
+  let recent = null;
+  try { recent = JSON.parse(recentRaw || 'null'); } catch (e) {}
+  if (!Array.isArray(recent)) recent = [];
+  const now = Date.now();
+  let d = null;
+  try { d = JSON.parse(dRaw || 'null'); } catch (e) {}
+  if (!d || d.dd !== today) d = { h: 0, u: 0, dd: today };
+  let us = null;
+  try { us = JSON.parse(usageRaw || 'null'); } catch (e) {}
+  if (!us || us.d !== today) us = { r: 0, w: 0, l: 0, d: today };
+  return {
+    ok: true, cfg,
+    stats: {
+      t: parseInt(t, 10) || 0,
+      u: parseInt(u, 10) || 0,
+      todayH: d.h, todayU: d.u,
+      online: recent.filter(x => (now - (x.last || 0)) < 300000).length,
+      cfgV: cfg.v || 1,
+      updated: cfg.updated || 0,
+      you: ip
+    },
+    usage: { reads: us.r, writes: us.w, lists: us.l, limits: LIMITS },
+    visitors: recent
+  };
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const action = url.searchParams.get('action') || '';
   const ip = callerIP(request);
 
-  if (action === 'whoami') {
+  try {
+    if (action === 'whoami') {
+      const set = await allowedSet(env);
+      return json({ ok: true, ip, allowed: set.has(ip), set: set.size });
+    }
+
+    if (action === 'track' && request.method === 'POST') {
+      const r = await track(env, request, ip);
+      await flushUsage(env);
+      return json(r);
+    }
+
     const set = await allowedSet(env);
-    return json({ ok: true, ip, allowed: set.has(ip), set: set.size });
-  }
+    if (!set.has(ip)) { await flushUsage(env); return json({ ok: false, error: 'not allowed', ip }, 403); }
+    if (!sameOrigin(request)) { await flushUsage(env); return json({ ok: false, error: 'bad origin' }, 403); }
+    if (!env.CONFIG_KV || !env.CONFIG_KV.put) { await flushUsage(env); return json({ ok: false, error: 'CONFIG_KV binding missing' }, 500); }
 
-  const set = await allowedSet(env);
-  if (!set.has(ip)) return json({ ok: false, error: 'not allowed', ip }, 403);
-  if (!sameOrigin(request)) return json({ ok: false, error: 'bad origin' }, 403);
-  if (!env.CONFIG_KV || !env.CONFIG_KV.put) return json({ ok: false, error: 'CONFIG_KV binding missing' }, 500);
+    if (action === 'get') { const r = json({ ok: true, cfg: await getCfg(env) }); await flushUsage(env); return r; }
 
-  if (action === 'get') return json({ ok: true, cfg: await getCfg(env) });
+    if (action === 'status') { const r = json(await status(env, ip)); await flushUsage(env); return r; }
 
-  if (action === 'save' && request.method === 'POST') {
-    const b = await request.json().catch(() => null);
-    if (!b || typeof b !== 'object') return json({ ok: false, error: 'bad body' }, 400);
-    const cfg = await getCfg(env);
-    if (b.hero) cfg.hero = { ...cfg.hero, title: cap(b.hero.title, 80), sub: cap(b.hero.sub, 300), v: (cfg.hero.v || 0) + 1 };
-    if (b.ann) cfg.ann = { on: !!b.ann.on, text: cap(b.ann.text, 200), v: (cfg.ann.v || 0) + 1 };
-    if (b.footer) cfg.footer = { text: cap(b.footer.text, 120), v: (cfg.footer.v || 0) + 1 };
-    if (b.donate) {
-      let col = cap(b.donate.col, 9);
-      if (!/^#[0-9a-fA-F]{6}$/.test(col)) col = '';
-      cfg.donate = { on: (b.donate.on === undefined) ? cfg.donate.on : !!b.donate.on, col, v: (cfg.donate.v || 0) + 1 };
+    if (action === 'save' && request.method === 'POST') {
+      const b = await request.json().catch(() => null);
+      if (!b || typeof b !== 'object') { await flushUsage(env); return json({ ok: false, error: 'bad body' }, 400); }
+      const cfg = await getCfg(env);
+      if (b.hero) cfg.hero = { ...cfg.hero, title: cap(b.hero.title, 80), sub: cap(b.hero.sub, 300), v: (cfg.hero.v || 0) + 1 };
+      if (b.ann) cfg.ann = { on: !!b.ann.on, text: cap(b.ann.text, 200), v: (cfg.ann.v || 0) + 1 };
+      if (b.footer) cfg.footer = { text: cap(b.footer.text, 120), v: (cfg.footer.v || 0) + 1 };
+      if (b.maint) cfg.maint = { on: !!b.maint.on, msg: cap(b.maint.msg, 140), v: (cfg.maint.v || 0) + 1 };
+      if (b.donate) {
+        let col = cap(b.donate.col, 9);
+        if (!/^#[0-9a-fA-F]{6}$/.test(col)) col = '';
+        cfg.donate = { on: (b.donate.on === undefined) ? cfg.donate.on : !!b.donate.on, col, v: (cfg.donate.v || 0) + 1 };
+      }
+      if (b.crypto) {
+        const a = b.crypto.addr || {}, addr = {};
+        for (const k of ['erc', 'trc', 'bep', 'btc', 'eth', 'bnb', 'sol', 'trx']) addr[k] = cap(a[k], 120);
+        cfg.crypto = { tg: cap(b.crypto.tg, 60).replace(/^@+/, ''), mail: cap(b.crypto.mail, 120), v: (cfg.crypto.v || 0) + 1, addr };
+      }
+      cfg.v = (cfg.v || 0) + 1;
+      cfg.updated = Date.now();
+      U(env, 'r'); U(env, 'w');
+      await env.CONFIG_KV.put(CFG_KEY, JSON.stringify(cfg));
+      const r = json({ ok: true, cfg });
+      await flushUsage(env);
+      return r;
     }
-    if (b.crypto) {
-      const a = b.crypto.addr || {}, addr = {};
-      for (const k of ['erc', 'trc', 'bep', 'btc', 'eth', 'bnb', 'sol', 'trx']) addr[k] = cap(a[k], 120);
-      cfg.crypto = { tg: cap(b.crypto.tg, 60).replace(/^@+/, ''), mail: cap(b.crypto.mail, 120), v: (cfg.crypto.v || 0) + 1, addr };
+
+    if (action === 'ips' && request.method === 'GET') {
+      const r = json({ ok: true, ips: await getIps(env) });
+      await flushUsage(env);
+      return r;
     }
-    cfg.v = (cfg.v || 0) + 1;
-    cfg.updated = Date.now();
-    await env.CONFIG_KV.put(CFG_KEY, JSON.stringify(cfg));
-    return json({ ok: true, cfg });
+    if (action === 'ips' && request.method === 'POST') {
+      const b = await request.json().catch(() => null);
+      if (!b || typeof b !== 'object') { await flushUsage(env); return json({ ok: false, error: 'bad body' }, 400); }
+      const list = await getIps(env);
+      if (b.add) {
+        const t = normIp(b.add);
+        if (!t) { await flushUsage(env); return json({ ok: false, error: 'invalid IP' }, 400); }
+        if (list.indexOf(t) === -1) list.push(t);
+      } else if (b.remove) {
+        const t = normIp(b.remove);
+        const i = list.indexOf(t);
+        if (i !== -1) list.splice(i, 1);
+      } else { await flushUsage(env); return json({ ok: false, error: 'add or remove required' }, 400); }
+      U(env, 'r'); U(env, 'w');
+      await env.CONFIG_KV.put(IPS_KEY, JSON.stringify(list));
+      const r = json({ ok: true, ips: list });
+      await flushUsage(env);
+      return r;
+    }
+
+    const r = json({ ok: false, error: 'unknown action' }, 400);
+    await flushUsage(env);
+    return r;
+  } catch (e) {
+    await flushUsage(env).catch(() => {});
+    return json({ ok: false, error: String(e && e.message || e) }, 500);
   }
-
-  if (action === 'ips' && request.method === 'GET') return json({ ok: true, ips: await getIps(env) });
-
-  if (action === 'ips' && request.method === 'POST') {
-    const b = await request.json().catch(() => null);
-    if (!b || typeof b !== 'object') return json({ ok: false, error: 'bad body' }, 400);
-    const list = await getIps(env);
-    if (b.add) {
-      const t = normIp(b.add);
-      if (!t) return json({ ok: false, error: 'invalid IP' }, 400);
-      if (list.indexOf(t) === -1) list.push(t);
-    } else if (b.remove) {
-      const t = normIp(b.remove);
-      const i = list.indexOf(t);
-      if (i !== -1) list.splice(i, 1);
-    } else return json({ ok: false, error: 'add or remove required' }, 400);
-    await env.CONFIG_KV.put(IPS_KEY, JSON.stringify(list));
-    return json({ ok: true, ips: list });
-  }
-
-  return json({ ok: false, error: 'unknown action' }, 400);
 }

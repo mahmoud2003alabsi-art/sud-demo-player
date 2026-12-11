@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* SUD DEMO Control Panel — same design system as the sudvotemap panel */
+/* SUD DEMO Control Panel — same design system & layout as the sudvotemap panel */
 :root{color-scheme:dark;--bg:#070b14;--bg2:#0a1120;--panel:#0f1629;--panel2:#0b111d;--field:#101827;--line:#1e2a3a;--line2:#2a3a52;--mut:#94a3b8;--text:#e2e8f0;--acc:#14b8a6;--acc2:#2dd4bf;--accR:20,184,166;--bad:#f87171;--good:#34d399;--warn:#fbbf24;--foc:0 0 0 3px rgba(var(--accR),.30);--sh1:0 2px 10px rgba(0,0,0,.35);--sh2:0 12px 32px rgba(0,0,0,.5);--grad:linear-gradient(135deg,var(--acc),#0ea5e9)}
 html[data-pt="light"]{color-scheme:light;--bg:#eef2f7;--bg2:#e7edf5;--panel:#ffffff;--panel2:#f4f7fb;--field:#eef2f8;--line:#d9e1ec;--line2:#c3d0de;--mut:#5b6b7d;--text:#0f172a;--acc:#0d9488;--acc2:#0f766e;--accR:13,148,136;--bad:#dc2626;--good:#059669;--warn:#b45309;--foc:0 0 0 3px rgba(var(--accR),.22);--sh1:0 2px 10px rgba(15,23,42,.07);--sh2:0 12px 32px rgba(15,23,42,.13)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
@@ -46,6 +46,7 @@ main{flex:1;min-width:0;padding:0 clamp(14px,3vw,36px) 64px;position:relative}
 .pill.ok::before{background:var(--good);box-shadow:0 0 0 3px rgba(var(--accR),.18)}
 .pill.warn{border-color:rgba(248,113,113,.5);color:var(--bad)}
 .pill.warn::before{background:var(--bad);box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+.btn2{border-color:var(--line2);color:var(--text);font-weight:600;background:var(--field);font-family:inherit}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,22px);margin-bottom:16px;box-shadow:var(--sh1);transition:border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
 .card::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--grad);opacity:0;transition:.25s}
 .card:hover{border-color:var(--line2);box-shadow:var(--sh2)}
@@ -55,6 +56,38 @@ main{flex:1;min-width:0;padding:0 clamp(14px,3vw,36px) 64px;position:relative}
 .card .hint{color:var(--mut);font-size:12.5px;margin:0 0 12px;line-height:1.6}
 .page{display:none}.page.on{display:block;animation:pagein .25s ease}
 @keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---------- pages grid (votemap dashboard layout) ---------- */
+.pagegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:16px;align-items:start}
+.pagegrid .card{margin-bottom:0}
+.spanall{grid-column:1/-1}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 4px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px 16px;position:relative;overflow:hidden;transition:.2s}
+.stat b{display:block;font-size:clamp(1.3rem,4vw,1.7rem);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--mut);font-size:12.5px}
+.kvbar{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;margin:9px 0}
+.kvlbl{color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.04em}
+.kvtrack{height:10px;background:var(--field);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.kvfill{height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .5s;position:relative}
+.kvval{font:600 12px ui-monospace,Consolas,monospace;color:var(--text)}
+/* ---------- switches ---------- */
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);font-weight:600;font-size:14px;margin:10px 0 2px;letter-spacing:normal}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .sl{width:40px;height:22px;border-radius:99px;background:var(--field);border:1px solid var(--line2);position:relative;transition:.2s;flex:none}
+.switch .sl::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.2s}
+.switch input:checked+.sl{background:rgba(var(--accR),.30);border-color:var(--acc)}
+.switch input:checked+.sl::after{transform:translateX(18px);background:var(--acc)}
+html[dir=rtl] .switch input:checked+.sl::after{transform:translateX(-18px)}
+/* ---------- tables ---------- */
+.tblwrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.07em;background:var(--panel);position:sticky;top:0;text-align:start;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{text-align:start;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{font:12px ui-monospace,Consolas,monospace;color:var(--acc2)}
+.online{color:var(--good);font-weight:700}
+.offline{color:var(--mut)}
+.empty{color:var(--mut);font-size:13px;padding:14px 4px}
 /* ---------- forms ---------- */
 label{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 6px}
 input[type=text],input[type=color],textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:14px/1.5 Rubik,'Segoe UI',Tahoma,Arial,sans-serif;padding:10px 12px;transition:border-color .2s,box-shadow .2s}
@@ -62,17 +95,15 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--acc);box-s
 input[type=text][dir=ltr]{text-align:left;direction:ltr;font-family:ui-monospace,Consolas,monospace;font-size:13px}
 textarea{resize:vertical;min-height:64px}
 input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-align:middle}
-input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:pointer;vertical-align:-3px}
-.chk{display:flex;align-items:center;gap:9px;color:var(--text);font-weight:600;font-size:13.5px;margin:10px 0 2px;cursor:pointer;text-transform:none;letter-spacing:0}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}
-.pbtn{background:var(--grad);border:0;color:#04141c;font:700 14px Rubik,'Segoe UI',sans-serif;padding:11px 22px;border-radius:12px;cursor:pointer;box-shadow:var(--sh1);transition:filter .15s,transform .15s}
-.pbtn:hover{filter:brightness(1.08)}
-.pbtn:active{transform:scale(.97)}
-.sbtn{background:var(--field);border:1px solid var(--line);color:var(--mut);font:600 12.5px Rubik,sans-serif;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s}
-.sbtn:hover{color:var(--bad);border-color:rgba(248,113,113,.5)}
 .colorrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .colorrow code{font:12px ui-monospace,monospace;color:var(--acc2);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}
+.pbtn{background:var(--grad);border:0;color:#04141c;font:700 14px Rubik,'Segoe UI',sans-serif;padding:11px 22px;border-radius:12px;cursor:pointer;box-shadow:var(--sh1);transition:filter .15s,transform .15s;font-family:inherit}
+.pbtn:hover{filter:brightness(1.08)}
+.pbtn:active{transform:scale(.97)}
+.sbtn{background:var(--field);border:1px solid var(--line);color:var(--mut);font:600 12.5px Rubik,sans-serif;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s;font-family:inherit}
+.sbtn:hover{color:var(--bad);border-color:rgba(248,113,113,.5)}
 .iprow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:8px;font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .iprow .sbtn{margin-inline-start:auto}
 /* ---------- gate / toast ---------- */
@@ -97,18 +128,23 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:point
 <body>
 <aside>
   <div class="brand">SUD <span>DEMO</span><small>CONTROL PANEL</small></div>
-  <button type="button" class="nitem on" data-page="settings"><span class="ico">⚙️</span>Settings</button>
-  <button type="button" class="nitem" data-page="admins"><span class="ico">🛡️</span>Admins</button>
+  <button type="button" class="nitem on" data-page="dash" data-title="Dashboard"><span class="ico">◫</span>Dashboard</button>
+  <button type="button" class="nitem" data-page="content" data-title="Content"><span class="ico">✎</span>Content</button>
+  <button type="button" class="nitem" data-page="appear" data-title="Appearance"><span class="ico">◑</span>Appearance</button>
+  <button type="button" class="nitem" data-page="visitors" data-title="Visitors"><span class="ico">◉</span>Visitors</button>
+  <button type="button" class="nitem" data-page="security" data-title="Security"><span class="ico">⛨</span>Security</button>
   <div class="spacer"></div>
-  <button type="button" class="nitem" id="panelThemeBtn"><span class="ico">◐</span>Theme</button>
+  <button type="button" class="nitem" id="panelThemeBtn" title="Switch this control panel between dark and light"><span class="ico" id="ptIco">◑</span><span id="ptLbl">Light panel</span></button>
   <div id="navIp">IP —</div>
 </aside>
 <main>
   <div class="topbar">
-    <h1>Demo Player — Control Panel</h1>
+    <h1 id="pageTitle">Dashboard</h1>
     <div class="pills">
-      <span class="pill" id="pCfg">CONFIG</span>
-      <span class="pill" id="pSave">NOT SAVED YET</span>
+      <span class="pill ok" id="pPanel">PANEL v103</span>
+      <span class="pill ok" id="pSite">SITE OPEN</span>
+      <span class="pill" id="pAnn">ANN OFF</span>
+      <button type="button" class="sbtn btn2" id="refreshBtn" hidden>Refresh</button>
     </div>
   </div>
 
@@ -118,11 +154,50 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:point
     <p>This panel is IP-gated (no password), the same way as the sudvotemap panel.
        Your current IP is not on the allowed list.</p>
     <p>Your IP: <code id="gateIp">—</code></p>
-    <p>Add it from an allowed device under <b>Admins</b>, or append it to the
+    <p>Add it from an allowed device under <b>Security</b>, or append it to the
        <b>ADMIN_IPS</b> env var of this Pages project.</p>
   </div>
 
-  <div class="page on" id="page-settings">
+  <!-- ================= DASHBOARD ================= -->
+  <div class="page on" id="page-dash">
+    <div class="pagegrid">
+      <div class="card">
+        <h2>Overview</h2>
+        <p class="hint">Live numbers from the demo site's own KV (same tracking model as sudvotemap).</p>
+        <div class="statgrid">
+          <div class="stat"><b id="stTotal">—</b><span>Total hits</span></div>
+          <div class="stat"><b id="stUniq">—</b><span>Unique visitors</span></div>
+          <div class="stat"><b id="stToday">—</b><span>Visits today</span></div>
+          <div class="stat"><b id="stOnline">—</b><span>Online now (5 min)</span></div>
+          <div class="stat"><b id="stCfg">—</b><span>Config version</span></div>
+        </div>
+        <div class="kv"><div>Status</div><div id="dashCfgMeta">Loading…</div></div>
+      </div>
+      <div class="card">
+        <h2>KV usage meter (daily, UTC)</h2>
+        <p class="hint">Measured from the site's own KV calls and buffered, so the meter itself barely costs anything. Numbers may lag a few minutes and reset at UTC midnight. Free-plan limits: 100,000 reads / 1,000 writes / 1,000 lists per day.</p>
+        <div class="kvbar"><span class="kvlbl">Reads</span><div class="kvtrack"><div class="kvfill" id="kvReadFill"></div></div><b class="kvval" id="kvReadVal">—</b></div>
+        <div class="kvbar"><span class="kvlbl">Writes</span><div class="kvtrack"><div class="kvfill" id="kvWriteFill"></div></div><b class="kvval" id="kvWriteVal">—</b></div>
+        <div class="kvbar"><span class="kvlbl">Lists</span><div class="kvtrack"><div class="kvfill" id="kvListFill"></div></div><b class="kvval" id="kvListVal">—</b></div>
+      </div>
+      <div class="card">
+        <h2>Quick actions</h2>
+        <p class="hint">One-click switches — they save instantly, no extra button.</p>
+        <label class="switch"><input type="checkbox" id="dashAnn"><span class="sl"></span>Show the announcement bar</label>
+        <label class="switch"><input type="checkbox" id="dashUpd"><span class="sl"></span>Show the “Site under update” screen (owner is exempt)</label>
+        <label class="switch"><input type="checkbox" id="dashDon"><span class="sl"></span>Show the donate button</label>
+        <div class="hint" id="dashMsg" style="margin-top:8px"></div>
+      </div>
+      <div class="card spanall">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Recent visitors</h2><button type="button" class="sbtn btn2" id="dashVisBtn">Refresh</button></div>
+        <div class="tblwrap" id="dashVisWrap"><table id="dashVisT"></table></div>
+        <div class="empty" id="dashVisEmpty" hidden>No visitors recorded yet — the demo page records its first visit on the next load.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTENT ================= -->
+  <div class="page" id="page-content">
     <div class="card">
       <h2>Hero texts</h2>
       <p class="hint">Empty fields keep the page's built-in texts. Changes go live on the demo site within ~15 seconds.</p>
@@ -137,33 +212,35 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:point
         </div>
       </div>
     </div>
-
     <div class="card">
       <h2>Announcement bar</h2>
-      <p class="hint">Gold bar shown at the very top of the demo site, above the header.</p>
-      <label class="chk"><input type="checkbox" id="annOn"> Show the announcement bar</label>
+      <p class="hint">Gold bar shown at the very top of the demo site, above the header. Toggle it from Dashboard → Quick actions.</p>
       <label for="annText">Text</label>
       <input type="text" id="annText" maxlength="200" placeholder="مثال: تحديث جديد على السيرفر — دخول مجاني هذا الأسبوع">
     </div>
-
     <div class="card">
       <h2>Footer line</h2>
       <p class="hint">Extra text shown at the start of the demo site footer. Empty = hidden.</p>
       <input type="text" id="footText" maxlength="120" placeholder="مثال: الدعم الفني متاح يومياً 8مساءً — 2صباحاً">
     </div>
+    <div class="row" style="justify-content:flex-end">
+      <span class="hint" id="cfgMeta" style="margin:0"></span>
+      <button type="button" class="pbtn" id="saveContent">💾 Save content</button>
+    </div>
+  </div>
 
+  <!-- ================= APPEARANCE ================= -->
+  <div class="page" id="page-appear">
     <div class="card">
       <h2>Donate button</h2>
-      <p class="hint">Controls the donate button in the demo header + the CryptoPay popup (coin tabs, QR, copy). Same system as sudvotemap.</p>
-      <label class="chk"><input type="checkbox" id="donOn"> Show the donate button</label>
+      <p class="hint">Controls the donate button in the demo header + the CryptoPay popup (coin tabs, QR, copy). Toggle it from Dashboard → Quick actions.</p>
       <label for="donCol">Button color</label>
       <div class="colorrow">
         <input type="color" id="donCol" value="#2dd4bf">
         <code id="donColHex">#2dd4bf</code>
-        <button type="button" class="sbtn" id="donColReset" style="color:var(--text)">Reset to default teal</button>
+        <button type="button" class="sbtn" id="donColReset">Reset to default teal</button>
       </div>
     </div>
-
     <div class="card">
       <h2>Crypto wallets &amp; contacts</h2>
       <p class="hint">Only filled wallets appear in the popup. USDT TRC-20 / BEP-20 are preseeded with the server addresses.</p>
@@ -180,14 +257,32 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:point
         <div><label for="cryMail">Email (contact)</label><input type="text" id="cryMail" dir="ltr" placeholder="mail@domain.tld"></div>
       </div>
     </div>
-
     <div class="row" style="justify-content:flex-end">
-      <span class="hint" id="cfgMeta" style="margin:0"></span>
-      <button type="button" class="pbtn" id="saveBtn">💾 Save changes</button>
+      <button type="button" class="pbtn" id="saveAppear">💾 Save appearance</button>
     </div>
   </div>
 
-  <div class="page" id="page-admins">
+  <!-- ================= VISITORS ================= -->
+  <div class="page" id="page-visitors">
+    <div class="card">
+      <h2>Traffic</h2>
+      <p class="hint">Same counters as the Dashboard overview.</p>
+      <div class="statgrid">
+        <div class="stat"><b id="stTotal2">—</b><span>Total hits</span></div>
+        <div class="stat"><b id="stUniq2">—</b><span>Unique visitors</span></div>
+        <div class="stat"><b id="stToday2">—</b><span>Visits today</span></div>
+        <div class="stat"><b id="stOnline2">—</b><span>Online now</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Recent visitors</h2><button type="button" class="sbtn btn2" id="visBtn">Refresh</button></div>
+      <div class="tblwrap" id="visWrap"><table id="visT"></table></div>
+      <div class="empty" id="visEmpty" hidden>No visitors recorded yet.</div>
+    </div>
+  </div>
+
+  <!-- ================= SECURITY ================= -->
+  <div class="page" id="page-security">
     <div class="card">
       <h2>Your connection</h2>
       <p class="hint" id="whoBox" style="margin-bottom:0">…</p>
@@ -205,9 +300,9 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:point
 </main>
 <div class="toast" id="toast" hidden></div>
 <script>
-const API = 'api/admin';  // NOTE: Pages function routes strip the extension — /api/admin.js would hit the static fallback
+const API = 'api/admin';
 const $ = id => document.getElementById(id);
-let LIVECFG = null, ENV_SEED = [];
+let LAST = null, ENV_SEED = [];
 
 function toast(msg, bad) {
   const t = $('toast');
@@ -218,34 +313,43 @@ function toast(msg, bad) {
   toast._t = setTimeout(() => { t.hidden = true; }, 2600);
 }
 async function api(action, body) {
-  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-                   : {};
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
   const r = await fetch(API + '?action=' + action + (body ? '' : '&ts=' + Date.now()), opt);
   return r.json();
 }
+
 /* ---------- panel theme ---------- */
 $('panelThemeBtn').addEventListener('click', () => {
   const on = document.documentElement.getAttribute('data-pt') === 'light';
   if (on) { document.documentElement.removeAttribute('data-pt'); try { localStorage.removeItem('sudDemoPanelTheme') } catch (e) {} }
   else { document.documentElement.setAttribute('data-pt', 'light'); try { localStorage.setItem('sudDemoPanelTheme', 'light') } catch (e) {} }
+  syncTheme();
 });
+function syncTheme() {
+  const on = document.documentElement.getAttribute('data-pt') === 'light';
+  $('ptLbl').textContent = on ? 'Dark panel' : 'Light panel';
+  $('ptIco').textContent = on ? '◑' : '◐';
+}
+syncTheme();
+
 /* ---------- nav ---------- */
 document.querySelectorAll('.nitem[data-page]').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.nitem[data-page]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + b.dataset.page));
+  $('pageTitle').textContent = b.dataset.title;
+  $('refreshBtn').hidden = b.dataset.page !== 'dash';
 }));
+
 /* ---------- color sync ---------- */
 $('donCol').addEventListener('input', () => { $('donColHex').textContent = $('donCol').value; });
 $('donColReset').addEventListener('click', () => { $('donCol').value = '#2dd4bf'; $('donColHex').textContent = '#2dd4bf'; });
-/* ---------- fill form ---------- */
+
+/* ---------- fill forms from cfg ---------- */
 function fillForm(cfg) {
-  LIVECFG = cfg;
   $('hTitle').value = cfg.hero && cfg.hero.title || '';
   $('hSub').value = cfg.hero && cfg.hero.sub || '';
-  $('annOn').checked = !!(cfg.ann && cfg.ann.on);
   $('annText').value = cfg.ann && cfg.ann.text || '';
   $('footText').value = cfg.footer && cfg.footer.text || '';
-  $('donOn').checked = cfg.donate ? !!cfg.donate.on : true;
   const col = (cfg.donate && cfg.donate.col) || '#2dd4bf';
   $('donCol').value = col; $('donColHex').textContent = col;
   const a = (cfg.crypto && cfg.crypto.addr) || {};
@@ -253,31 +357,127 @@ function fillForm(cfg) {
   $('cryTg').value = (cfg.crypto && cfg.crypto.tg) || '';
   $('cryMail').value = (cfg.crypto && cfg.crypto.mail) || '';
   $('cfgMeta').textContent = 'config v' + (cfg.v || 1) + (cfg.updated ? ' · updated ' + new Date(cfg.updated).toLocaleString() : '');
-  $('pCfg').textContent = 'CONFIG v' + (cfg.v || 1);
-  $('pCfg').classList.add('ok');
 }
-/* ---------- save ---------- */
-$('saveBtn').addEventListener('click', async () => {
-  const btn = $('saveBtn');
-  btn.disabled = true;
+
+/* ---------- pills + stats + usage + visitors ---------- */
+function render(st) {
+  LAST = st;
+  fillForm(st.cfg);
+  const s = st.stats, u = st.usage;
+  $('stTotal').textContent = s.t.toLocaleString();
+  $('stUniq').textContent = s.u.toLocaleString();
+  $('stToday').textContent = s.todayH.toLocaleString();
+  $('stOnline').textContent = s.online.toLocaleString();
+  $('stCfg').textContent = 'v' + s.cfgV;
+  $('stTotal2').textContent = s.t.toLocaleString();
+  $('stUniq2').textContent = s.u.toLocaleString();
+  $('stToday2').textContent = s.todayH.toLocaleString();
+  $('stOnline2').textContent = s.online.toLocaleString();
+  $('dashCfgMeta').textContent = 'config v' + s.cfgV + (s.updated ? ' · last saved ' + new Date(s.updated).toLocaleString() : '') + (s.you ? ' · you: ' + s.you : '');
+  bar('kvRead', u.reads, u.limits.reads); bar('kvWrite', u.writes, u.limits.writes); bar('kvList', u.lists, u.limits.lists);
+  $('dashAnn').checked = !!(st.cfg.ann && st.cfg.ann.on);
+  $('dashUpd').checked = !!(st.cfg.maint && st.cfg.maint.on);
+  $('dashDon').checked = st.cfg.donate ? st.cfg.donate.on !== false : true;
+  $('pSite').textContent = $('dashUpd').checked ? 'UPDATE SCREEN ON' : 'SITE OPEN';
+  $('pSite').classList.toggle('ok', !$('dashUpd').checked);
+  $('pSite').classList.toggle('warn', $('dashUpd').checked);
+  $('pAnn').textContent = $('dashAnn').checked ? 'ANN ON' : 'ANN OFF';
+  $('pAnn').classList.toggle('ok', $('dashAnn').checked);
+  $('pPanel').textContent = 'PANEL v103';
+  renderVisitors(st.visitors);
+}
+function bar(prefix, val, limit) {
+  const pct = Math.max(0.5, Math.min(100, val / limit * 100));
+  $(prefix + 'Fill').style.width = pct + '%';
+  $(prefix + 'Val').textContent = val.toLocaleString() + ' / ' + limit.toLocaleString() + ' (' + Math.floor(val / limit * 100) + '%)';
+}
+function ago(ts) {
+  const d = Date.now() - ts;
+  if (d < 60000) return 'online';
+  if (d < 3600000) return Math.floor(d / 60000) + 'm ago';
+  if (d < 86400000) return Math.floor(d / 3600000) + 'h ago';
+  return Math.floor(d / 86400000) + 'd ago';
+}
+function renderVisitors(list) {
+  for (const [tid, wid, eid] of [['dashVisT', 'dashVisWrap', 'dashVisEmpty'], ['visT', 'visWrap', 'visEmpty']]) {
+    const t = $(tid);
+    t.replaceChildren();
+    if (!list || !list.length) { $(wid).hidden = true; $(eid).hidden = false; continue; }
+    $(wid).hidden = false; $(eid).hidden = true;
+    const thead = document.createElement('thead');
+    thead.innerHTML = '<tr><th>Visitor (IP)</th><th>Country</th><th>Visits</th><th>Status</th><th>City / Region</th><th>Network</th></tr>';
+    const tb = document.createElement('tbody');
+    for (const v of list) {
+      const tr = document.createElement('tr');
+      const g = v.geo || {};
+      const cells = [
+        '<code>' + v.ip + '</code>',
+        (g.co ? g.co + ' ' : '') + (g.co && g.city ? '' : ''),
+        String(v.n || 0),
+        (Date.now() - (v.last || 0) < 300000) ? '<span class="online">● Online</span>' : '<span class="offline">' + ago(v.last || 0) + '</span>',
+        [g.city, g.reg].filter(Boolean).join(' / ') || '—',
+        g.aso || '—'
+      ];
+      tr.innerHTML = cells.map(c => '<td>' + c + '</td>').join('');
+      tb.appendChild(tr);
+    }
+    t.append(thead, tb);
+  }
+}
+
+/* ---------- quick actions (instant saves) ---------- */
+async function quickSave(section, body, okMsg) {
+  $('dashMsg').textContent = 'Saving…';
   try {
-    const body = {
-      hero: { title: $('hTitle').value, sub: $('hSub').value },
-      ann: { on: $('annOn').checked, text: $('annText').value },
-      footer: { text: $('footText').value },
-      donate: { on: $('donOn').checked, col: $('donColHex').textContent === '#2dd4bf' ? '' : $('donCol').value },
-      crypto: {
-        tg: $('cryTg').value, mail: $('cryMail').value,
-        addr: { erc: $('cryErc').value, trc: $('cryTrc').value, bep: $('cryBep').value, btc: $('cryBtc').value, eth: $('cryEth').value, bnb: $('cryBnb').value, sol: $('crySol').value, trx: $('cryTrx').value }
-      }
-    };
     const j = await api('save', body);
-    if (j.ok) { fillForm(j.cfg); $('pSave').textContent = 'SAVED ✓'; $('pSave').classList.remove('warn'); $('pSave').classList.add('ok'); toast('Saved — live on the demo site in ~15s'); }
-    else toast(j.error || 'Save failed', true);
-  } catch (e) { toast('Save failed: ' + e, true); }
-  btn.disabled = false;
+    if (j.ok) {
+      $('dashMsg').textContent = okMsg;
+      if (LAST) { LAST.cfg = j.cfg; }
+      const st = LAST || { cfg: j.cfg };
+      fillForm(j.cfg);
+      $('dashUpd').checked = !!(j.cfg.maint && j.cfg.maint.on);
+      $('dashAnn').checked = !!(j.cfg.ann && j.cfg.ann.on);
+      $('dashDon').checked = j.cfg.donate ? j.cfg.donate.on !== false : true;
+      $('pSite').textContent = $('dashUpd').checked ? 'UPDATE SCREEN ON' : 'SITE OPEN';
+      $('pSite').classList.toggle('ok', !$('dashUpd').checked);
+      $('pSite').classList.toggle('warn', $('dashUpd').checked);
+      $('pAnn').textContent = $('dashAnn').checked ? 'ANN ON' : 'ANN OFF';
+      $('pAnn').classList.toggle('ok', $('dashAnn').checked);
+      toast(okMsg);
+    } else { $('dashMsg').textContent = j.error || 'Save failed'; toast(j.error || 'Save failed', true); }
+  } catch (e) { $('dashMsg').textContent = 'Save failed: ' + e; toast('Save failed', true); }
+}
+$('dashAnn').addEventListener('change', () => quickSave('ann', { ann: { on: $('dashAnn').checked, text: $('annText').value } }, 'Announcement bar ' + ($('dashAnn').checked ? 'shown' : 'hidden')));
+$('dashUpd').addEventListener('change', () => quickSave('maint', { maint: { on: $('dashUpd').checked, msg: '' } }, 'Update screen ' + ($('dashUpd').checked ? 'ON — visitors see it (you are exempt)' : 'off')));
+$('dashDon').addEventListener('change', () => quickSave('donate', { donate: { on: $('dashDon').checked, col: $('donColHex').textContent === '#2dd4bf' ? '' : $('donCol').value } }, 'Donate button ' + ($('dashDon').checked ? 'shown' : 'hidden')));
+
+/* ---------- content save ---------- */
+$('saveContent').addEventListener('click', async () => {
+  const j = await api('save', { hero: { title: $('hTitle').value, sub: $('hSub').value }, ann: { on: $('dashAnn').checked, text: $('annText').value }, footer: { text: $('footText').value } });
+  if (j.ok) { fillForm(j.cfg); toast('Saved — live on the demo site in ~15s'); } else toast(j.error || 'Save failed', true);
 });
-/* ---------- admins page ---------- */
+/* ---------- appearance save ---------- */
+$('saveAppear').addEventListener('click', async () => {
+  const j = await api('save', {
+    donate: { on: $('dashDon').checked, col: $('donColHex').textContent === '#2dd4bf' ? '' : $('donCol').value },
+    crypto: {
+      tg: $('cryTg').value, mail: $('cryMail').value,
+      addr: { erc: $('cryErc').value, trc: $('cryTrc').value, bep: $('cryBep').value, btc: $('cryBtc').value, eth: $('cryEth').value, bnb: $('cryBnb').value, sol: $('crySol').value, trx: $('cryTrx').value }
+    }
+  });
+  if (j.ok) { fillForm(j.cfg); toast('Saved — live on the demo site in ~15s'); } else toast(j.error || 'Save failed', true);
+});
+
+/* ---------- refresh ---------- */
+async function refresh() {
+  const j = await api('status');
+  if (j.ok) render(j); else toast(j.error || 'Status failed', true);
+}
+$('dashVisBtn').addEventListener('click', refresh);
+$('visBtn').addEventListener('click', refresh);
+$('refreshBtn').addEventListener('click', refresh);
+
+/* ---------- security / admins ---------- */
 function renderIps(list) {
   const box = $('ipList');
   box.replaceChildren();
@@ -320,6 +520,7 @@ $('ipAddBtn').addEventListener('click', async () => {
   if (j.ok) { renderIps(j.ips); $('ipAdd').value = ''; toast('Added ' + v); }
   else toast(j.error || 'Failed', true);
 });
+
 /* ---------- boot ---------- */
 (async function boot() {
   try {
@@ -333,13 +534,9 @@ $('ipAddBtn').addEventListener('click', async () => {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
       return;
     }
-    const g = await api('get');
-    if (g.ok) fillForm(g.cfg);
-    const envSeed = String('').split(','); // env list is not exposed to the client; whoami set size hints it
-    try {
-      const l = await api('ips');
-      if (l.ok) renderIps(l.ips);
-    } catch (e) {}
+    await refresh();
+    const l = await api('ips');
+    if (l.ok) renderIps(l.ips);
   } catch (e) {
     $('gate').hidden = false;
     $('gateIp').textContent = 'API unreachable — is the CONFIG_KV binding deployed?';
