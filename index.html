@@ -25,7 +25,7 @@ var _b=localStorage.getItem('sudBgfx');if(_b&&_b!=='off')document.documentElemen
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/fx.css?v=fx-health-1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
 /* ===== SUD Design System — مطابق لسوق sudvotemap.pages.dev ===== */
@@ -887,7 +887,7 @@ function setLang(l){
 })();
 </script>
 <script type="module">
-import { createCsViewer } from './cs-viewer.js?v=b6b3e116bb58'
+import { createCsViewer } from './cs-viewer.js?v=health-fx-2'
 
 /* ===== مصدر ملفات الديمو: Cloudflare R2 (bucket sud-demos) ===== */
 const R2_BASE = 'https://pub-2ffc9d32c3f744a5995184f384d512d3.r2.dev/demos/'
@@ -1413,8 +1413,10 @@ function followDemoOwner(viewer) {
       return
     }
     if (firstSpec && firstSpec > 0) {
-      viewer.follow(firstSpec)
-      viewer.setMode('third-person')
+      // follow() intentionally disables recorded spectating for manual picks.
+      // Keep the resolver active here so target and recorded HP stay in sync.
+      viewer.applySpectatorCam()
+      viewer.setMode('eye')
       return
     }
     const players = (viewer.players() || []).filter(p => p.slot > 0)
@@ -1753,7 +1755,7 @@ html[data-hfx="spotlight"] .hero-es::before{background:radial-gradient(42% 70% a
 html:not([data-nfx]) .serverword,html:not([data-nfx]) .serverword span{background:linear-gradient(90deg,var(--acc2),var(--text),#f87171,var(--text),var(--acc2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:siteshine 3.4s linear infinite}
 /* ألوان اللوحة لكلمتي SUD / DEMO تتخطى التدرج المتحرك */
 html[data-sudc] .serverword{color:var(--sudc)!important;background:none!important;-webkit-text-fill-color:currentColor;animation:none}
-html[data-democ] .serverword span{color:var(--democ)!important;background:none!important;-webkit-text-fill-color:currentColor;animation:none}
+html[data-democ] .serverword > span:not(.nfxch){color:var(--democ)!important;background:none!important;-webkit-text-fill-color:currentColor;animation:none}
 html[data-sudc] .hero-logo-row .b1{color:var(--sudc)!important}
 html[data-democ] .hero-logo-row .b2{color:var(--democ)!important}
 html:not([data-nfx]) #heroTitle{background:linear-gradient(90deg,var(--acc2),var(--text),#f87171,var(--text),var(--acc2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:siteshine 3.4s linear infinite}
@@ -2087,10 +2089,10 @@ function md(src){
 }
 window.__md=md;
 var TFX_SLOTS={brand:'.serverword',herot:'#heroTitle',sub:'#heroSub',ann:'#annbar',heads:'h2.sec,.eyebrow',foot:'#livefoot'};
-var TFX_LETTER_MODES=['wave','jump','bounce','swing'];
+var TFX_LETTER_MODES=['wave','jump','bounce','swing','typing','wobble','flip','float','spin'];
 function fxHexRGB(h){h=String(h||'').replace('#','');if(!/^[0-9a-fA-F]{6}$/.test(h))return null;return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)].join(',')}
 function fxSplit(el){try{
-  if(!el||el.dataset.kfxSplit)return;el.dataset.kfxSplit='1';
+  if(!el||(el.dataset.kfxSplit&&el.querySelector('.nfxch')))return;el.dataset.kfxSplit='1';
   var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),nodes=[];
   while(w.nextNode())nodes.push(w.currentNode);
   var n=0;
@@ -2111,7 +2113,7 @@ function applyTfx(slots){try{
       var t=fxHexRGB(col);
       if(t){el.style.setProperty('--tfc',col);el.style.setProperty('--tfcS',t)}
       else{el.style.removeProperty('--tfc');el.style.removeProperty('--tfcS')}
-      if(mode!=='off'&&k==='brand'&&TFX_LETTER_MODES.indexOf(mode)>-1)fxSplit(el);
+      if(mode!=='off'&&TFX_LETTER_MODES.indexOf(mode)>-1)fxSplit(el);
     });
   });
 }catch(e){}}
@@ -2123,13 +2125,15 @@ function applyFxState(cfg){
     var nm=(nf.mode&&nf.mode!=='off')?nf.mode:'';
     var hm=(hf.mode&&hf.mode!=='off')?hf.mode:'';
     var bm=(bf.on&&bf.mode&&bf.mode!=='off')?bf.mode:'';
-    if(fxApplied.nfx!==nm){hd.setAttribute('data-nfx',nm);try{localStorage.setItem('sudNfx',nm||'off')}catch(e){}
-      if(nm&&TFX_LETTER_MODES.indexOf(nm)>-1){var b=document.querySelector('.serverword');if(b)fxSplit(b)}
-      fxApplied.nfx=nm}
-    if(fxApplied.hfx!==hm){hd.setAttribute('data-hfx',hm);try{localStorage.setItem('sudHfx',hm||'off')}catch(e){};fxApplied.hfx=hm}
-    if(fxApplied.bgfx!==bm){hd.setAttribute('data-bgfx',bm);try{localStorage.setItem('sudBgfx',bm||'off')}catch(e){};fxApplied.bgfx=bm}
+    if(fxApplied.nfx!==nm){if(nm)hd.setAttribute('data-nfx',nm);else hd.removeAttribute('data-nfx');try{localStorage.setItem('sudNfx',nm||'off')}catch(e){};fxApplied.nfx=nm}
+    // applyCfg may replace the hero title's contents on every poll. Split
+    // both live title and brand after that update, including the newer modes.
+    if(nm&&TFX_LETTER_MODES.indexOf(nm)>-1)document.querySelectorAll('.serverword,#heroTitle').forEach(fxSplit);
+    if(fxApplied.hfx!==hm){if(hm)hd.setAttribute('data-hfx',hm);else hd.removeAttribute('data-hfx');try{localStorage.setItem('sudHfx',hm||'off')}catch(e){};fxApplied.hfx=hm}
+    if(fxApplied.bgfx!==bm){if(bm)hd.setAttribute('data-bgfx',bm);else hd.removeAttribute('data-bgfx');try{localStorage.setItem('sudBgfx',bm||'off')}catch(e){};fxApplied.bgfx=bm}
     var tv=tf.v||0;
     if(fxApplied.tfx!==tv){applyTfx((tf.on===false)?{}:(tf.slots||{}));fxApplied.tfx=tv}
+    else if(tf.on!==false){Object.keys(tf.slots||{}).forEach(function(k){var v=tf.slots[k]||{};if(TFX_LETTER_MODES.indexOf(v.mode)>-1&&TFX_SLOTS[k])document.querySelectorAll(TFX_SLOTS[k]).forEach(fxSplit)})}
   }catch(e){}
 }
 

@@ -19256,8 +19256,19 @@ class Zo {
         // not necessarily the one chosen manually in this viewer. Never carry
         // a previous target's health over a spectator switch.
         const m = ue(n.specHealth, e), recorded = ue(n.spectating, e);
-        const valid = m !== null && recorded !== null && recorded.slot === g && m.t >= recorded.t && e - m.t < 10;
-        const E = valid ? ` · HP ${cr(m.v)}` : " · HP —";
+        // A health message is normally sent only when the value changes. Keep
+        // it until the recorded target changes or a later round timer arrives,
+        // rather than discarding an unchanged value after ten seconds.
+        const targetAtHealth = m !== null ? ue(n.spectating, m.t) : null;
+        const round = ue(n.roundTime, e);
+        let valid = m !== null && recorded !== null && recorded.slot === g && targetAtHealth !== null && targetAtHealth.slot === g && (!round || round.t <= m.t);
+        if (valid) for (let q = n.spectating.length - 1; q >= 0; q--) {
+          const change = n.spectating[q];
+          if (change.t > e) continue;
+          if (change.t <= m.t) break;
+          if (change.slot !== g) { valid = false; break; }
+        }
+        const E = valid ? ` (${cr(m.v)})` : " (—)";
         this.ui.specName.textContent = `${_.name}${E}`, this.ui.specName.className = `spec-name ${eg(Ho(_, e))}`;
       } else
         this.ui.specName.textContent = "", this.ui.specName.className = "spec-name";
