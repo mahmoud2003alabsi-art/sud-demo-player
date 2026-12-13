@@ -124,23 +124,34 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
   .nitem:hover{transform:none}
 }
 
-/* ===== demo management rows ===== */
-.dm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--line);
-  border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--field);
-  transition:border-color .18s,background .18s,transform .18s;animation:dmIn .35s ease both}
-.dm-row:hover{border-color:var(--acc);transform:translateX(-3px)}
-.dm-row.on{border-color:var(--acc);background:rgba(20,184,166,.12)}
-.dm-row b{color:var(--text);font-size:14px}
-.dm-row .dmf{color:var(--mut);font-size:12px;direction:ltr;unicode-bidi:embed}
-.dm-row .dmm{color:var(--acc2);font-size:12px}
+/* ===== demo cards grid (squares, not rows) ===== */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(242px,1fr));gap:12px;margin-top:12px}
+.dcard{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);
+  border-radius:14px;background:var(--field);cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s;
+  animation:dmIn .35s ease both}
+.dcard:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:var(--sh1)}
+.dcard.on{border-color:var(--acc);background:rgba(20,184,166,.10);box-shadow:inset 0 0 0 1px var(--acc)}
+.dcard h3{margin:0;font-size:15px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcard .dfile{font:11px ui-monospace,Consolas,monospace;color:var(--mut);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;direction:ltr;text-align:left}
+.dcard .chipsrow{display:flex;flex-wrap:wrap;gap:6px}
+.dcard .chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--panel2);
+  border:1px solid var(--line2);color:var(--acc2)}
+.dcard .chip.dim{color:var(--mut)}
+.dcard .drec{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcard .dbtns{display:flex;gap:6px;margin-top:auto}
+.dcard .dbtns .sbtn{flex:1}
+.scanbox{margin:10px 0;padding:12px 14px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel2)}
+.scanbox .scanplayers{margin-top:6px;font-size:12.5px;color:var(--mut);line-height:1.7}
 @keyframes dmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#dmSel,#dmServer{background:var(--field);border:1px solid var(--line);color:var(--text);
+#dmServer{background:var(--field);border:1px solid var(--line);color:var(--text);
   border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;transition:border-color .15s}
-#dmSel:focus,#dmServer:focus{outline:none;border-color:var(--acc)}
+#dmServer:focus{outline:none;border-color:var(--acc)}
 #dmForm input,#dmForm textarea{background:var(--field);border:1px solid var(--line);color:var(--text);
   border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px;width:100%;transition:border-color .15s}
 #dmForm input:focus,#dmForm textarea:focus{outline:none;border-color:var(--acc)}
 #dmForm input[readonly]{color:var(--mut)}
+.chkrow{display:flex;align-items:center;gap:8px;font-weight:600;margin:8px 0}
 
 /* ===== v107 FX cards + Discord toolbar ===== */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:4px 0 2px}
@@ -190,11 +201,12 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
 <aside>
   <div class="brand">SUD <span>DEMO</span><small>CONTROL PANEL</small></div>
   <button type="button" class="nitem on" data-page="dash" data-title="Dashboard"><span class="ico">◫</span>Dashboard</button>
-  <button type="button" class="nitem" data-page="demos" data-title="رفع الديموهات"><span class="ico">⇧</span>الديموهات</button>
+  <button type="button" class="nitem" data-page="demos" data-title="Demos"><span class="ico">⇧</span>Demos</button>
   <button type="button" class="nitem" data-page="content" data-title="Content"><span class="ico">✎</span>Content</button>
   <button type="button" class="nitem" data-page="appear" data-title="Appearance"><span class="ico">◑</span>Appearance</button>
   <button type="button" class="nitem" data-page="visitors" data-title="Visitors"><span class="ico">◉</span>Visitors</button>
   <button type="button" class="nitem" data-page="security" data-title="Security"><span class="ico">⛨</span>Security</button>
+  <button type="button" class="nitem" data-page="screens" data-title="Visitor screens"><span class="ico">◱</span>Screens</button>
   <div class="spacer"></div>
   <button type="button" class="nitem" id="panelThemeBtn" title="Switch this control panel between dark and light"><span class="ico" id="ptIco">◑</span><span id="ptLbl">Light panel</span></button>
   <div id="navIp">IP —</div>
@@ -203,7 +215,7 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
   <div class="topbar">
     <h1 id="pageTitle">Dashboard</h1>
     <div class="pills">
-      <span class="pill ok" id="pPanel">PANEL v103</span>
+      <span class="pill ok" id="pPanel">PANEL v109</span>
       <span class="pill ok" id="pSite">SITE OPEN</span>
       <span class="pill" id="pAnn">ANN OFF</span>
       <button type="button" class="sbtn btn2" id="refreshBtn">Refresh</button>
@@ -258,58 +270,95 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
     </div>
   </div>
 
-  <div class="page" id="page-demos" dir="rtl">
+  <div class="page" id="page-demos">
     <div class="card">
-      <h2>رفع ديمو ونشره</h2>
-      <p class="hint">يظهر الديمو للعامة بعد اكتمال الرفع. تُستخرج الخريطة والمدة من الملف تلقائيًا. الحد الأقصى 40 MiB لكل ملف.</p>
-      <label for="demoFile">ملف CS 1.6 (.dem)</label>
+      <h2>Upload &amp; publish a demo</h2>
+      <p class="hint">The demo goes public as soon as the upload finishes. Map and duration are read from the file automatically, and player names + the recorder are detected from the demo bytes. Max 40 MiB per file.</p>
+      <label for="demoFile">CS 1.6 demo file (.dem)</label>
       <input id="demoFile" type="file" accept=".dem" aria-describedby="demoUploadStatus">
-      <label for="demoTitle">عنوان الديمو</label>
-      <input id="demoTitle" type="text" maxlength="80" placeholder="اسم الديمو كما سيظهر للزوار">
-      <p id="demoUploadStatus" class="hint" role="status" aria-live="polite">اختر ملفًا للبدء.</p>
+      <label for="demoTitle">Demo title</label>
+      <input id="demoTitle" type="text" maxlength="80" placeholder="Title as it will appear to visitors">
+      <div class="scanbox" id="demoScan" hidden>
+        <div><b id="scanRecorder" dir="ltr">—</b><span class="mut"> — recorder (demo owner)</span></div>
+        <div class="scanplayers" id="scanPlayers" dir="ltr"></div>
+      </div>
+      <p id="demoUploadStatus" class="hint" role="status" aria-live="polite">Pick a file to start.</p>
       <progress id="demoProgress" max="100" value="0" hidden style="width:100%"></progress>
-      <div class="row"><button class="pbtn" id="demoPublishBtn" type="button">رفع ونشر</button></div>
+      <div class="row"><button class="pbtn" id="demoPublishBtn" type="button">⇧ Upload &amp; publish</button></div>
     </div>
     <div class="card">
-      <h2>إدارة الديموهات — تعديل وحذف</h2>
-      <p class="hint">اختر ديمو من السهم أو من الصفوف فتنزل معلوماته لتعديلها، ثم احفظ. «حذف» يزيله من القائمة، ومعه الملف من R2 إن اخترت ذلك (نهائي).</p>
-      <div class="row" style="gap:8px;align-items:stretch">
-        <select id="dmSel" style="flex:1;min-width:220px"></select>
-        <button class="pbtn" id="dmRefresh" type="button">تحديث القائمة</button>
-        <button class="pbtn" id="dmSeedBtn" type="button" hidden>بدء إدارة المدمجة</button>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Manage demos</h2>
+        <div class="row" style="gap:8px;margin:0">
+          <button class="sbtn btn2" id="dmRefresh" type="button">↺ Refresh</button>
+          <button class="pbtn" id="dmSeedBtn" type="button" hidden>Manage built-ins</button>
+        </div>
       </div>
-      <div id="dmRows" style="margin-top:10px"></div>
-      <div id="dmForm" hidden style="margin-top:12px">
-        <div class="row">
-          <div style="flex:1;min-width:220px"><label for="dmFile">الملف (ثابت)</label><input id="dmFile" readonly></div>
-          <div style="flex:1;min-width:220px"><label for="dmPlayer">اللاعب / العنوان</label><input id="dmPlayer" maxlength="80"></div>
+      <p class="hint">Click a card to edit it. Delete removes the demo from the list — and from R2 too if you tick that box in the form (permanent).</p>
+      <div class="dgrid" id="dmCards"></div>
+      <div class="empty" id="dmEmpty" hidden>No demos yet. Upload one above, or start managing the built-in ones.</div>
+      <div id="dmForm" hidden style="margin-top:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px"><label for="dmFile">File (fixed)</label><input id="dmFile" readonly></div>
+          <div style="flex:1;min-width:220px"><label for="dmPlayer">Title / player</label><input id="dmPlayer" maxlength="80"></div>
+          <div style="flex:1;min-width:220px"><label for="dmRecorder">Recorder</label><input id="dmRecorder" maxlength="60" dir="ltr" placeholder="—"></div>
         </div>
-        <div class="row">
-          <div style="flex:1;min-width:220px"><label for="dmReason">السبب</label><input id="dmReason" maxlength="80"></div>
-          <div style="width:130px"><label for="dmServer">السيرفر</label><select id="dmServer"><option>PUBLIC</option><option>MIX</option></select></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <div style="flex:1;min-width:220px"><label for="dmReason">Reason</label><input id="dmReason" maxlength="80"></div>
+          <div style="width:130px"><label for="dmServer">Server</label><select id="dmServer"><option>PUBLIC</option><option>MIX</option></select></div>
         </div>
-        <div class="row">
-          <div style="flex:1;min-width:220px"><label for="dmMap">الخريطة</label><input id="dmMap" maxlength="64"></div>
-          <div style="width:110px"><label for="dmDur">المدة (د:ث)</label><input id="dmDur" placeholder="11:39"></div>
-          <div style="width:110px"><label for="dmSize">الحجم MB</label><input id="dmSize" type="number" step="0.1" min="0"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <div style="flex:1;min-width:220px"><label for="dmMap">Map</label><input id="dmMap" maxlength="64"></div>
+          <div style="width:110px"><label for="dmDur">Duration (m:ss)</label><input id="dmDur" placeholder="11:39"></div>
+          <div style="width:110px"><label for="dmSize">Size MB</label><input id="dmSize" type="number" step="0.1" min="0"></div>
+          <div style="width:170px"><label for="dmDate">Date</label><input id="dmDate" type="date"></div>
+          <div style="flex:1;min-width:220px"><label for="dmAuthor">By</label><input id="dmAuthor" maxlength="60"></div>
         </div>
-        <div class="row">
-          <div style="width:170px"><label for="dmDate">التاريخ</label><input id="dmDate" type="date"></div>
-          <div style="flex:1;min-width:220px"><label for="dmAuthor">بواسطة</label><input id="dmAuthor" maxlength="60"></div>
+        <label for="dmPlayers" style="margin-top:8px">Players (one name per line)</label>
+        <textarea id="dmPlayers" rows="5" dir="ltr"></textarea>
+        <div class="row" style="margin-top:10px;align-items:center;flex-wrap:wrap">
+          <button class="pbtn" id="dmSave" type="button">💾 Save changes</button>
+          <button class="pbtn" id="dmDel" type="button" style="background:#fca5a5;color:#2b0606">🗑 Delete demo</button>
+          <label class="hint" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="dmDelR2"> also delete the file from R2 (permanent)</label>
+          <button class="sbtn" id="dmClose" type="button">✕ Close</button>
         </div>
-        <label for="dmPlayers">اللاعبون (اسم في كل سطر — اتركه فارغًا لـ«ديمو منشور»)</label>
-        <textarea id="dmPlayers" rows="4" style="width:100%"></textarea>
-        <div class="row" style="margin-top:10px">
-          <button class="pbtn" id="dmSave" type="button">حفظ التعديلات</button>
-          <button class="pbtn" id="dmDel" type="button" style="background:#fca5a5;color:#2b0606">حذف الديمو</button>
-          <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="dmDelR2"> حذف الملف من R2 أيضًا (نهائي)</label>
-        </div>
-        <p id="dmStatus" class="hint" role="status" aria-live="polite"></p>
+        <p class="hint" id="dmStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
       </div>
     </div>
   </div>
 
-  <!-- ================= CONTENT ================= -->
+  <!-- ================= SCREENS ================= -->
+  <div class="page" id="page-screens">
+    <div class="card">
+      <h2>🔒 Site lock</h2>
+      <p class="hint">A full-screen lock shown to every visitor while enabled. You (an allowed IP) never see it. Live in ~15s after saving.</p>
+      <label class="chkrow"><input type="checkbox" id="lockChk"> Show the lock screen</label>
+      <label for="lockTitle">Title</label>
+      <input id="lockTitle" maxlength="60" placeholder="SITE LOCKED">
+      <label for="lockMsg">Message</label>
+      <input id="lockMsg" maxlength="200" placeholder="The site is temporarily locked by the administrator. Check back later.">
+      <div class="row" style="margin-top:10px"><button class="pbtn" id="saveLock" type="button">💾 Save lock screen</button></div>
+    </div>
+    <div class="card">
+      <h2>🛠️ Update screen</h2>
+      <p class="hint">The "site under update" screen. Turn it on/off from Dashboard → Quick actions; edit its texts here. You are exempt while your IP is allowed.</p>
+      <label for="updTitle">Title</label>
+      <input id="updTitle" maxlength="60" placeholder="SITE UNDER UPDATE — BACK SOON">
+      <label for="updMsg">Message</label>
+      <input id="updMsg" maxlength="200" placeholder="We are updating the site. Please try again in a few minutes.">
+      <div class="row" style="margin-top:10px"><button class="pbtn" id="saveUpd" type="button">💾 Save update screen</button></div>
+    </div>
+    <div class="card">
+      <h2>⛔ Ban screen</h2>
+      <p class="hint">Shown only to banned IPs (manage the list under Security → Banned IPs). Edit the texts here.</p>
+      <label for="banTitle">Title</label>
+      <input id="banTitle" maxlength="60" placeholder="ACCESS RESTRICTED">
+      <label for="banMsg">Message</label>
+      <input id="banMsg" maxlength="200" placeholder="Your access to this site has been restricted by the administrator.">
+      <div class="row" style="margin-top:10px"><button class="pbtn" id="saveBan" type="button">💾 Save ban screen</button></div>
+    </div>
+  </div>
+
   <div class="page" id="page-content">
     <div class="card">
       <h2>Hero texts</h2>
@@ -320,29 +369,29 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
           <input type="text" id="hTitle" maxlength="80" placeholder="SUD.LALEAGANE.RO">
 
       <div class="dtool" data-for="hTitle">
-        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
-        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
-        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
-        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
-        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
-        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
-        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+        <button type="button" data-w="**" data-w2="**" title="Bold **text**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="Italic *text*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="Underline __text__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="Strikethrough ~~text~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="Code `text`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="Spoiler ||text|| (click to reveal)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="Link [text](url)">🔗</button>
       </div>
       <div class="mdprev" id="pv_hTitle" aria-live="polite"></div>
 
         </div>
         <div>
           <label for="hSub">Subtitle (description)</label>
-          <textarea id="hSub" rows="3" maxlength="300" placeholder="شاهد ديموهات Counter-Strike 1.6 …"></textarea>
+          <textarea id="hSub" rows="3" maxlength="300" placeholder="Watch Counter-Strike 1.6 demos in your browser…"></textarea>
 
       <div class="dtool" data-for="hSub">
-        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
-        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
-        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
-        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
-        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
-        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
-        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+        <button type="button" data-w="**" data-w2="**" title="Bold **text**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="Italic *text*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="Underline __text__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="Strikethrough ~~text~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="Code `text`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="Spoiler ||text|| (click to reveal)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="Link [text](url)">🔗</button>
       </div>
       <div class="mdprev" id="pv_hSub" aria-live="polite"></div>
 
@@ -353,16 +402,16 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
       <h2>Announcement bar</h2>
       <p class="hint">Gold bar shown at the very top of the demo site, above the header. Toggle it from Dashboard → Quick actions.</p>
       <label for="annText">Text</label>
-      <input type="text" id="annText" maxlength="200" placeholder="مثال: تحديث جديد على السيرفر — دخول مجاني هذا الأسبوع">
+      <input type="text" id="annText" maxlength="200" placeholder="e.g. New server update — free entry this week">
 
       <div class="dtool" data-for="annText">
-        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
-        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
-        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
-        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
-        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
-        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
-        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+        <button type="button" data-w="**" data-w2="**" title="Bold **text**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="Italic *text*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="Underline __text__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="Strikethrough ~~text~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="Code `text`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="Spoiler ||text|| (click to reveal)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="Link [text](url)">🔗</button>
       </div>
       <div class="mdprev" id="pv_annText" aria-live="polite"></div>
 
@@ -370,16 +419,16 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
     <div class="card">
       <h2>Footer line</h2>
       <p class="hint">Extra text shown at the start of the demo site footer. Empty = hidden.</p>
-      <input type="text" id="footText" maxlength="120" placeholder="مثال: الدعم الفني متاح يومياً 8مساءً — 2صباحاً">
+      <input type="text" id="footText" maxlength="120" placeholder="e.g. Support available daily 8pm — 2am">
 
       <div class="dtool" data-for="footText">
-        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
-        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
-        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
-        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
-        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
-        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
-        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+        <button type="button" data-w="**" data-w2="**" title="Bold **text**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="Italic *text*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="Underline __text__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="Strikethrough ~~text~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="Code `text`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="Spoiler ||text|| (click to reveal)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="Link [text](url)">🔗</button>
       </div>
       <div class="mdprev" id="pv_footText" aria-live="polite"></div>
 
@@ -393,30 +442,30 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
   <!-- ================= APPEARANCE ================= -->
   <div class="page" id="page-appear">
     <div class="card">
-      <h2>اسم الموقع المتحرك — ستايل نيترو</h2>
-      <p class="hint">حركة على اسم الموقع في الهيدر وعنوان الهيرو لكل الزوار — مثل أسماء ديسكورد نيترو. المعاينة تعمل فورًا هنا، وتُنشر على الموقع بالحفظ.</p>
+      <h2>Animated site name — Nitro style</h2>
+      <p class="hint">An animation on the site name in the header and the hero title for every visitor — like Discord Nitro names. The preview runs right here; it goes live on the site when saved.</p>
       <div class="chips" id="nfxChips"></div>
-      <div class="prev"><span class="mut">معاينة:</span><b id="nfxPrev" class="nfx" style="font-size:22px;letter-spacing:.04em">SUD DEMO</b></div>
-      <div class="fxsave"><button class="pbtn" id="saveNfx" type="button">حفظ أنيميشن الاسم</button></div>
+      <div class="prev"><span class="mut">Preview:</span><b id="nfxPrev" class="nfx" style="font-size:22px;letter-spacing:.04em">SUD DEMO</b></div>
+      <div class="fxsave"><button class="pbtn" id="saveNfx" type="button">💾 Save name animation</button></div>
     </div>
     <div class="card">
-      <h2>خلفية الهيرو المتحركة</h2>
-      <p class="hint">خلفية حية خلف قسم البطل الرئيسي (العنوان الكبير) — مثل خلفية بروفايل نيترو.</p>
+      <h2>Animated hero background</h2>
+      <p class="hint">A live background behind the main hero section (the big title) — like a Nitro profile banner.</p>
       <div class="chips" id="hfxChips"></div>
-      <div class="prev"><span class="mut">معاينة:</span><span class="hfxprev" id="hfxPrev"></span></div>
-      <div class="fxsave"><button class="pbtn" id="saveHfx" type="button">حفظ خلفية الهيرو</button></div>
+      <div class="prev"><span class="mut">Preview:</span><span class="hfxprev" id="hfxPrev"></span></div>
+      <div class="fxsave"><button class="pbtn" id="saveHfx" type="button">💾 Save hero background</button></div>
     </div>
     <div class="card">
-      <h2>خلفية الموقع المتحركة — كل الصفحات</h2>
-      <p class="hint">خلفية متحركة خلف الموقع بالكامل لكل الزوار. المعاينة تعمل مباشرة على هذه اللوحة، وتُنشر بالحفظ.</p>
+      <h2>Animated site background — all pages</h2>
+      <p class="hint">An animated background behind the whole site for every visitor. The preview runs right in this panel; it goes live when saved.</p>
       <div class="chips" id="bgfxChips"></div>
-      <div class="fxsave"><button class="pbtn" id="saveBgfx" type="button">حفظ خلفية الموقع</button></div>
+      <div class="fxsave"><button class="pbtn" id="saveBgfx" type="button">💾 Save site background</button></div>
     </div>
     <div class="card">
-      <h2>تنسيقات النصوص — لكل نص مهم</h2>
-      <p class="hint">اختر أنيميشن ستايل نيترو ولونًا مخصصًا لكل نص: اسم الموقع، عنوان الهيرو ووصفه، شريط الإعلان، عناوين الأقسام، وسطر التذييل. اللون يطبَّق على الأنماط أحادية اللون (glow/neon/matrix/wave…).</p>
+      <h2>Text styles — for every key text</h2>
+      <p class="hint">Pick a Nitro-style animation and a custom color for each text: the site name, hero title and subtitle, the announcement bar, section headings and the footer line. The color applies to the monochrome styles (glow/neon/matrix/wave…).</p>
       <div id="tfxRows"></div>
-      <div class="fxsave"><button class="pbtn" id="saveTfx" type="button">حفظ تنسيقات النصوص</button></div>
+      <div class="fxsave"><button class="pbtn" id="saveTfx" type="button">💾 Save text styles</button></div>
     </div>
 
     <div class="card">
@@ -439,6 +488,8 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
         <div><label for="thMuted">Secondary text</label><div class="colorrow"><input type="color" id="thMuted" value="#94a3b8"><code id="thMutedHex">#94a3b8</code><button type="button" class="sbtn" data-thdef="#94a3b8" data-thfor="thMuted">Default</button></div></div>
         <div><label for="thAcc">Accent highlights (links, active)</label><div class="colorrow"><input type="color" id="thAcc" value="#2dd4bf"><code id="thAccHex">#2dd4bf</code><button type="button" class="sbtn" data-thdef="#2dd4bf" data-thfor="thAcc">Default</button></div></div>
         <div><label for="thGold">Gold / eyebrow labels</label><div class="colorrow"><input type="color" id="thGold" value="#2dd4bf"><code id="thGoldHex">#2dd4bf</code><button type="button" class="sbtn" data-thdef="#2dd4bf" data-thfor="thGold">Default</button></div></div>
+        <div><label for="thSud">"SUD" word (header + hero)</label><div class="colorrow"><input type="color" id="thSud" value="#e2e8f0"><code id="thSudHex">#e2e8f0</code><button type="button" class="sbtn" data-thdef="#e2e8f0" data-thfor="thSud">Default</button></div></div>
+        <div><label for="thDemo">"DEMO" word (header + hero)</label><div class="colorrow"><input type="color" id="thDemo" value="#14b8a6"><code id="thDemoHex">#14b8a6</code><button type="button" class="sbtn" data-thdef="#14b8a6" data-thfor="thDemo">Default</button></div></div>
       </div>
       <div class="row" style="margin-top:10px"><button type="button" class="sbtn" id="thReset">↺ Reset all to defaults</button></div>
     </div>
@@ -497,6 +548,15 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
         <button type="button" class="pbtn" id="ipAddBtn">➕ Add IP</button>
       </div>
     </div>
+    <div class="card">
+      <h2>Banned IPs</h2>
+      <p class="hint">Banned visitors see the full-screen ban screen on the demo site (its texts are under Screens). They can still reach this panel only if their IP is allowed above.</p>
+      <div id="banList"></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="banAdd" dir="ltr" placeholder="IP to ban, e.g. 213.6.237.121" style="flex:1;min-width:220px">
+        <button type="button" class="pbtn" id="banAddBtn">⛔ Ban IP</button>
+      </div>
+    </div>
   </div>
 </main>
 <div class="toast" id="toast" hidden></div>
@@ -519,41 +579,83 @@ async function api(action, body) {
   return r.json();
 }
 
-/* Publish only after the server validates and stores the complete file. */
-$('demoFile').addEventListener('change', () => {
+/* Publish only after the server validates and stores the complete file.
+   Player names + the recorder are read straight from the demo bytes first:
+   GoldSrc userinfo strings carry "\name\<nick>" tokens. */
+function scanDemoNames(u8) {
+  const out = [], seen = new Set();
+  const n = u8.length;
+  for (let i = 0; i + 6 < n && out.length < 32; i++) {
+    if (u8[i] !== 0x5C || u8[i + 1] !== 0x6E || u8[i + 2] !== 0x61 || u8[i + 3] !== 0x6D || u8[i + 4] !== 0x65 || u8[i + 5] !== 0x5C) continue;
+    let st = '';
+    let k = i + 6;
+    for (; k < n && k - (i + 6) < 31; k++) {
+      const c = u8[k];
+      if (c === 0x5C || c < 0x20 || c > 0x7E) break;
+      st += String.fromCharCode(c);
+    }
+    st = st.trim();
+    if (st && !seen.has(st)) { seen.add(st); out.push(st); }
+    i = k;
+  }
+  return out;
+}
+let scannedPlayers = [], scannedRecorder = '';
+$('demoFile').addEventListener('change', async () => {
+  scannedPlayers = []; scannedRecorder = '';
   const file = $('demoFile').files[0];
   $('demoTitle').value = file ? file.name.replace(/\.dem$/i, '').slice(0, 80) : '';
-  $('demoUploadStatus').textContent = file ? 'سيتم فحص الملف واستخراج بياناته عند النشر.' : 'اختر ملفًا للبدء.';
+  const box = $('demoScan'), st = $('demoUploadStatus');
+  if (!file) { box.hidden = true; st.textContent = 'Pick a file to start.'; return; }
+  st.textContent = 'Reading the demo for player names…';
+  try {
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    scannedPlayers = scanDemoNames(u8);
+    scannedRecorder = scannedPlayers[0] || '';
+    $('scanRecorder').textContent = scannedRecorder || '—';
+    $('scanPlayers').textContent = scannedPlayers.length
+      ? scannedPlayers.length + ' players detected: ' + scannedPlayers.join(', ')
+      : 'No player names found in this demo.';
+    box.hidden = false;
+    st.textContent = scannedPlayers.length
+      ? 'Recorder and players detected — add a title and publish.'
+      : 'Add a title and publish.';
+  } catch (e) { box.hidden = true; st.textContent = 'Could not read the file: ' + e; }
 });
 $('demoPublishBtn').addEventListener('click', () => {
   const file = $('demoFile').files[0], title = $('demoTitle').value.trim();
   if (!file || !/\.dem$/i.test(file.name) || file.size < 548 || file.size > 40 * 1024 * 1024 || !title) {
-    $('demoUploadStatus').textContent = 'اختر ملف .dem بحد أقصى 40 MiB واكتب عنوانه.'; return;
+    $('demoUploadStatus').textContent = 'Pick a .dem file (max 40 MiB) and type its title.'; return;
   }
-  if (!confirm('سيظهر هذا الديمو للعامة بعد اكتمال الرفع. هل تريد المتابعة؟')) return;
+  if (!confirm('This demo goes public as soon as the upload finishes. Continue?')) return;
   const button = $('demoPublishBtn'), status = $('demoUploadStatus'), progress = $('demoProgress');
-  button.disabled = true; progress.hidden = false; progress.value = 0; status.textContent = 'جارٍ الرفع… لا تغلق الصفحة.';
+  button.disabled = true; progress.hidden = false; progress.value = 0; status.textContent = 'Uploading… do not close the page.';
   const xhr = new XMLHttpRequest();
   xhr.open('POST', API + '?action=publishDemo');
   xhr.setRequestHeader('Content-Type', 'application/octet-stream');
   xhr.setRequestHeader('X-Demo-Title', encodeURIComponent(title));
-  xhr.upload.onprogress = e => { if (e.lengthComputable) { progress.value = Math.round(100 * e.loaded / e.total); status.textContent = 'جارٍ الرفع: ' + progress.value + '%'; } };
+  if (scannedPlayers.length) xhr.setRequestHeader('X-Demo-Players', encodeURIComponent(JSON.stringify(scannedPlayers)));
+  if (scannedRecorder) xhr.setRequestHeader('X-Demo-Recorder', encodeURIComponent(scannedRecorder));
+  xhr.upload.onprogress = e => { if (e.lengthComputable) { progress.value = Math.round(100 * e.loaded / e.total); status.textContent = 'Uploading: ' + progress.value + '%'; } };
   xhr.onload = () => {
     button.disabled = false;
     let result; try { result = JSON.parse(xhr.responseText); } catch { result = null; }
     if (xhr.status >= 200 && xhr.status < 300 && result && result.ok) {
-      progress.value = 100; status.textContent = 'تم الرفع والنشر. الخريطة: ' + result.map + '، المدة: ' + Math.floor(result.duration / 60) + ':' + String(result.duration % 60).padStart(2, '0') + '. قد يستغرق ظهور البطاقة حتى 30 ثانية.';
-      $('demoFile').value = ''; $('demoTitle').value = '';
+      progress.value = 100;
+      const rec = result.recorder ? ' Recorder: ' + result.recorder + '.' : '';
+      const npl = result.players ? ' ' + result.players.length + ' players detected.' : '';
+      status.textContent = 'Uploaded and published. Map: ' + result.map + ', duration: ' + Math.floor(result.duration / 60) + ':' + String(result.duration % 60).padStart(2, '0') + '.' + rec + npl + ' The card may take up to 30s to appear.';
+      $('demoFile').value = ''; $('demoTitle').value = ''; $('demoScan').hidden = true;
       if (window.dmLoad) dmLoad();
-    } else status.textContent = result && result.error ? result.error : 'تعذّر الرفع، حاول مجددًا.';
+    } else status.textContent = result && result.error ? result.error : 'Upload failed — try again.';
   };
-  xhr.onerror = () => { button.disabled = false; status.textContent = 'انقطع الاتصال. تحقق من قائمة الموقع قبل إعادة الرفع لتجنب التكرار.'; };
+  xhr.onerror = () => { button.disabled = false; status.textContent = 'Connection lost. Check the site list before re-uploading to avoid duplicates.'; };
   xhr.onabort = xhr.onerror;
   xhr.send(file);
 });
 
 
-/* ---------- إدارة الديموهات: قائمة / سهم اختيار / صفوف / تعديل / حذف ---------- */
+/* ---------- demos management: square cards grid + edit / delete ---------- */
 const DAPI = 'api/demos';
 let dmAll = [], dmManaged = false, dmCur = null;
 
@@ -563,37 +665,49 @@ async function dapi(action, body) {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
     });
     return await r.json();
-  } catch (e) { return { ok: false, error: 'تعذر الاتصال بالخادم.' }; }
+  } catch (e) { return { ok: false, error: 'Could not reach the server.' }; }
 }
-const dmFmt = s => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
+const dmFmt = s2 => `${Math.floor((s2 || 0) / 60)}:${String(Math.floor((s2 || 0) % 60)).padStart(2, '0')}`;
 
-function dmRowsRender() {
-  const rows = $('dmRows'), sel = $('dmSel');
-  sel.innerHTML = '';
-  rows.innerHTML = '';
-  if (!dmAll.length) {
-    rows.innerHTML = '<p class="hint">لا توجد ديموهات مُدارة بعد. ارفع ديموًا من الأعلى ليبدأ النظام بالتسيير، أو استخدم زر «بدء إدارة المدمجة».</p>';
-    $('dmSeedBtn').hidden = false;
-    return;
-  }
-  $('dmSeedBtn').hidden = true;
-  dmAll.forEach((d, i) => {
-    const row = document.createElement('div');
-    row.className = 'dm-row' + (dmCur && dmCur.file === d.file ? ' on' : '');
-    row.style.animationDelay = Math.min(i * 45, 400) + 'ms';
-    row.innerHTML = `<b></b><span class="dmf"></span><span class="dmm"></span><span class="hint"></span>`;
-    row.children[0].textContent = d.player || 'ديمو منشور';
-    row.children[1].textContent = d.file;
-    row.children[2].textContent = d.map || '';
-    row.children[3].textContent = (d.date || '') + ' · ' + dmFmt(d.duration);
-    row.addEventListener('click', () => dmSelect(d.file));
-    rows.appendChild(row);
-    const o = document.createElement('option');
-    o.value = d.file;
-    o.textContent = `${d.file} — ${d.player || ''} — ${d.map || ''}`;
-    sel.appendChild(o);
+function dmCardsRender() {
+  const grid = $('dmCards');
+  grid.innerHTML = '';
+  $('dmEmpty').hidden = !!dmAll.length;
+  $('dmSeedBtn').hidden = !!dmAll.length;
+  dmAll.forEach((d, i2) => {
+    const c = document.createElement('div');
+    c.className = 'dcard' + (dmCur && dmCur.file === d.file ? ' on' : '');
+    c.style.animationDelay = Math.min(i2 * 40, 400) + 'ms';
+    c.innerHTML = '<h3></h3><div class="dfile"></div>' +
+      '<div class="chipsrow"><span class="chip"></span><span class="chip dim"></span><span class="chip dim"></span><span class="chip dim"></span></div>' +
+      '<div class="drec"></div>' +
+      '<div class="dbtns"><button type="button" class="sbtn">✎ Edit</button><button type="button" class="sbtn">🗑 Delete</button></div>';
+    const npl = Array.isArray(d.players) && d.players.length ? d.players.length + ' players' : 'players: —';
+    c.children[0].textContent = d.player || 'Published demo';
+    c.children[1].textContent = d.file;
+    c.children[2].children[0].textContent = d.map || 'map ?';
+    c.children[2].children[1].textContent = dmFmt(d.duration);
+    c.children[2].children[2].textContent = d.date || '';
+    c.children[2].children[3].textContent = d.server || 'PUBLIC';
+    c.children[3].textContent = (d.recorder ? 'Recorder: ' + d.recorder + ' · ' : '') + npl;
+    if (Array.isArray(d.players) && d.players.length) c.children[3].title = d.players.join(', ');
+    const [editB, delB] = c.children[4].children;
+    editB.addEventListener('click', (e) => { e.stopPropagation(); dmSelect(d.file); });
+    delB.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!confirm('Delete "' + (d.player || d.file) + '" from the list? The R2 file is kept.')) return;
+      delB.disabled = true;
+      const j2 = await dapi('demo_del', { file: d.file, r2: false });
+      delB.disabled = false;
+      if (j2.ok) {
+        toast('Demo deleted');
+        if (dmCur && dmCur.file === d.file) { dmCur = null; $('dmForm').hidden = true; }
+        await dmLoad();
+      } else toast(j2.error || 'Delete failed', true);
+    });
+    c.addEventListener('click', () => dmSelect(d.file));
+    grid.appendChild(c);
   });
-  sel.value = dmCur ? dmCur.file : dmAll[0].file;
 }
 function dmSelect(file) {
   const d = dmAll.find(x => x.file === file);
@@ -602,6 +716,7 @@ function dmSelect(file) {
   $('dmForm').hidden = false;
   $('dmFile').value = d.file;
   $('dmPlayer').value = d.player || '';
+  $('dmRecorder').value = d.recorder || '';
   $('dmReason').value = d.reason || '';
   $('dmServer').value = d.server || 'PUBLIC';
   $('dmMap').value = d.map || '';
@@ -611,22 +726,22 @@ function dmSelect(file) {
   $('dmAuthor').value = d.author || '';
   $('dmPlayers').value = Array.isArray(d.players) ? d.players.join('\n') : '';
   $('dmStatus').textContent = '';
-  dmRowsRender();
+  dmCardsRender();
+  $('dmForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function dmLoad() {
   const j = await dapi('demo_list');
-  if (!j.ok) { $('dmStatus') && ($('dmStatus').textContent = j.error || 'تعذر تحميل القائمة.'); return; }
+  if (!j.ok) { $('dmStatus').textContent = j.error || 'Could not load the list.'; return; }
   dmManaged = !!j.managed;
   dmAll = dmManaged ? (j.list || []) : (j.published || []);
   if (dmCur && !dmAll.find(x => x.file === dmCur.file)) { dmCur = null; $('dmForm').hidden = true; }
-  dmRowsRender();
+  dmCardsRender();
 }
-$('dmSel').addEventListener('change', e => dmSelect(e.target.value));
-$('dmRefresh').addEventListener('click', async () => { await dmLoad(); $('dmStatus').textContent = 'تم تحديث القائمة.'; });
+$('dmRefresh').addEventListener('click', async () => { await dmLoad(); $('dmStatus').textContent = 'List refreshed.'; });
 $('dmSeedBtn').addEventListener('click', async () => {
   const j = await dapi('demo_save', { item: null, seed: true });
   await dmLoad();
-  $('dmStatus').textContent = j.ok ? 'بدأت إدارة الديموهات المدمجة.' : (j.error || 'تعذر البدء.');
+  $('dmStatus').textContent = j.ok ? 'Built-in demos are now managed.' : (j.error || 'Could not start.');
 });
 $('dmSave').addEventListener('click', async () => {
   if (!dmCur) return;
@@ -645,37 +760,102 @@ $('dmSave').addEventListener('click', async () => {
     date: $('dmDate').value || dmCur.date,
     author: $('dmAuthor').value.trim(),
     downloads: dmCur.downloads || 0,
+    recorder: $('dmRecorder').value.trim(),
     players: players.length ? players : null,
   };
   $('dmSave').disabled = true;
   const j = await dapi('demo_save', { item });
   $('dmSave').disabled = false;
-  if (j.ok) { await dmLoad(); dmSelect(item.file); $('dmStatus').textContent = 'تم الحفظ — ستظهر التعديلات على الموقع خلال ثوانٍ.'; toast('تم حفظ تعديلات الديمو'); }
-  else $('dmStatus').textContent = j.error || 'تعذر الحفظ.';
+  if (j.ok) { await dmLoad(); dmSelect(item.file); $('dmStatus').textContent = 'Saved — changes go live on the site within seconds.'; toast('Demo changes saved'); }
+  else $('dmStatus').textContent = j.error || 'Save failed.';
 });
 $('dmDel').addEventListener('click', async () => {
   if (!dmCur) return;
   const withR2 = $('dmDelR2').checked;
-  const what = withR2 ? 'سيُحذف الديمو من القائمة وسيُحذف ملفه من R2 نهائيًا. متابعة؟' : 'سيُحذف الديمو من القائمة فقط (يبقى الملف في R2). متابعة؟';
+  const what = withR2
+    ? 'The demo will be removed from the list AND its file will be deleted from R2 permanently. Continue?'
+    : 'The demo will be removed from the list only (the R2 file stays). Continue?';
   if (!confirm(what)) return;
   $('dmDel').disabled = true;
   const j = await dapi('demo_del', { file: dmCur.file, r2: withR2 });
   $('dmDel').disabled = false;
-  $('dmStatus').textContent = j.ok ? 'تم الحذف.' : (j.error || 'تعذر الحذف.');
-  if (j.ok) { toast('تم حذف الديمو'); await dmLoad(); }
+  $('dmStatus').textContent = j.ok ? 'Deleted.' : (j.error || 'Delete failed.');
+  if (j.ok) {
+    toast('Demo deleted');
+    dmCur = null; $('dmForm').hidden = true;
+    await dmLoad();
+  }
 });
+$('dmClose').addEventListener('click', () => { dmCur = null; $('dmForm').hidden = true; dmCardsRender(); });
 dmLoad();
+
+/* ---------- visitor screens (lock / update / ban) ---------- */
+function screensFill(cfg) {
+  const sc = (cfg && cfg.screens) || {};
+  const lk = sc.lock || {}, up = sc.upd || {}, bn = sc.ban || {};
+  $('lockChk').checked = !!lk.on;
+  $('lockTitle').value = lk.title || ''; $('lockMsg').value = lk.msg || '';
+  $('updTitle').value = up.title || ''; $('updMsg').value = up.msg || '';
+  $('banTitle').value = bn.title || ''; $('banMsg').value = bn.msg || '';
+}
+async function screensSave(part, okMsg) {
+  const body = { screens: {} };
+  if (part === 'lock') body.screens.lock = { on: $('lockChk').checked, title: $('lockTitle').value, msg: $('lockMsg').value };
+  if (part === 'upd') body.screens.upd = { title: $('updTitle').value, msg: $('updMsg').value };
+  if (part === 'ban') body.screens.ban = { title: $('banTitle').value, msg: $('banMsg').value };
+  const j = await api('save', body);
+  if (j.ok) { fillForm(j.cfg); toast(okMsg); } else toast(j.error || 'Save failed', true);
+}
+$('saveLock').addEventListener('click', () => screensSave('lock', 'Lock screen saved — live in ~15s'));
+$('saveUpd').addEventListener('click', () => screensSave('upd', 'Update screen saved — live in ~15s'));
+$('saveBan').addEventListener('click', () => screensSave('ban', 'Ban screen saved — live in ~15s'));
+
+/* ---------- banned IPs ---------- */
+function renderBans(list) {
+  const box = $('banList');
+  box.replaceChildren();
+  if (!list.length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'No banned IPs.';
+    box.appendChild(p);
+    return;
+  }
+  for (const ip of list) {
+    const d = document.createElement('div');
+    d.className = 'iprow';
+    const sp = document.createElement('span');
+    sp.textContent = ip;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sbtn';
+    b.textContent = 'Unban';
+    b.addEventListener('click', async () => {
+      const j = await api('bans', { remove: ip });
+      if (j.ok) { renderBans(j.bans); toast('Unbanned ' + ip); } else toast(j.error || 'Failed', true);
+    });
+    d.append(sp, b);
+    box.appendChild(d);
+  }
+}
+$('banAddBtn').addEventListener('click', async () => {
+  const v = $('banAdd').value.trim();
+  if (!v) return;
+  const j = await api('bans', { add: v });
+  if (j.ok) { renderBans(j.bans); $('banAdd').value = ''; toast('Banned ' + v); }
+  else toast(j.error || 'Failed', true);
+});
 
 
 /* ===== v107: FX cards + Discord-style formatting ===== */
 const NFX_MODES=['off','rgb','gold','glow','neon','shine','fire','ice','candy','glitch','shake','bounce','wave','jump','swing','pulse','fade','flicker','sparkle','matrix','hypno','threed','toxic','blood','aurora','sunset','cyber','chrome','vapor','lava','gem','rainbow3','electron','outline','zoom','blink','heartbeat','typing','wobble','flip','float','spin'];
-const NFX_AR={off:'بدون',rgb:'قوس قزح',gold:'ذهبي',glow:'توهج',neon:'نيون',shine:'لمعة فضية',fire:'نار',ice:'ثلج',candy:'حلوى',glitch:'تشويش',shake:'اهتزاز',bounce:'نطّ',wave:'موجة',jump:'قفز',swing:'تأرجح',pulse:'نبض',fade:'خفوت',flicker:'وميض',sparkle:'بريق',matrix:'ماتريكس',hypno:'تنويم',threed:'قلب 3D',toxic:'سام',blood:'دم',aurora:'شفق',sunset:'غروب',cyber:'سايبر',chrome:'كروم',vapor:'فيبورويف',lava:'حمم',gem:'جمرة',rainbow3:'دورة ألوان',electron:'كهرباء',outline:'حدود',zoom:'تكبير',blink:'رمش',heartbeat:'خفقان قلب',typing:'آلة كاتبة',wobble:'تمايل',flip:'قلب',float:'طفو',spin:'دوران'};
+const NFX_EN={off:'Off',rgb:'Rainbow',gold:'Gold',glow:'Glow',neon:'Neon',shine:'Silver shine',fire:'Fire',ice:'Ice',candy:'Candy',glitch:'Glitch',shake:'Shake',bounce:'Bounce',wave:'Wave',jump:'Jump',swing:'Swing',pulse:'Pulse',fade:'Fade',flicker:'Flicker',sparkle:'Sparkle',matrix:'Matrix',hypno:'Hypno',threed:'3D flip',toxic:'Toxic',blood:'Blood',aurora:'Aurora',sunset:'Sunset',cyber:'Cyber',chrome:'Chrome',vapor:'Vaporwave',lava:'Lava',gem:'Ember',rainbow3:'Color cycle',electron:'Electric',outline:'Outline',zoom:'Zoom',blink:'Blink',heartbeat:'Heartbeat',typing:'Typing',wobble:'Wobble',flip:'Flip',float:'Float',spin:'Spin'};
 const HFX_MODES=['off','aurora','stars','waves','grid','flow','spotlight','matrix','embers','snow','blobs','rain','pulse','beams','rings','confetti','ribbons'];
-const HFX_AR={off:'بدون',aurora:'شفق',stars:'نجوم',waves:'أمواج',grid:'شبكة',flow:'تدفق ألوان',spotlight:'ضوء كاشف',matrix:'ماتريكس',embers:'جمرات',snow:'ثلج متساقط',blobs:'فقاعات',rain:'مطر',pulse:'نبض',beams:'أشعة',rings:'حلقات',confetti:'قصاصات',ribbons:'شرائط'};
+const HFX_EN={off:'Off',aurora:'Aurora',stars:'Stars',waves:'Waves',grid:'Grid',flow:'Color flow',spotlight:'Spotlight',matrix:'Matrix',embers:'Embers',snow:'Snow',blobs:'Blobs',rain:'Rain',pulse:'Pulse',beams:'Beams',rings:'Rings',confetti:'Confetti',ribbons:'Ribbons'};
 const BGFX_MODES=['off','aurora','particles','stars','matrix','waves','grid','blobs','snow','embers','rain','scanlines','stripes','pulse','rgb','spotlight','dots','hex','rays','nebula','circuit','plaid','checker','bubbles','fireflies','meteor','diamond','topo'];
-const BGFX_AR={off:'بدون',aurora:'شفق',particles:'جزيئات',stars:'نجوم',matrix:'ماتريكس',waves:'أمواج',grid:'شبكة',blobs:'فقاعات',snow:'ثلج',embers:'جمرات',rain:'مطر',scanlines:'خطوط سكان',stripes:'خطوط مائلة',pulse:'نبض',rgb:'دورة RGB',spotlight:'كاشف',dots:'نقاط',hex:'خلايا سداسية',rays:'أشعة ضوء',nebula:'سديم',circuit:'دوائر',plaid:'كاروهات',checker:'رقعة شطرنج',bubbles:'فقاعات',fireflies:'حيراقات',meteor:'شهب',diamond:'ماسي',topo:'خطوط تضاريس'};
+const BGFX_EN={off:'Off',aurora:'Aurora',particles:'Particles',stars:'Stars',matrix:'Matrix',waves:'Waves',grid:'Grid',blobs:'Blobs',snow:'Snow',embers:'Embers',rain:'Rain',scanlines:'Scanlines',stripes:'Stripes',pulse:'Pulse',rgb:'RGB cycle',spotlight:'Spotlight',dots:'Dots',hex:'Hex cells',rays:'Light rays',nebula:'Nebula',circuit:'Circuit',plaid:'Plaid',checker:'Checker',bubbles:'Bubbles',fireflies:'Fireflies',meteor:'Meteors',diamond:'Diamond',topo:'Topography'};
 const TFX_MODES=NFX_MODES;
-const TFX_SLOTS=[['brand','اسم الموقع'],['herot','عنوان الهيرو'],['sub','وصف الهيرو'],['ann','شريط الإعلان'],['heads','عناوين الأقسام'],['foot','سطر التذييل']];
+const TFX_SLOTS=[['brand','Site name'],['herot','Hero title'],['sub','Hero subtitle'],['ann','Announcement bar'],['heads','Section headings'],['foot','Footer line']];
 let curNfx='off',curHfx='off',curBgfx='off',curTfx={};
 
 function fxChips(boxId, modes, ar, cur, attr){
@@ -691,9 +871,9 @@ function fxHexRGB(h){h=String(h||'').replace('#','');return /^[0-9a-fA-F]{6}$/.t
 function buildTfx(slots){slots=slots||{};const box=$('tfxRows');box.innerHTML='';curTfx={};
   TFX_SLOTS.forEach(function(sv){
     const k=sv[0],v=slots[k]||{};curTfx[k]={mode:v.mode||'off',color:v.color||''};
-    const chips=TFX_MODES.map(m=>'<button type="button" class="fchip'+((v.mode||'off')===m?' on':'')+'" data-m="'+m+'">'+(NFX_AR[m]||m)+'</button>').join('');
+    const chips=TFX_MODES.map(m=>'<button type="button" class="fchip'+((v.mode||'off')===m?' on':'')+'" data-m="'+m+'">'+(NFX_EN[m]||m)+'</button>').join('');
     const d=document.createElement('div');d.className='tfxrow';d.setAttribute('data-slot',k);
-    d.innerHTML='<span class="tfxlab tfxel'+((v.mode||'off')!=='off'?' tfx-'+v.mode:'')+'" title="'+sv[1]+'">'+sv[1]+'</span><div class="chips">'+chips+'</div><input type="color" value="'+(v.color||'#2dd4bf')+'" title="لون مخصص">';
+    d.innerHTML='<span class="tfxlab tfxel'+((v.mode||'off')!=='off'?' tfx-'+v.mode:'')+'" title="'+sv[1]+'">'+sv[1]+'</span><div class="chips">'+chips+'</div><input type="color" value="'+(v.color||'#2dd4bf')+'" title="Custom color">';
     if(v.color){const t=fxHexRGB(v.color);const lab=d.querySelector('.tfxlab');lab.style.setProperty('--tfc',v.color);if(t)lab.style.setProperty('--tfcS',t)}
     box.appendChild(d);
   });
@@ -708,12 +888,12 @@ function fxSplitPrev(el){
     const sp=document.createElement('span');sp.className='nfxch';sp.style.setProperty('--i',n++);sp.textContent=ch;el.appendChild(sp);
   }
 }
-$('nfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curNfx=b.getAttribute('data-nfx');fxChips('nfxChips',NFX_MODES,NFX_AR,curNfx,'nfx');
+$('nfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curNfx=b.getAttribute('data-nfx');fxChips('nfxChips',NFX_MODES,NFX_EN,curNfx,'nfx');
   const pv=$('nfxPrev');fxSplitPrev(pv);document.documentElement.setAttribute('data-nfx',curNfx==='off'?'':curNfx);});
-$('hfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curHfx=b.getAttribute('data-hfx');fxChips('hfxChips',HFX_MODES,HFX_AR,curHfx,'hfx');$('hfxPrev').setAttribute('data-hfx',curHfx==='off'?'':curHfx);});
-$('bgfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curBgfx=b.getAttribute('data-bgfx');fxChips('bgfxChips',BGFX_MODES,BGFX_AR,curBgfx,'bgfx');
+$('hfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curHfx=b.getAttribute('data-hfx');fxChips('hfxChips',HFX_MODES,HFX_EN,curHfx,'hfx');$('hfxPrev').setAttribute('data-hfx',curHfx==='off'?'':curHfx);});
+$('bgfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curBgfx=b.getAttribute('data-bgfx');fxChips('bgfxChips',BGFX_MODES,BGFX_EN,curBgfx,'bgfx');
   document.documentElement.setAttribute('data-bgfx',curBgfx==='off'?'':curBgfx);
-  toast(curBgfx==='off'?'المعاينة محلية — بدون خلفية':'معاينة محلية: '+(BGFX_AR[curBgfx]||curBgfx));});
+  toast(curBgfx==='off'?'Local preview only — background off':'Local preview: '+(BGFX_EN[curBgfx]||curBgfx));});
 $('tfxRows').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;
   const row=b.closest('.tfxrow'),slot=row.getAttribute('data-slot'),m=b.getAttribute('data-m');
   curTfx[slot].mode=m;row.querySelectorAll('.fchip').forEach(x=>x.classList.toggle('on',x===b));
@@ -727,23 +907,23 @@ async function saveFx(btnId,section,body,okMsg){
   try{
     const j=await api('save',body);
     if(j.ok){if(j.cfg&&LAST)LAST.cfg=j.cfg;toast(okMsg);}
-    else toast(j.error||'تعذر الحفظ',true);
-  }catch(e){toast('تعذر الحفظ: '+e,true)}
+    else toast(j.error||'Save failed',true);
+  }catch(e){toast('Save failed: '+e,true)}
   b.disabled=false;
 }
-$('saveNfx').addEventListener('click',()=>saveFx('saveNfx','namefx',{namefx:{mode:curNfx}},'تم — حفظ أنيميشن الاسم'));
-$('saveHfx').addEventListener('click',()=>saveFx('saveHfx','herofx',{herofx:{mode:curHfx}},'تم — حفظ خلفية الهيرو'));
-$('saveBgfx').addEventListener('click',()=>saveFx('saveBgfx','bgfx',{bgfx:{on:curBgfx!=='off',mode:curBgfx}},'تم — حفظ خلفية الموقع'));
-$('saveTfx').addEventListener('click',()=>saveFx('saveTfx','textfx',{textfx:{on:true,slots:curTfx}},'تم — حفظ تنسيقات النصوص'));
+$('saveNfx').addEventListener('click',()=>saveFx('saveNfx','namefx',{namefx:{mode:curNfx}},'Saved — name animation'));
+$('saveHfx').addEventListener('click',()=>saveFx('saveHfx','herofx',{herofx:{mode:curHfx}},'Saved — hero background'));
+$('saveBgfx').addEventListener('click',()=>saveFx('saveBgfx','bgfx',{bgfx:{on:curBgfx!=='off',mode:curBgfx}},'Saved — site background'));
+$('saveTfx').addEventListener('click',()=>saveFx('saveTfx','textfx',{textfx:{on:true,slots:curTfx}},'Saved — text styles'));
 function fxInitFromCfg(cfg){
   cfg=cfg||LAST&&LAST.cfg||{};
   curNfx=(cfg.namefx&&cfg.namefx.mode)||'off';
   curHfx=(cfg.herofx&&cfg.herofx.mode)||'off';
   curBgfx=(cfg.bgfx&&cfg.bgfx.mode)||'off';
   if(cfg.bgfx&&cfg.bgfx.on===false&&curBgfx!=='off')curBgfx='off';
-  fxChips('nfxChips',NFX_MODES,NFX_AR,curNfx,'nfx');
-  fxChips('hfxChips',HFX_MODES,HFX_AR,curHfx,'hfx');
-  fxChips('bgfxChips',BGFX_MODES,BGFX_AR,curBgfx,'bgfx');
+  fxChips('nfxChips',NFX_MODES,NFX_EN,curNfx,'nfx');
+  fxChips('hfxChips',HFX_MODES,HFX_EN,curHfx,'hfx');
+  fxChips('bgfxChips',BGFX_MODES,BGFX_EN,curBgfx,'bgfx');
   $('hfxPrev').setAttribute('data-hfx',curHfx==='off'?'':curHfx);
   const pv=$('nfxPrev');pv.dataset.kfxText='SUD DEMO';fxSplitPrev(pv);
   document.documentElement.setAttribute('data-nfx',curNfx==='off'?'':curNfx);
@@ -779,7 +959,7 @@ document.querySelectorAll('.dtool').forEach(box=>{
       const w1=btn.getAttribute('data-w'),w2=btn.getAttribute('data-w2')||'';
       const s0=el.selectionStart==null?el.value.length:el.selectionStart;
       const s1=el.selectionEnd==null?s0:el.selectionEnd;
-      const sel=el.value.slice(s0,s1)||'نص';
+      const sel=el.value.slice(s0,s1)||'text';
       el.value=el.value.slice(0,s0)+w1+sel+w2+el.value.slice(s1);
       el.dispatchEvent(new Event('input'));
       el.focus();el.setSelectionRange(s0+w1.length,s0+w1.length+sel.length);
@@ -827,7 +1007,8 @@ $('donColReset').addEventListener('click', () => { $('donCol').value = '#2dd4bf'
 const TH = [
   ['thSlogan', 'slogan', '#2dd4bf'], ['thBright', 'bright', '#e2e8f0'],
   ['thText', 'text', '#e2e8f0'], ['thMuted', 'muted', '#94a3b8'],
-  ['thAcc', 'acc', '#2dd4bf'], ['thGold', 'gold', '#2dd4bf']
+  ['thAcc', 'acc', '#2dd4bf'], ['thGold', 'gold', '#2dd4bf'],
+  ['thSud', 'sud', '#e2e8f0'], ['thDemo', 'demo', '#14b8a6']
 ];
 function thSync(id) { $(id + 'Hex').textContent = $(id).value; }
 for (const [id] of TH) {
@@ -851,6 +1032,7 @@ function fillForm(cfg) {
     const v = /^#[0-9a-fA-F]{3,8}$/.test(t[k] || '') ? t[k] : def;
     $(id).value = v; $(id + 'Hex').textContent = v;
   }
+  try { screensFill(cfg); } catch (e) {}
   const a = (cfg.crypto && cfg.crypto.addr) || {};
   for (const k of ['erc', 'trc', 'bep', 'btc', 'eth', 'bnb', 'sol', 'trx']) $('cry' + k[0].toUpperCase() + k.slice(1)).value = a[k] || '';
   $('cryTg').value = (cfg.crypto && cfg.crypto.tg) || '';
@@ -882,7 +1064,7 @@ function render(st) {
   $('pSite').classList.toggle('warn', $('dashUpd').checked);
   $('pAnn').textContent = $('dashAnn').checked ? 'ANN ON' : 'ANN OFF';
   $('pAnn').classList.toggle('ok', $('dashAnn').checked);
-  $('pPanel').textContent = 'PANEL v103';
+  $('pPanel').textContent = 'PANEL v109';
   renderVisitors(st.visitors);
 }
 function bar(prefix, val, limit) {
@@ -1044,6 +1226,8 @@ $('ipAddBtn').addEventListener('click', async () => {
     await refresh();
     const l = await api('ips');
     if (l.ok) renderIps(l.ips);
+    const bb = await api('bans');
+    if (bb.ok) renderBans(bb.bans);
   } catch (e) {
     $('gate').hidden = false;
     $('gateIp').textContent = 'API unreachable — is the CONFIG_KV binding deployed?';

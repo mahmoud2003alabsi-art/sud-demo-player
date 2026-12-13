@@ -39,8 +39,13 @@ function defaults() {
     ann: { on: false, text: '', v: 1 },    // gold announcement bar
     footer: { text: '', v: 1 },            // live footer line
     donate: { on: true, col: '', v: 1 },   // donate button: on/off + hex color ('' = default teal)
-    theme: { slogan: '', bright: '', text: '', muted: '', acc: '', gold: '', v: 1 }, // panel text colors ('' = keep baked-in defaults)
+    theme: { slogan: '', bright: '', text: '', muted: '', acc: '', gold: '', sud: '', demo: '', v: 1 }, // panel text colors ('' = keep baked-in defaults)
     maint: { on: false, msg: '', v: 1 },   // "site under update" screen (owner is IP-exempt)
+    screens: {                             // visitor screens: lock / update / ban (panel-editable)
+      lock: { on: false, title: '', msg: '' },
+      upd: { title: '', msg: '' },
+      ban: { title: '', msg: '' }
+    },
     crypto: {                              // CryptoPay popup wallets + contacts
       tg: '', mail: '', v: 1,
       addr: {

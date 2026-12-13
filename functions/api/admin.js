@@ -37,8 +37,13 @@ function defaults() {
     ann: { on: false, text: '', v: 1 },
     footer: { text: '', v: 1 },
     donate: { on: true, col: '', v: 1 },
-    theme: { slogan: '', bright: '', text: '', muted: '', acc: '', gold: '', v: 1 },
+    theme: { slogan: '', bright: '', text: '', muted: '', acc: '', gold: '', sud: '', demo: '', v: 1 },
     maint: { on: false, msg: '', v: 1 },
+    screens: {                              // visitor screens (lock / update / ban), all panel-editable
+      lock: { on: false, title: '', msg: '' },
+      upd: { title: '', msg: '' },
+      ban: { title: '', msg: '' }
+    },
     crypto: {
       tg: '', mail: '', v: 1,
       addr: { erc: '', trc: 'TVLpag9g6WRXwjfQ2aKDoEStR7tzwGD5E6', bep: '0x147d303fd2b15e96d53e0d957fdba6e3aba5456a', btc: '', eth: '', bnb: '', sol: '', trx: '' }
@@ -165,6 +170,17 @@ async function getIps(env) {
   return [];
 }
 
+/* Banned visitor IPs (adm:bans KV): they see the ban screen on the site. */
+const BANS_KEY = 'adm:bans';
+async function getBans(env) {
+  try {
+    U(env, 'r');
+    const a = JSON.parse(await env.CONFIG_KV.get(BANS_KEY) || 'null');
+    if (Array.isArray(a)) return a.map(normIp).filter(Boolean);
+  } catch (e) {}
+  return [];
+}
+
 function sameOrigin(req) {
   const o = req.headers.get('Origin');
   if (!o) return true;
@@ -261,7 +277,8 @@ export async function onRequest(context) {
     if (action === 'whoami') {
       const set = await allowedSet(env);
       const envIps = String(env.ADMIN_IPS || '').split(',').map(normIp).filter(Boolean);
-      return json({ ok: true, ip, allowed: set.has(ip), set: set.size, envIps });
+      const bans = await getBans(env);
+      return json({ ok: true, ip, allowed: set.has(ip), banned: bans.includes(ip), set: set.size, envIps });
     }
 
     if (action === 'track' && request.method === 'POST') {
@@ -287,6 +304,16 @@ export async function onRequest(context) {
       if (b.ann) cfg.ann = { on: !!b.ann.on, text: cap(b.ann.text, 200), v: (cfg.ann.v || 0) + 1 };
       if (b.footer) cfg.footer = { text: cap(b.footer.text, 120), v: (cfg.footer.v || 0) + 1 };
       if (b.maint) cfg.maint = { on: !!b.maint.on, msg: cap(b.maint.msg, 140), v: (cfg.maint.v || 0) + 1 };
+      if (b.screens && typeof b.screens === 'object' && !Array.isArray(b.screens)) {
+        /* per-subsection merge: sending only one screen keeps the others */
+        const sc = b.screens, cur = cfg.screens || defaults().screens;
+        const t60 = (v) => cap(v, 60), m200 = (v) => cap(v, 200);
+        cfg.screens = {
+          lock: sc.lock ? { on: !!sc.lock.on, title: t60(sc.lock.title), msg: m200(sc.lock.msg) } : cur.lock,
+          upd: sc.upd ? { title: t60(sc.upd.title), msg: m200(sc.upd.msg) } : cur.upd,
+          ban: sc.ban ? { title: t60(sc.ban.title), msg: m200(sc.ban.msg) } : cur.ban
+        };
+      }
       if (b.donate) {
         let col = cap(b.donate.col, 9);
         if (!/^#[0-9a-fA-F]{6}$/.test(col)) col = '';
@@ -294,7 +321,7 @@ export async function onRequest(context) {
       }
       if (b.theme) {
         const hex = (v) => { const t = cap(v, 9).toLowerCase(); return /^#[0-9a-fA-F]{3,8}$/.test(t) ? t : ''; };
-        cfg.theme = { slogan: hex(b.theme.slogan), bright: hex(b.theme.bright), text: hex(b.theme.text), muted: hex(b.theme.muted), acc: hex(b.theme.acc), gold: hex(b.theme.gold), v: ((cfg.theme && cfg.theme.v) || 0) + 1 };
+        cfg.theme = { slogan: hex(b.theme.slogan), bright: hex(b.theme.bright), text: hex(b.theme.text), muted: hex(b.theme.muted), acc: hex(b.theme.acc), gold: hex(b.theme.gold), sud: hex(b.theme.sud), demo: hex(b.theme.demo), v: ((cfg.theme && cfg.theme.v) || 0) + 1 };
       }
       if (b.crypto) {
         const a = b.crypto.addr || {}, addr = {};
@@ -352,22 +379,61 @@ export async function onRequest(context) {
       return r;
     }
 
+    if (action === 'bans' && request.method === 'GET') {
+      const r = json({ ok: true, bans: await getBans(env) });
+      await flushUsage(env);
+      return r;
+    }
+    if (action === 'bans' && request.method === 'POST') {
+      const b = await request.json().catch(() => null);
+      if (!b || typeof b !== 'object') { await flushUsage(env); return json({ ok: false, error: 'bad body' }, 400); }
+      const list = await getBans(env);
+      if (b.add) {
+        const t = normIp(b.add);
+        if (!t) { await flushUsage(env); return json({ ok: false, error: 'invalid IP' }, 400); }
+        if (list.indexOf(t) === -1) list.push(t);
+      } else if (b.remove) {
+        const t = normIp(b.remove);
+        const i = list.indexOf(t);
+        if (i !== -1) list.splice(i, 1);
+      } else { await flushUsage(env); return json({ ok: false, error: 'add or remove required' }, 400); }
+      U(env, 'r'); U(env, 'w');
+      await env.CONFIG_KV.put(BANS_KEY, JSON.stringify(list));
+      const r = json({ ok: true, bans: list });
+      await flushUsage(env, true);
+      return r;
+    }
+
     if (action === 'publishDemo' && request.method === 'POST') {
       if (!env.DEMO_BUCKET || !env.DEMO_BUCKET.put)
         { await flushUsage(env); return json({ ok: false, error: 'DEMO_BUCKET binding missing' }, 500); }
       const buf = await request.arrayBuffer();
       if (buf.byteLength < 548 || buf.byteLength > 41943040)
-        { await flushUsage(env); return json({ ok: false, error: 'حجم الملف غير مسموح. الحد الأقصى 40 MB.' }, 413); }
+        { await flushUsage(env); return json({ ok: false, error: 'File size not allowed. Maximum 40 MB.' }, 413); }
       const info = parseDemoInfo(new Uint8Array(buf));
       if (!info.ok)
         { await flushUsage(env); return json({ ok: false, error: info.error }, 400); }
       let title = '';
       try { title = cap2(decodeURIComponent(request.headers.get('X-Demo-Title') || ''), 80); } catch (e) { title = cap2(request.headers.get('X-Demo-Title') || '', 80); }
-      if (!title) { await flushUsage(env); return json({ ok: false, error: 'اكتب عنوان الديمو قبل الرفع.' }, 400); }
+      if (!title) { await flushUsage(env); return json({ ok: false, error: 'Type the demo title before uploading.' }, 400); }
+      /* Player names + recorder, extracted client-side before the upload and
+         sent as headers (keeps the Worker CPU cost at zero). */
+      let players = null, recorder = '';
+      try {
+        const pj = JSON.parse(decodeURIComponent(request.headers.get('X-Demo-Players') || '') || 'null');
+        if (Array.isArray(pj)) {
+          players = pj.slice(0, 30).map(p => cap2(p, 40)).filter(Boolean);
+          if (!players.length) players = null;
+        }
+      } catch (e) {}
+      try { recorder = cap2(decodeURIComponent(request.headers.get('X-Demo-Recorder') || ''), 60); }
+      catch (e) { recorder = cap2(request.headers.get('X-Demo-Recorder') || '', 60); }
       const uuid = crypto.randomUUID();
       const file = 'published/' + uuid + '.dem';
       const date = todayStr();
       const meta = { title, map: info.map, duration: info.duration, date, server: 'PUBLIC', reason: '', author: '', downloads: 0 };
+      if (players) meta.players = players;
+      if (recorder) meta.recorder = recorder;
       await env.DEMO_BUCKET.put(R2_PREFIX + file, buf, {
         httpMetadata: { contentType: 'application/octet-stream' },
         customMetadata: { meta: JSON.stringify(meta) }
@@ -377,10 +443,10 @@ export async function onRequest(context) {
         await upsertDemo(env, {
           file, player: title, reason: '', server: 'PUBLIC', map: info.map,
           duration: info.duration, sizeMB: Math.round((buf.byteLength / 1048576) * 10) / 10,
-          date, author: '', downloads: 0,
+          date, author: '', downloads: 0, players, recorder,
         });
       } catch (e) { /* list update failed — the R2 file is still served via the published fallback */ }
-      const r = json({ ok: true, file, map: info.map, duration: info.duration, sizeMB: Math.round((buf.byteLength / 1048576) * 10) / 10 });
+      const r = json({ ok: true, file, map: info.map, duration: info.duration, sizeMB: Math.round((buf.byteLength / 1048576) * 10) / 10, players, recorder });
       await flushUsage(env, true);
       return r;
     }
