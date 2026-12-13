@@ -3,13 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* early-applied live FX from localStorage — first paint shows the
+   owner-chosen animation before /api/site answers (sudvotemap pattern) */
+try{var _n=localStorage.getItem('sudNfx');if(_n&&_n!=='off')document.documentElement.setAttribute('data-nfx',_n);
+var _h=localStorage.getItem('sudHfx');if(_h&&_h!=='off')document.documentElement.setAttribute('data-hfx',_h);
+var _b=localStorage.getItem('sudBgfx');if(_b&&_b!=='off')document.documentElement.setAttribute('data-bgfx',_b);}catch(e){}</script>
 <script>try{var l=localStorage.getItem('sudDemoLang');if(l&&l!=='ar'){document.documentElement.lang=l;document.documentElement.dir='ltr'}}catch(e){}</script>
 <title>SUD.LALEAGANE.RO — Demo Player</title>
 <meta name="description" content="مشغل ديموهات كاونتر سترايك 1.6 داخل المتصفح — شاهد الديموهات ثلاثية الأبعاد مع الخريطة واللاعبين، مرتبط بموقع SUDAMX Votemap ولوحة إدارة السيرفر.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SUD — Demo Player">
+<meta property="og:description" content="شاهد ديموهات Counter-Strike 1.6 ثلاثية الأبعاد في المتصفح.">
+<meta property="og:url" content="https://sud-demo-player.pages.dev/">
+<meta property="og:image" content="https://sud-demo-player.pages.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
 /* ===== SUD Design System — مطابق لسوق sudvotemap.pages.dev ===== */
 [hidden]{display:none!important}
@@ -396,9 +413,15 @@ button.btn.play-now:hover { filter: brightness(1.1); }
 
 /* ===== V2: أدوات المشاهدة داخل المشهد ===== */
 .viewer-wrap { direction: ltr; }
-.viewer-wrap:fullscreen { background: #030712; }
-.viewer-wrap:fullscreen .replay-slot { height: 100vh; border: none; border-radius: 0; }
-.vtool { position: absolute; top: 12px; right: 12px; z-index: 8; display: flex; gap: 6px; }
+.viewer-wrap { display: flex; flex-direction: column; }
+.viewer-wrap:fullscreen { width: 100%; height: 100%; background: #030712; }
+.viewer-wrap:fullscreen .replay-slot { height: auto; flex: 1; min-height: 0; border: none; border-radius: 0; }
+.vtool { order: -1; position: relative; z-index: 8; flex: none; display: flex; justify-content: flex-end; gap: 6px; padding: 6px; background: #101827; }
+/* أدوات الصفحة لها شريط مستقل، ولا تغطي عناصر اللعبة. */
+.cs-hud, .cs-hud-rounds { display: none !important; }
+.cs-roster { top: 50px; }
+.fullscreen-transition { position: absolute; inset: 46px 0 0; z-index: 30; display: grid; place-items: center; background: #101827; color: #e2e8f0; direction: rtl; }
+.fullscreen-transition[hidden] { display: none; }
 .vtool button {
   width: 34px; height: 34px; border-radius: 8px;
   background: rgba(9,13,22,.8); border: 1px solid rgba(255,255,255,.16);
@@ -497,12 +520,13 @@ html[data-u="light"] .langopt{color:#475569}
 html[data-u="light"] .langopt:hover{background:#eef2f7}
 
 /* ===== شاشة التحديث (تُدار من اللوحة — صاحب الموقع معفى) ===== */
-#maintov{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
-#maintov[hidden]{display:none}
-#maintov .mbox{max-width:440px;background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:34px 30px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.5)}
-#maintov .mic{font-size:40px;margin-bottom:12px}
-#maintov h2{margin:0 0 8px;color:var(--bright);font-size:1.2rem}
-#maintov p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.8}
+#maintov,#lockov,#banov{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#maintov{z-index:300}#lockov{z-index:320}#banov{z-index:340}
+#maintov[hidden],#lockov[hidden],#banov[hidden]{display:none}
+#maintov .mbox,#lockov .mbox,#banov .mbox{max-width:440px;background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:34px 30px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+#maintov .mic,#lockov .mic,#banov .mic{font-size:40px;margin-bottom:12px}
+#maintov h2,#lockov h2,#banov h2{margin:0 0 8px;color:var(--bright);font-size:1.2rem}
+#maintov p,#lockov p,#banov p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.8}
 
 /* ===== Sidenav (نمط sudvotemap الجانبي/السفلي) ===== */
 #sidenav{position:fixed;top:50%;transform:translateY(-50%);inset-inline-start:14px;width:max-content;max-width:210px;background:rgba(10,15,26,.94);border:1px solid var(--heroborder);border-radius:16px;z-index:60;padding:10px;display:flex;flex-direction:column;backdrop-filter:blur(8px);box-shadow:0 12px 34px rgba(0,0,0,.45)}
@@ -565,11 +589,19 @@ footer.site span a{color:var(--green-2)}
   .brand .tag { display: none; }
   .donbtn { padding: 7px 13px 8px; }
 }
+@media(max-width:760px){
+  .hin{gap:6px;padding-inline:10px}.brand{font-size:16px;gap:5px;white-space:nowrap}.mark{width:29px;height:29px}
+  .hacts{flex-wrap:nowrap;gap:5px;flex-shrink:0}.hacts > a.cbtn{display:none}
+  .langbtn{padding:7px 8px;gap:4px}.donbtn{padding:7px 9px}.iconbtn{width:36px;height:36px}
+}
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"></div>
 <div id="annbar" hidden></div>
-<div id="maintov" hidden><div class="mbox"><div class="mic">🛠️</div><h2 id="maintT">الموقع تحت التحديث — سنعود قريباً.</h2><p id="maintP">جارٍ تحديث الموقع، حاول الدخول بعد قليل.</p></div></div>
+<div id="maintov" hidden><div class="mbox"><div class="mic">🛠️</div><h2 id="maintT">SITE UNDER UPDATE — BACK SOON</h2><p id="maintP">We are updating the site. Please try again in a few minutes.</p></div></div>
+<div id="lockov" hidden><div class="mbox"><div class="mic">🔒</div><h2 id="lockT">SITE LOCKED</h2><p id="lockP">The site is temporarily locked by the administrator. Check back later.</p></div></div>
+<div id="banov" hidden><div class="mbox"><div class="mic">⛔</div><h2 id="banT">ACCESS RESTRICTED</h2><p id="banP">Your access to this site has been restricted by the administrator.</p></div></div>
 <aside id="sidenav" aria-label="أقسام الموقع"><nav>
 <a href="#demos" data-sec="demos" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg><span>الديموهات</span></a>
 <a href="#upload" data-sec="upload"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>رفع ديمو</span></a>
@@ -579,7 +611,7 @@ footer.site span a{color:var(--green-2)}
 <!-- ===== Header (سوق sudvotemap — بلا قوائم) ===== -->
 <header class="hdr">
   <div class="hin">
-    <div class="brand"><span class="mark">S</span><span class="serverword" dir="ltr">SUD<span>DEMO</span></span><span class="tag" dir="ltr">PLAYER</span></div>
+    <div class="brand"><span class="mark">S</span><span class="serverword nfx" dir="ltr">SUD<span>DEMO</span></span><span class="tag" dir="ltr">PLAYER</span></div>
     <div class="hacts">
       <button type="button" id="themeBtn" class="iconbtn" title="تبديل المظهر" aria-label="تبديل المظهر"><svg class="ic-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/></svg></button>
       <div class="langwrap">
@@ -611,7 +643,7 @@ footer.site span a{color:var(--green-2)}
       <div class="hero-content">
         <div class="hero-copy">
           <span class="hero-pill rv" style="--rd:40ms"><i class="fas fa-bolt"></i>DEMO PLAYER • BROWSER REPLAY</span>
-          <div class="hero-slogan rv" style="--rd:120ms" id="heroTitle">SUD.LALEAGANE.RO</div>
+          <div class="hero-slogan rv nfx" style="--rd:120ms" id="heroTitle">SUD.LALEAGANE.RO</div>
           <div class="hero-logo-row rv" style="--rd:200ms"><span class="b1">SUD</span><span class="b2">DEMO PLAYER</span></div>
           <p class="hero-kicker rv" style="--rd:280ms" id="heroSub">
             شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح —
@@ -653,7 +685,7 @@ footer.site span a{color:var(--green-2)}
   <span class="fsep"></span>
   <a class="cbtn" href="https://sudvotemap.pages.dev/" target="_blank" rel="noopener" title="SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر"><span>Votemap</span></a>
   <span class="fsep"></span>
-  <span>الديموهات من أرشيف <a href="https://sudnation.ro/demos" rel="noopener" target="_blank">sudnation.ro/demos</a> · التشغيل عبر <a href="https://github.com/Elkhan-Isayev/cs-viewer" rel="noopener" target="_blank">cs-viewer</a> (MIT) · جميع الحقوق محفوظة.</span>
+  <span><span>الديموهات من أرشيف</span> <a href="https://sudnation.ro/demos" rel="noopener" target="_blank">sudnation.ro/demos</a> · <span>التشغيل عبر</span> <a href="https://github.com/Elkhan-Isayev/cs-viewer" rel="noopener" target="_blank">cs-viewer</a> <span>(MIT) · جميع الحقوق محفوظة.</span></span>
 </div></footer>
 
 <!-- ===== Viewer Modal ===== -->
@@ -662,7 +694,7 @@ footer.site span a{color:var(--green-2)}
     <div class="modal-head">
       <h3 id="modalTitle">—</h3>
       <div style="display:flex; gap:8px; align-items:center">
-        <button class="btn rec-btn" id="recBtn" title="تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف">
+        <button class="btn rec-btn" id="recBtn" aria-label="تسجيل الفيديو" title="تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف">
           <i class="fas fa-circle"></i> <span id="recLabel">تسجيل MP4</span>
         </button>
         <span class="rec-dot" id="recDot" hidden></span>
@@ -673,6 +705,7 @@ footer.site span a{color:var(--green-2)}
     <div class="modal-body">
       <div class="viewer-wrap">
         <div class="replay-slot" id="replaySlot"></div>
+        <div class="fullscreen-transition" id="fullscreenTransition" hidden role="status">جارٍ ضبط العرض…</div>
         <div class="cs-hud" id="csHud" aria-hidden="true">
           <div class="cs-hud-card" id="csHudCard">
             <div class="cs-hud-team"><b id="csHudTeam">?</b><span id="csHudTeamName">TEAM</span></div>
@@ -684,10 +717,10 @@ footer.site span a{color:var(--green-2)}
         <div class="cs-hud-rounds" id="csRounds" aria-hidden="true"><div class="cs-hud-rounds-inner"><b class="t">T <span id="csRoundT">0</span></b><em>:</em><b class="ct"><span id="csRoundCT">0</span> CT</b></div></div>
         <!-- شريط أدوات المشاهدة (V2) -->
         <div class="vtool">
-          <button id="rosterBtn" title="قائمة اللاعبين — اضغط على اسم لمتابعته"><i class="fas fa-users"></i></button>
-          <button id="shotBtn" title="لقطة شاشة PNG للحظة الحالية"><i class="fas fa-camera"></i></button>
-          <button id="fsBtn" title="ملء الشاشة"><i class="fas fa-expand"></i></button>
-          <button id="helpBtn" title="تعليمات التحكم"><i class="fas fa-question"></i></button>
+          <button id="rosterBtn" aria-label="قائمة اللاعبين" title="قائمة اللاعبين — اضغط على اسم لمتابعته"><i class="fas fa-users"></i></button>
+          <button id="shotBtn" aria-label="لقطة شاشة" title="لقطة شاشة PNG للحظة الحالية"><i class="fas fa-camera"></i></button>
+          <button id="fsBtn" aria-label="ملء الشاشة" title="ملء الشاشة"><i class="fas fa-expand"></i></button>
+          <button id="helpBtn" aria-label="تعليمات التحكم" title="تعليمات التحكم"><i class="fas fa-question"></i></button>
         </div>
         <div class="cs-roster" id="csRoster" hidden>
           <h4 class="roster-t-h">T — الإرهابيون</h4>
@@ -702,12 +735,16 @@ footer.site span a{color:var(--green-2)}
           <div class="help-card">
             <h4><i class="fas fa-gamepad"></i> التحكم بالمشاهدة</h4>
             <div class="keys">
-              <div><kbd>سحب الفأرة</kbd> تدوير الكاميرا</div>
-              <div><kbd>العجلة</kbd> تقريب / إبعاد</div>
+              <div><kbd>‹ ›</kbd> الانتقال بين اللاعبين الأحياء</div>
+              <div><kbd>لمس الشاشة</kbd> الانتقال بين اللاعبين الأحياء</div>
               <div><kbd>1 - 9</kbd> متابعة لاعب</div>
-              <div><kbd>القائمة</kbd> كاميرا: الثالثة / عين اللاعب / حرة</div>
+              <div><kbd>TAB</kbd> قائمة اللاعبين والنتيجة</div>
+              <div><kbd>X</kbd> إظهار / إخفاء ESP</div>
+              <div><kbd>L</kbd> أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)</div>
             </div>
             <div style="font-size:.85em;color:var(--muted)"><i class="fas fa-users"></i> قائمة اللاعبين · <i class="fas fa-camera"></i> لقطة شاشة · <i class="fas fa-expand"></i> ملء الشاشة</div>
+            <label style="display:block;margin-top:10px"><input type="checkbox" id="helpDontShow"> <span>لا تظهر التعليمات تلقائيًا مرة أخرى</span></label>
+            <div style="font-size:.8em;color:var(--muted)">مرّر المؤشر فوق المشغّل أو انقر داخله لاستخدام اختصارات لوحة المفاتيح.</div>
             <button class="btn play-now" id="helpClose" style="margin-top:12px">فهمت — ابدأ</button>
           </div>
         </div>
@@ -765,13 +802,13 @@ var CURLOCALE=(function(){try{return localStorage.getItem('sudDemoLang')||'ar'}c
 /* ===== i18n — نفس آلية votemap: مطابقة النص + قاموس لكل لغة ===== */
 var I18N_TITLE={ro:'SUD.LALEAGANE.RO — Player de demouri',en:'SUD.LALEAGANE.RO — Demo Player',es:'SUD.LALEAGANE.RO — Reproductor de demos',fr:'SUD.LALEAGANE.RO — Lecteur de démos',de:'SUD.LALEAGANE.RO — Demo-Player',pt:'SUD.LALEAGANE.RO — Reprodutor de demos',tr:'SUD.LALEAGANE.RO — Demo Oynatıcı'};
 var I18N={
-en:{'الديموهات':'Demos','رفع ديمو':'Upload demo','تبرع':'Donate','ادعم السيرفر':'Support the server','Votemap — تصويت الخرائط':'Votemap — map voting','أحدث الديموهات':'Latest demos','شغّل ديمو من جهازك':'Play a demo from your device','شغّل أحدث ديمو':'Play latest demo','شغّل الديمو':'Play demo','شغل الديمو':'Play demo','تحميل':'Download','اسحب ملف':'Drop the file','هنا أو انقر لاختياره':'here or click to browse','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'GoldSrc file (protocol 5 / net 48) — runs fully in your browser and is never uploaded.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Loading and parsing the demo… (may take a few seconds depending on file size)','إعادة المحاولة':'Retry','إغلاق':'Close','إلغاء':'Cancel','تسجيل MP4':'Record MP4','🎥 تسجيل MP4':'🎥 Record MP4','تنزيل MP4':'Download MP4','انتهى التسجيل':'Recording finished','التحكم بالمشاهدة':'Viewing controls','سحب الفأرة':'Mouse drag','تدوير الكاميرا':'rotate the camera','العجلة':'Scroll wheel','تقريب / إبعاد':'zoom in / out','القائمة':'Menu','كاميرا: الثالثة / عين اللاعب / حرة':'camera: third / player eye / free','متابعة لاعب':'Follow player','اضغط على لاعب لمتابعته':'Click a player to follow them','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Free camera — press 1-9 or pick a player from the list to follow','اللاعب المتابع':'Followed player','T — الإرهابيون':'T — Terrorists','CT — مكافحة الإرهاب':'CT — Counter-Terrorists','قائمة اللاعبين ·':'Players list ·','لقطة شاشة ·':'Screenshot ·','ملء الشاشة':'Fullscreen','فهمت — ابدأ':'Got it — start','طريقة الدفع':'Payment method','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Pick the coin — for USDT pick its network (TRC-20 or BEP-20).','نسخ العنوان':'Copy address','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copy the wallet address or scan the QR code with your wallet app.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Send only on the selected network — funds sent on another network cannot be recovered.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Send the transaction from your wallet or exchange — always verify the network.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Send the transaction screenshot to the contact below for confirmation.','لا توجد عناوين محافظ مُعدَّة بعد.':'No wallet addresses configured yet.','أدوات داخل المشهد':'In-scene tools','(MIT) · جميع الحقوق محفوظة.':'(MIT) · All rights reserved.','01 / DEMO ARCHIVE':'01 / DEMO ARCHIVE','02 / LOCAL DEMO':'02 / LOCAL DEMO','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • BROWSER REPLAY','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Watch Counter-Strike 1.6 demos from the sudnation.ro archive with a full 3D replay inside your browser — the map, the players and the free camera. No game install needed.','الموقع تحت التحديث — سنعود قريباً.':'The site is under update — we will be back soon.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'The site is being updated — please try again in a few minutes.','تم النسخ':'Copied','تم النسخ!':'Copied!','أقسام الموقع':'Site sections','اختر ملف ديمو':'Choose a demo file','تبديل المظهر':'Toggle theme','اللغة':'Language','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — map vote builder & server panel','ادعم السيرفر — CryptoPay':'Support the server — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Record what is playing now to an MP4 file — stops automatically at the end','تعليمات التحكم':'Controls help','قائمة اللاعبين — اضغط على اسم لمتابعته':'Players list — click a name to follow','لقطة شاشة PNG للحظة الحالية':'PNG screenshot of the current moment','جميع الحقوق محفوظة':'All rights reserved','ملف الديمو':'demo file','الديموهات من أرشيف':'demos from the archive'},
-ro:{'الديموهات':'Demouri','رفع ديمو':'Încarcă demo','تبرع':'Donează','ادعم السيرفر':'Susține serverul','Votemap — تصويت الخرائط':'Votemap — vot hărți','أحدث الديموهات':'Cele mai noi demouri','شغّل ديمو من جهازك':'Rulează un demo din dispozitiv','شغّل أحدث ديمو':'Rulează cel mai nou demo','شغّل الديمو':'Rulează demo','شغل الديمو':'Rulează demo','تحميل':'Descarcă','اسحب ملف':'Trage fișierul','هنا أو انقر لاختياره':'aici sau apasă pentru a-l alege','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Fișier GoldSrc (protocol 5 / net 48) — rulează complet în browserul tău, fără upload.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Se încarcă și se analizează demo-ul… (poate dura câteva secunde, în funcție de dimensiune)','إعادة المحاولة':'Reîncearcă','إغلاق':'Închide','إلغاء':'Anulează','تسجيل MP4':'Înregistrează MP4','🎥 تسجيل MP4':'🎥 Înregistrează MP4','تنزيل MP4':'Descarcă MP4','انتهى التسجيل':'Înregistrare finalizată','التحكم بالمشاهدة':'Comenzi de vizionare','سحب الفأرة':'Trage cu mouse-ul','تدوير الكاميرا':'rotește camera','العجلة':'Roata mouse-ului','تقريب / إبعاد':'zoom in / out','القائمة':'Meniu','كاميرا: الثالثة / عين اللاعب / حرة':'cameră: a treia / ochiul jucătorului / liberă','متابعة لاعب':'Urmărește un jucător','اضغط على لاعب لمتابعته':'Apasă pe un jucător pentru a-l urmări','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Cameră liberă — apasă 1-9 sau alege un jucător din listă','اللاعب المتابع':'Jucătorul urmărit','T — الإرهابيون':'T — Teroriștii','CT — مكافحة الإرهاب':'CT — Anti-Tero','قائمة اللاعبين ·':'Lista jucătorilor ·','لقطة شاشة ·':'Captură ·','ملء الشاشة':'Ecran complet','فهمت — ابدأ':'Am înțeles — start','طريقة الدفع':'Metodă de plată','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Alege moneda — pentru USDT alege rețeaua (TRC-20 sau BEP-20).','نسخ العنوان':'Copiază adresa','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copiază adresa portofelului sau scanează codul QR cu aplicația ta.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Trimite doar pe rețeaua selectată — fondurile trimise pe altă rețea nu pot fi recuperate.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Trimite tranzacția din portofel sau de pe platformă — verifică mereu rețeaua.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Trimite captura tranzacției/contactului de mai jos pentru confirmare.','لا توجد عناوين محافظ مُعدَّة بعد.':'Nu există adrese de portofel configurate încă.','أدوات داخل المشهد':'Unelte în scenă','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Toate drepturile rezervate.','01 / DEMO ARCHIVE':'01 / ARHIVĂ DEMO','02 / LOCAL DEMO':'02 / DEMO LOCAL','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY ÎN BROWSER','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Vizionează demo-uri Counter-Strike 1.6 din arhiva sudnation.ro ca replay 3D complet în browser — harta, jucătorii și camera liberă. Fără instalare.','الموقع تحت التحديث — سنعود قريباً.':'Siteul este în actualizare — revenim în curând.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Siteul se actualizează — încearcă din nou în câteva minute.','تم النسخ':'Copiat','تم النسخ!':'Copiat!','أقسام الموقع':'Secțiunile siteului','اختر ملف ديمو':'Alege un fișier demo','تبديل المظهر':'Schimbă tema','اللغة':'Limbă','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — generator de voturi pentru hărți și panou server','ادعم السيرفر — CryptoPay':'Susține serverul — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Înregistrează ce se redă acum într-un fișier MP4 — se oprește automat la final','تعليمات التحكم':'Instrucțiuni de control','قائمة اللاعبين — اضغط على اسم لمتابعته':'Lista jucătorilor — apasă un nume pentru a-l urmări','لقطة شاشة PNG للحظة الحالية':'Captură PNG a momentului curent','جميع الحقوق محفوظة':'Toate drepturile rezervate','ملف الديمو':'fișier demo','الديموهات من أرشيف':'demouri din arhiva'},
-es:{'الديموهات':'Demos','رفع ديمو':'Subir demo','تبرع':'Donar','ادعم السيرفر':'Apoya el servidor','Votemap — تصويت الخرائط':'Votemap — votación de mapas','أحدث الديموهات':'Demos recientes','شغّل ديمو من جهازك':'Reproduce un demo desde tu equipo','شغّل أحدث ديمو':'Reproducir el último demo','شغّل الديمو':'Reproducir demo','شغل الديمو':'Reproducir demo','تحميل':'Descargar','اسحب ملف':'Arrastra el archivo','هنا أو انقر لاختياره':'aquí o haz clic para elegirlo','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Archivo GoldSrc (protocolo 5 / net 48) — funciona por completo en tu navegador y no se sube a ningún servidor.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Cargando y analizando el demo… (puede tardar unos segundos según el tamaño)','إعادة المحاولة':'Reintentar','إغلاق':'Cerrar','إلغاء':'Cancelar','تسجيل MP4':'Grabar MP4','🎥 تسجيل MP4':'🎥 Grabar MP4','تنزيل MP4':'Descargar MP4','انتهى التسجيل':'Grabación terminada','التحكم بالمشاهدة':'Controles de visualización','سحب الفأرة':'Arrastrar el ratón','تدوير الكاميرا':'girar la cámara','العجلة':'Rueda del ratón','تقريب / إبعاد':'acercar / alejar','القائمة':'Menú','كاميرا: الثالثة / عين اللاعب / حرة':'cámara: tercera / ojo del jugador / libre','متابعة لاعب':'Seguir a un jugador','اضغط على لاعب لمتابعته':'Haz clic en un jugador para seguirlo','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Cámara libre — pulsa 1-9 o elige un jugador de la lista','اللاعب المتابع':'Jugador seguido','T — الإرهابيون':'T — Terroristas','CT — مكافحة الإرهاب':'CT — Antiterroristas','قائمة اللاعبين ·':'Lista de jugadores ·','لقطة شاشة ·':'Captura ·','ملء الشاشة':'Pantalla completa','فهمت — ابدأ':'Entendido — empezar','طريقة الدفع':'Método de pago','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Elige la moneda — para USDT elige su red (TRC-20 o BEP-20).','نسخ العنوان':'Copiar dirección','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copia la dirección de la wallet o escanea el código QR con tu app.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Envía solo por la red seleccionada — los fondos enviados por otra red no se pueden recuperar.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Envía la transacción desde tu wallet o exchange — verifica siempre la red.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Envía la captura de la transacción al contacto de abajo para confirmar.','لا توجد عناوين محافظ مُعدَّة بعد.':'Aún no hay direcciones de wallet configuradas.','أدوات داخل المشهد':'Herramientas en escena','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Todos los derechos reservados.','01 / DEMO ARCHIVE':'01 / ARCHIVO DE DEMOS','02 / LOCAL DEMO':'02 / DEMO LOCAL','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY EN EL NAVEGADOR','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Mira demos de Counter-Strike 1.6 del archivo sudnation.ro como replay 3D completo en tu navegador — el mapa, los jugadores y la cámara libre. Sin instalar el juego.','الموقع تحت التحديث — سنعود قريباً.':'El sitio está en actualización — volveremos pronto.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'El sitio se está actualizando — inténtalo de nuevo en unos minutos.','تم النسخ':'Copiado','تم النسخ!':'¡Copiado!','أقسام الموقع':'Secciones del sitio','اختر ملف ديمو':'Elige un archivo de demo','تبديل المظهر':'Cambiar tema','اللغة':'Idioma','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — creador de votaciones de mapas y panel del servidor','ادعم السيرفر — CryptoPay':'Apoya el servidor — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Graba lo que se reproduce ahora a un archivo MP4 — se detiene automáticamente al final','تعليمات التحكم':'Instrucciones de control','قائمة اللاعبين — اضغط على اسم لمتابعته':'Lista de jugadores — haz clic en un nombre para seguirlo','لقطة شاشة PNG للحظة الحالية':'Captura PNG del momento actual','جميع الحقوق محفوظة':'Todos los derechos reservados','ملف الديمو':'archivo de demo','الديموهات من أرشيف':'demos del archivo'},
-fr:{'الديموهات':'Démos','رفع ديمو':'Charger une démo','تبرع':'Faire un don','ادعم السيرفر':'Soutenir le serveur','Votemap — تصويت الخرائط':'Votemap — vote de cartes','أحدث الديموهات':'Dernières démos','شغّل ديمو من جهازك':'Lire une démo depuis votre appareil','شغّل أحدث ديمو':'Lire la dernière démo','شغّل الديمو':'Lire la démo','شغل الديمو':'Lire la démo','تحميل':'Télécharger','اسحب ملف':'Déposez le fichier','هنا أو انقر لاختياره':'ici ou cliquez pour choisir','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Fichier GoldSrc (protocole 5 / net 48) — fonctionne entièrement dans votre navigateur, aucun envoi serveur.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Chargement et analyse de la démo… (quelques secondes selon la taille)','إعادة المحاولة':'Réessayer','إغلاق':'Fermer','إلغاء':'Annuler','تسجيل MP4':'Enregistrer MP4','🎥 تسجيل MP4':'🎥 Enregistrer MP4','تنزيل MP4':'Télécharger MP4','انتهى التسجيل':'Enregistrement terminé','التحكم بالمشاهدة':'Commandes de visionnage','سحب الفأرة':'Glisser la souris','تدوير الكاميرا':'tourner la caméra','العجلة':'Molette','تقريب / إبعاد':'zoom avant / arrière','القائمة':'Menu','كاميرا: الثالثة / عين اللاعب / حرة':'caméra : troisième / œil du joueur / libre','متابعة لاعب':'Suivre un joueur','اضغط على لاعب لمتابعته':'Cliquez sur un joueur pour le suivre','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Caméra libre — appuyez sur 1-9 ou choisissez un joueur dans la liste','اللاعب المتابع':'Joueur suivi','T — الإرهابيون':'T — Terroristes','CT — مكافحة الإرهاب':'CT — Anti-Terroristes','قائمة اللاعبين ·':'Liste des joueurs ·','لقطة شاشة ·':'Capture ·','ملء الشاشة':'Plein écran','فهمت — ابدأ':'Compris — commencer','طريقة الدفع':'Moyen de paiement','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Choisissez la monnaie — pour USDT choisissez le réseau (TRC-20 ou BEP-20).','نسخ العنوان':'Copier l’adresse','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copiez l’adresse du portefeuille ou scannez le QR avec votre application.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Envoyez uniquement sur le réseau choisi — les fonds envoyés sur un autre réseau sont irrécupérables.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Envoyez la transaction depuis votre portefeuille ou plateforme — vérifiez toujours le réseau.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Envoyez la capture de la transaction au contact ci-dessous pour confirmation.','لا توجد عناوين محافظ مُعدَّة بعد.':'Aucune adresse de portefeuille configurée pour l’instant.','أدوات داخل المشهد':'Outils en scène','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Tous droits réservés.','01 / DEMO ARCHIVE':'01 / ARCHIVE DE DÉMOS','02 / LOCAL DEMO':'02 / DÉMO LOCALE','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY NAVIGATEUR','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Regardez des démos Counter-Strike 1.6 des archives sudnation.ro en replay 3D complet dans votre navigateur — la carte, les joueurs et la caméra libre. Sans installer le jeu.','الموقع تحت التحديث — سنعود قريباً.':'Le site est en cours de mise à jour — nous revenons bientôt.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Le site est en cours de mise à jour — réessayez dans quelques minutes.','تم النسخ':'Copié','تم النسخ!':'Copié !','أقسام الموقع':'Sections du site','اختر ملف ديمو':'Choisir un fichier de démo','تبديل المظهر':'Changer le thème','اللغة':'Langue','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — créateur de votes de cartes et panneau serveur','ادعم السيرفر — CryptoPay':'Soutenir le serveur — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Enregistre la lecture actuelle en MP4 — s’arrête automatiquement à la fin','تعليمات التحكم':'Instructions de contrôle','قائمة اللاعبين — اضغط على اسم لمتابعته':'Liste des joueurs — cliquez un nom pour le suivre','لقطة شاشة PNG للحظة الحالية':'Capture PNG de l’instant courant','جميع الحقوق محفوظة':'Tous droits réservés','ملف الديمو':'fichier de démo','الديموهات من أرشيف':'démos des archives'},
-de:{'الديموهات':'Demos','رفع ديمو':'Demo hochladen','تبرع':'Spenden','ادعم السيرفر':'Server unterstützen','Votemap — تصويت الخرائط':'Votemap — Map-Abstimmung','أحدث الديموهات':'Neueste Demos','شغّل ديمو من جهازك':'Demo vom Gerät abspielen','شغّل أحدث ديمو':'Neueste Demo abspielen','شغّل الديمو':'Demo abspielen','شغل الديمو':'Demo abspielen','تحميل':'Herunterladen','اسحب ملف':'Datei hierher ziehen','هنا أو انقر لاختياره':'oder klicken zum Auswählen','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'GoldSrc-Datei (Protokoll 5 / net 48) — läuft komplett im Browser, kein Upload.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Demo wird geladen und analysiert… (kann je nach Größe einige Sekunden dauern)','إعادة المحاولة':'Erneut versuchen','إغلاق':'Schließen','إلغاء':'Abbrechen','تسجيل MP4':'MP4 aufnehmen','🎥 تسجيل MP4':'🎥 MP4 aufnehmen','تنزيل MP4':'MP4 herunterladen','انتهى التسجيل':'Aufnahme beendet','التحكم بالمشاهدة':'Ansicht-Steuerung','سحب الفأرة':'Maus ziehen','تدوير الكاميرا':'Kamera drehen','العجلة':'Mausrad','تقريب / إبعاد':'zoomen / herauszoomen','القائمة':'Menü','كاميرا: الثالثة / عين اللاعب / حرة':'Kamera: dritte / Spielerauge / frei','متابعة لاعب':'Spieler folgen','اضغط على لاعب لمتابعته':'Klicke einen Spieler an, um ihm zu folgen','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Freie Kamera — 1-9 drücken oder einen Spieler aus der Liste wählen','اللاعب المتابع':'Verfolgter Spieler','T — الإرهابيون':'T — Terroristen','CT — مكافحة الإرهاب':'CT — Anti-Terror-Einheit','قائمة اللاعبين ·':'Spielerliste ·','لقطة شاشة ·':'Screenshot ·','ملء الشاشة':'Vollbild','فهمت — ابدأ':'Verstanden — starten','طريقة الدفع':'Zahlungsmethode','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Münze wählen — für USDT das Netzwerk wählen (TRC-20 oder BEP-20).','نسخ العنوان':'Adresse kopieren','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Wallet-Adresse kopieren oder QR-Code mit der Wallet-App scannen.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Nur über das gewählte Netzwerk senden — an anderes Netzwerk gesendete Beträge sind verloren.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Transaktion aus Wallet oder Börse senden — Netzwerk immer prüfen.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Sende den Screenshot der Transaktion zur Bestätigung an den Kontakt unten.','لا توجد عناوين محافظ مُعدَّة بعد.':'Noch keine Wallet-Adressen konfiguriert.','أدوات داخل المشهد':'Werkzeuge in der Szene','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Alle Rechte vorbehalten.','01 / DEMO ARCHIVE':'01 / DEMO-ARCHIV','02 / LOCAL DEMO':'02 / LOKALE DEMO','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • BROWSER-REPLAY','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Counter-Strike-1.6-Demos aus dem sudnation.ro-Archiv als vollständiges 3D-Replay im Browser — Karte, Spieler und freie Kamera. Keine Installation nötig.','الموقع تحت التحديث — سنعود قريباً.':'Die Seite wird aktualisiert — wir sind bald zurück.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Die Seite wird aktualisiert — bitte in ein paar Minuten erneut versuchen.','تم النسخ':'Kopiert','تم النسخ!':'Kopiert!','أقسام الموقع':'Seitenbereiche','اختر ملف ديمو':'Demo-Datei wählen','تبديل المظهر':'Design wechseln','اللغة':'Sprache','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — Map-Vote-Builder & Server-Panel','ادعم السيرفر — CryptoPay':'Server unterstützen — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Nimmt die aktuelle Wiedergabe als MP4 auf — stoppt automatisch am Ende','تعليمات التحكم':'Steuerungshilfe','قائمة اللاعبين — اضغط على اسم لمتابعته':'Spielerliste — Name anklicken zum Folgen','لقطة شاشة PNG للحظة الحالية':'PNG-Screenshot des aktuellen Moments','جميع الحقوق محفوظة':'Alle Rechte vorbehalten','ملف الديمو':'Demo-Datei','الديموهات من أرشيف':'Demos aus dem Archiv'},
-pt:{'الديموهات':'Demos','رفع ديمو':'Carregar demo','تبرع':'Doar','ادعم السيرفر':'Apoie o servidor','Votemap — تصويت الخرائط':'Votemap — votação de mapas','أحدث الديموهات':'Demos recentes','شغّل ديمو من جهازك':'Reproduzir demo do dispositivo','شغّل أحدث ديمو':'Reproduzir o último demo','شغّل الديمو':'Reproduzir demo','شغل الديمو':'Reproduzir demo','تحميل':'Descarregar','اسحب ملف':'Arraste o ficheiro','هنا أو انقر لاختياره':'aqui ou clique para escolher','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Ficheiro GoldSrc (protocolo 5 / net 48) — funciona por completo no navegador e não é enviado a nenhum servidor.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'A carregar e analisar a demo… (pode demorar alguns segundos conforme o tamanho)','إعادة المحاولة':'Tentar novamente','إغلاق':'Fechar','إلغاء':'Cancelar','تسجيل MP4':'Gravar MP4','🎥 تسجيل MP4':'🎥 Gravar MP4','تنزيل MP4':'Descarregar MP4','انتهى التسجيل':'Gravação concluída','التحكم بالمشاهدة':'Controles de visualização','سحب الفأرة':'Arrastar o rato','تدوير الكاميرا':'rodar a câmara','العجلة':'Roda do rato','تقريب / إبعاد':'aproximar / afastar','القائمة':'Menu','كاميرا: الثالثة / عين اللاعب / حرة':'câmara: terceira / olho do jogador / livre','متابعة لاعب':'Seguir um jogador','اضغط على لاعب لمتابعته':'Clique num jogador para segui-lo','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Câmara livre — prima 1-9 ou escolha um jogador da lista','اللاعب المتابع':'Jogador seguido','T — الإرهابيون':'T — Terroristas','CT — مكافحة الإرهاب':'CT — Antiterroristas','قائمة اللاعبين ·':'Lista de jogadores ·','لقطة شاشة ·':'Captura ·','ملء الشاشة':'Ecrã inteiro','فهمت — ابدأ':'Entendido — começar','طريقة الدفع':'Método de pagamento','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Escolha a moeda — para USDT escolha a rede (TRC-20 ou BEP-20).','نسخ العنوان':'Copiar endereço','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copie o endereço da wallet ou leia o QR na sua app.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Envie apenas pela rede escolhida — fundos enviados por outra rede não podem ser recuperados.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Envie a transação da sua wallet ou exchange — verifique sempre a rede.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Envie a captura da transação ao contacto abaixo para confirmação.','لا توجد عناوين محافظ مُعدَّة بعد.':'Ainda não há endereços de wallet configurados.','أدوات داخل المشهد':'Ferramentas em cena','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Todos os direitos reservados.','01 / DEMO ARCHIVE':'01 / ARQUIVO DE DEMOS','02 / LOCAL DEMO':'02 / DEMO LOCAL','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY NO NAVEGADOR','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Veja demos de Counter-Strike 1.6 do arquivo sudnation.ro como replay 3D completo no navegador — o mapa, os jogadores e a câmara livre. Sem instalar o jogo.','الموقع تحت التحديث — سنعود قريباً.':'O site está em atualização — voltamos em breve.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'O site está a ser atualizado — tente novamente em alguns minutos.','تم النسخ':'Copiado','تم النسخ!':'Copiado!','أقسام الموقع':'Secções do site','اختر ملف ديمو':'Escolher ficheiro de demo','تبديل المظهر':'Mudar tema','اللغة':'Idioma','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — criador de votações de mapas e painel do servidor','ادعم السيرفر — CryptoPay':'Apoie o servidor — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Grava o que está a ser reproduzido para MP4 — para automaticamente no fim','تعليمات التحكم':'Instruções de controlo','قائمة اللاعبين — اضغط على اسم لمتابعته':'Lista de jogadores — clique num nome para segui-lo','لقطة شاشة PNG للحظة الحالية':'Captura PNG do momento atual','جميع الحقوق محفوظة':'Todos os direitos reservados','ملف الديمو':'ficheiro de demo','الديموهات من أرشيف':'demos do arquivo'},
-tr:{'الديموهات':'Demolar','رفع ديمو':'Demo yükle','تبرع':'Bağış','ادعم السيرفر':'Sunucuyu destekle','Votemap — تصويت الخرائط':'Votemap — harita oylaması','أحدث الديموهات':'Son demolar','شغّل ديمو من جهازك':'Cihazından demo oynat','شغّل أحدث ديمو':'En son demoyu oynat','شغّل الديمو':'Demoyu oynat','شغل الديمو':'Demoyu oynat','تحميل':'İndir','اسحب ملف':'Dosyayı sürükle','هنا أو انقر لاختياره':'buraya bırak veya seçmek için tıkla','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'GoldSrc dosyası (protokol 5 / net 48) — tamamen tarayıcında çalışır, hiçbir sunucuya yüklenmez.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Demo yükleniyor ve çözümleniyor… (dosya boyutuna göre birkaç saniye sürebilir)','إعادة المحاولة':'Tekrar dene','إغلاق':'Kapat','إلغاء':'İptal','تسجيل MP4':'MP4 kaydı','🎥 تسجيل MP4':'🎥 MP4 kaydı','تنزيل MP4':'MP4 indir','انتهى التسجيل':'Kayıt tamamlandı','التحكم بالمشاهدة':'İzleme kontrolleri','سحب الفأرة':'Fareyi sürükle','تدوير الكاميرا':'kamerayı döndür','العجلة':'Fare tekerleği','تقريب / إبعاد':'yakınlaştır / uzaklaştır','القائمة':'Menü','كاميرا: الثالثة / عين اللاعب / حرة':'kamera: üçüncü / oyuncu gözü / serbest','متابعة لاعب':'Oyuncuyu takip et','اضغط على لاعب لمتابعته':'Takip etmek için bir oyuncuya tıkla','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Serbest kamera — takip için 1-9’a bas veya listeden bir oyuncu seç','اللاعب المتابع':'Takip edilen oyuncu','T — الإرهابيون':'T — Teröristler','CT — مكافحة الإرهاب':'CT — Terörle Mücadele','قائمة اللاعبين ·':'Oyuncu listesi ·','لقطة شاشة ·':'Ekran görüntüsü ·','ملء الشاشة':'Tam ekran','فهمت — ابدأ':'Anladım — başla','طريقة الدفع':'Ödeme yöntemi','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Coin’i seç — USDT için ağını seç (TRC-20 veya BEP-20).','نسخ العنوان':'Adresi kopyala','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Cüzdan adresini kopyala veya QR kodunu cüzdan uygulamanla okut.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Yalnızca seçilen ağa gönder — başka bir ağa gönderilen fonlar geri alınamaz.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'İşlemi cüzdanından veya borsadan gönder — ağı her zaman doğrula.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Onay için işlem ekran görüntüsünü aşağıdaki iletişime gönder.','لا توجد عناوين محافظ مُعدَّة بعد.':'Henüz cüzdan adresi yapılandırılmadı.','أدوات داخل المشهد':'Sahne içi araçlar','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Tüm hakları saklıdır.','01 / DEMO ARCHIVE':'01 / DEMO ARŞİVİ','02 / LOCAL DEMO':'02 / YEREL DEMO','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • TARAYICI REPLAY','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'sudnation.ro arşivindeki Counter-Strike 1.6 demolarını tarayıcında tam 3D replay olarak izle — harita, oyuncular ve serbest kamera. Oyun kurulumu gerekmez.','الموقع تحت التحديث — سنعود قريباً.':'Site güncelleniyor — yakında döneceğiz.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Site güncelleniyor — birkaç dakika sonra tekrar deneyin.','تم النسخ':'Kopyalandı','تم النسخ!':'Kopyalandı!','أقسام الموقع':'Site bölümleri','اختر ملف ديمو':'Demo dosyası seç','تبديل المظهر':'Tema değiştir','اللغة':'Dil','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — harita oylama oluşturucu ve sunucu paneli','ادعم السيرفر — CryptoPay':'Sunucuyu destekle — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Şu an oynatılanı MP4 dosyasına kaydeder — sonunda otomatik durur','تعليمات التحكم':'Kontrol talimatları','قائمة اللاعبين — اضغط على اسم لمتابعته':'Oyuncu listesi — takip etmek için bir isme tıkla','لقطة شاشة PNG للحظة الحالية':'Geçerli anın PNG ekran görüntüsü','جميع الحقوق محفوظة':'Tüm hakları saklıdır','ملف الديمو':'demo dosyası','الديموهات من أرشيف':'arşivden demolar'}
+en:{'الديموهات':'Demos','رفع ديمو':'Upload demo','تبرع':'Donate','ادعم السيرفر':'Support the server','Votemap — تصويت الخرائط':'Votemap — map voting','أحدث الديموهات':'Latest demos','شغّل ديمو من جهازك':'Play a demo from your device','شغّل أحدث ديمو':'Play latest demo','شغّل الديمو':'Play demo','شغل الديمو':'Play demo','تحميل':'Download','اسحب ملف':'Drop the file','هنا أو انقر لاختياره':'here or click to browse','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'GoldSrc file (protocol 5 / net 48) — runs fully in your browser and is never uploaded.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Loading and parsing the demo… (may take a few seconds depending on file size)','إعادة المحاولة':'Retry','إغلاق':'Close','إلغاء':'Cancel','تسجيل MP4':'Record MP4','🎥 تسجيل MP4':'🎥 Record MP4','تنزيل MP4':'Download MP4','انتهى التسجيل':'Recording finished','التحكم بالمشاهدة':'Viewing controls','سحب الفأرة':'Mouse drag','تدوير الكاميرا':'rotate the camera','العجلة':'Scroll wheel','تقريب / إبعاد':'zoom in / out','القائمة':'Menu','إظهار / إخفاء ESP':'Show / hide ESP','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'or the ☀ button — lighting (normal / bright / dark)','كاميرا: الثالثة / عين اللاعب / حرة':'camera: third / player eye / free','متابعة لاعب':'Follow player','اضغط على لاعب لمتابعته':'Click a player to follow them','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Free camera — press 1-9 or pick a player from the list to follow','اللاعب المتابع':'Followed player','T — الإرهابيون':'T — Terrorists','CT — مكافحة الإرهاب':'CT — Counter-Terrorists','قائمة اللاعبين ·':'Players list ·','لقطة شاشة ·':'Screenshot ·','ملء الشاشة':'Fullscreen','فهمت — ابدأ':'Got it — start','طريقة الدفع':'Payment method','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Pick the coin — for USDT pick its network (TRC-20 or BEP-20).','نسخ العنوان':'Copy address','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copy the wallet address or scan the QR code with your wallet app.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Send only on the selected network — funds sent on another network cannot be recovered.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Send the transaction from your wallet or exchange — always verify the network.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Send the transaction screenshot to the contact below for confirmation.','لا توجد عناوين محافظ مُعدَّة بعد.':'No wallet addresses configured yet.','أدوات داخل المشهد':'In-scene tools','(MIT) · جميع الحقوق محفوظة.':'(MIT) · All rights reserved.','01 / DEMO ARCHIVE':'01 / DEMO ARCHIVE','02 / LOCAL DEMO':'02 / LOCAL DEMO','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • BROWSER REPLAY','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Watch Counter-Strike 1.6 demos from the sudnation.ro archive with a full 3D replay inside your browser — the map, the players and the free camera. No game install needed.','الموقع تحت التحديث — سنعود قريباً.':'The site is under update — we will be back soon.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'The site is being updated — please try again in a few minutes.','تم النسخ':'Copied','تم النسخ!':'Copied!','أقسام الموقع':'Site sections','اختر ملف ديمو':'Choose a demo file','تبديل المظهر':'Toggle theme','اللغة':'Language','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — map vote builder & server panel','ادعم السيرفر — CryptoPay':'Support the server — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Record what is playing now to an MP4 file — stops automatically at the end','تعليمات التحكم':'Controls help','قائمة اللاعبين — اضغط على اسم لمتابعته':'Players list — click a name to follow','لقطة شاشة PNG للحظة الحالية':'PNG screenshot of the current moment','جميع الحقوق محفوظة':'All rights reserved','ملف الديمو':'demo file','الديموهات من أرشيف':'demos from the archive'},
+ro:{'الديموهات':'Demouri','رفع ديمو':'Încarcă demo','تبرع':'Donează','ادعم السيرفر':'Susține serverul','Votemap — تصويت الخرائط':'Votemap — vot hărți','أحدث الديموهات':'Cele mai noi demouri','شغّل ديمو من جهازك':'Rulează un demo din dispozitiv','شغّل أحدث ديمو':'Rulează cel mai nou demo','شغّل الديمو':'Rulează demo','شغل الديمو':'Rulează demo','تحميل':'Descarcă','اسحب ملف':'Trage fișierul','هنا أو انقر لاختياره':'aici sau apasă pentru a-l alege','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Fișier GoldSrc (protocol 5 / net 48) — rulează complet în browserul tău, fără upload.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Se încarcă și se analizează demo-ul… (poate dura câteva secunde, în funcție de dimensiune)','إعادة المحاولة':'Reîncearcă','إغلاق':'Închide','إلغاء':'Anulează','تسجيل MP4':'Înregistrează MP4','🎥 تسجيل MP4':'🎥 Înregistrează MP4','تنزيل MP4':'Descarcă MP4','انتهى التسجيل':'Înregistrare finalizată','التحكم بالمشاهدة':'Comenzi de vizionare','سحب الفأرة':'Trage cu mouse-ul','تدوير الكاميرا':'rotește camera','العجلة':'Roata mouse-ului','تقريب / إبعاد':'zoom in / out','القائمة':'Meniu','إظهار / إخفاء ESP':'Arată / ascunde ESP','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'sau butonul ☀ — iluminarea (normal / luminos / întunecat)','كاميرا: الثالثة / عين اللاعب / حرة':'cameră: a treia / ochiul jucătorului / liberă','متابعة لاعب':'Urmărește un jucător','اضغط على لاعب لمتابعته':'Apasă pe un jucător pentru a-l urmări','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Cameră liberă — apasă 1-9 sau alege un jucător din listă','اللاعب المتابع':'Jucătorul urmărit','T — الإرهابيون':'T — Teroriștii','CT — مكافحة الإرهاب':'CT — Anti-Tero','قائمة اللاعبين ·':'Lista jucătorilor ·','لقطة شاشة ·':'Captură ·','ملء الشاشة':'Ecran complet','فهمت — ابدأ':'Am înțeles — start','طريقة الدفع':'Metodă de plată','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Alege moneda — pentru USDT alege rețeaua (TRC-20 sau BEP-20).','نسخ العنوان':'Copiază adresa','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copiază adresa portofelului sau scanează codul QR cu aplicația ta.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Trimite doar pe rețeaua selectată — fondurile trimise pe altă rețea nu pot fi recuperate.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Trimite tranzacția din portofel sau de pe platformă — verifică mereu rețeaua.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Trimite captura tranzacției/contactului de mai jos pentru confirmare.','لا توجد عناوين محافظ مُعدَّة بعد.':'Nu există adrese de portofel configurate încă.','أدوات داخل المشهد':'Unelte în scenă','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Toate drepturile rezervate.','01 / DEMO ARCHIVE':'01 / ARHIVĂ DEMO','02 / LOCAL DEMO':'02 / DEMO LOCAL','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY ÎN BROWSER','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Vizionează demo-uri Counter-Strike 1.6 din arhiva sudnation.ro ca replay 3D complet în browser — harta, jucătorii și camera liberă. Fără instalare.','الموقع تحت التحديث — سنعود قريباً.':'Siteul este în actualizare — revenim în curând.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Siteul se actualizează — încearcă din nou în câteva minute.','تم النسخ':'Copiat','تم النسخ!':'Copiat!','أقسام الموقع':'Secțiunile siteului','اختر ملف ديمو':'Alege un fișier demo','تبديل المظهر':'Schimbă tema','اللغة':'Limbă','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — generator de voturi pentru hărți și panou server','ادعم السيرفر — CryptoPay':'Susține serverul — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Înregistrează ce se redă acum într-un fișier MP4 — se oprește automat la final','تعليمات التحكم':'Instrucțiuni de control','قائمة اللاعبين — اضغط على اسم لمتابعته':'Lista jucătorilor — apasă un nume pentru a-l urmări','لقطة شاشة PNG للحظة الحالية':'Captură PNG a momentului curent','جميع الحقوق محفوظة':'Toate drepturile rezervate','ملف الديمو':'fișier demo','الديموهات من أرشيف':'demouri din arhiva'},
+es:{'الديموهات':'Demos','رفع ديمو':'Subir demo','تبرع':'Donar','ادعم السيرفر':'Apoya el servidor','Votemap — تصويت الخرائط':'Votemap — votación de mapas','أحدث الديموهات':'Demos recientes','شغّل ديمو من جهازك':'Reproduce un demo desde tu equipo','شغّل أحدث ديمو':'Reproducir el último demo','شغّل الديمو':'Reproducir demo','شغل الديمو':'Reproducir demo','تحميل':'Descargar','اسحب ملف':'Arrastra el archivo','هنا أو انقر لاختياره':'aquí o haz clic para elegirlo','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Archivo GoldSrc (protocolo 5 / net 48) — funciona por completo en tu navegador y no se sube a ningún servidor.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Cargando y analizando el demo… (puede tardar unos segundos según el tamaño)','إعادة المحاولة':'Reintentar','إغلاق':'Cerrar','إلغاء':'Cancelar','تسجيل MP4':'Grabar MP4','🎥 تسجيل MP4':'🎥 Grabar MP4','تنزيل MP4':'Descargar MP4','انتهى التسجيل':'Grabación terminada','التحكم بالمشاهدة':'Controles de visualización','سحب الفأرة':'Arrastrar el ratón','تدوير الكاميرا':'girar la cámara','العجلة':'Rueda del ratón','تقريب / إبعاد':'acercar / alejar','القائمة':'Menú','إظهار / إخفاء ESP':'Mostrar / ocultar ESP','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'o el botón ☀ — iluminación (normal / brillante / oscuro)','كاميرا: الثالثة / عين اللاعب / حرة':'cámara: tercera / ojo del jugador / libre','متابعة لاعب':'Seguir a un jugador','اضغط على لاعب لمتابعته':'Haz clic en un jugador para seguirlo','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Cámara libre — pulsa 1-9 o elige un jugador de la lista','اللاعب المتابع':'Jugador seguido','T — الإرهابيون':'T — Terroristas','CT — مكافحة الإرهاب':'CT — Antiterroristas','قائمة اللاعبين ·':'Lista de jugadores ·','لقطة شاشة ·':'Captura ·','ملء الشاشة':'Pantalla completa','فهمت — ابدأ':'Entendido — empezar','طريقة الدفع':'Método de pago','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Elige la moneda — para USDT elige su red (TRC-20 o BEP-20).','نسخ العنوان':'Copiar dirección','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copia la dirección de la wallet o escanea el código QR con tu app.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Envía solo por la red seleccionada — los fondos enviados por otra red no se pueden recuperar.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Envía la transacción desde tu wallet o exchange — verifica siempre la red.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Envía la captura de la transacción al contacto de abajo para confirmar.','لا توجد عناوين محافظ مُعدَّة بعد.':'Aún no hay direcciones de wallet configuradas.','أدوات داخل المشهد':'Herramientas en escena','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Todos los derechos reservados.','01 / DEMO ARCHIVE':'01 / ARCHIVO DE DEMOS','02 / LOCAL DEMO':'02 / DEMO LOCAL','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY EN EL NAVEGADOR','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Mira demos de Counter-Strike 1.6 del archivo sudnation.ro como replay 3D completo en tu navegador — el mapa, los jugadores y la cámara libre. Sin instalar el juego.','الموقع تحت التحديث — سنعود قريباً.':'El sitio está en actualización — volveremos pronto.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'El sitio se está actualizando — inténtalo de nuevo en unos minutos.','تم النسخ':'Copiado','تم النسخ!':'¡Copiado!','أقسام الموقع':'Secciones del sitio','اختر ملف ديمو':'Elige un archivo de demo','تبديل المظهر':'Cambiar tema','اللغة':'Idioma','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — creador de votaciones de mapas y panel del servidor','ادعم السيرفر — CryptoPay':'Apoya el servidor — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Graba lo que se reproduce ahora a un archivo MP4 — se detiene automáticamente al final','تعليمات التحكم':'Instrucciones de control','قائمة اللاعبين — اضغط على اسم لمتابعته':'Lista de jugadores — haz clic en un nombre para seguirlo','لقطة شاشة PNG للحظة الحالية':'Captura PNG del momento actual','جميع الحقوق محفوظة':'Todos los derechos reservados','ملف الديمو':'archivo de demo','الديموهات من أرشيف':'demos del archivo'},
+fr:{'الديموهات':'Démos','رفع ديمو':'Charger une démo','تبرع':'Faire un don','ادعم السيرفر':'Soutenir le serveur','Votemap — تصويت الخرائط':'Votemap — vote de cartes','أحدث الديموهات':'Dernières démos','شغّل ديمو من جهازك':'Lire une démo depuis votre appareil','شغّل أحدث ديمو':'Lire la dernière démo','شغّل الديمو':'Lire la démo','شغل الديمو':'Lire la démo','تحميل':'Télécharger','اسحب ملف':'Déposez le fichier','هنا أو انقر لاختياره':'ici ou cliquez pour choisir','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Fichier GoldSrc (protocole 5 / net 48) — fonctionne entièrement dans votre navigateur, aucun envoi serveur.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Chargement et analyse de la démo… (quelques secondes selon la taille)','إعادة المحاولة':'Réessayer','إغلاق':'Fermer','إلغاء':'Annuler','تسجيل MP4':'Enregistrer MP4','🎥 تسجيل MP4':'🎥 Enregistrer MP4','تنزيل MP4':'Télécharger MP4','انتهى التسجيل':'Enregistrement terminé','التحكم بالمشاهدة':'Commandes de visionnage','سحب الفأرة':'Glisser la souris','تدوير الكاميرا':'tourner la caméra','العجلة':'Molette','تقريب / إبعاد':'zoom avant / arrière','القائمة':'Menu','إظهار / إخفاء ESP':'Afficher / masquer l’ESP','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'ou le bouton ☀ — éclairage (normal / lumineux / sombre)','كاميرا: الثالثة / عين اللاعب / حرة':'caméra : troisième / œil du joueur / libre','متابعة لاعب':'Suivre un joueur','اضغط على لاعب لمتابعته':'Cliquez sur un joueur pour le suivre','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Caméra libre — appuyez sur 1-9 ou choisissez un joueur dans la liste','اللاعب المتابع':'Joueur suivi','T — الإرهابيون':'T — Terroristes','CT — مكافحة الإرهاب':'CT — Anti-Terroristes','قائمة اللاعبين ·':'Liste des joueurs ·','لقطة شاشة ·':'Capture ·','ملء الشاشة':'Plein écran','فهمت — ابدأ':'Compris — commencer','طريقة الدفع':'Moyen de paiement','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Choisissez la monnaie — pour USDT choisissez le réseau (TRC-20 ou BEP-20).','نسخ العنوان':'Copier l’adresse','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copiez l’adresse du portefeuille ou scannez le QR avec votre application.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Envoyez uniquement sur le réseau choisi — les fonds envoyés sur un autre réseau sont irrécupérables.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Envoyez la transaction depuis votre portefeuille ou plateforme — vérifiez toujours le réseau.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Envoyez la capture de la transaction au contact ci-dessous pour confirmation.','لا توجد عناوين محافظ مُعدَّة بعد.':'Aucune adresse de portefeuille configurée pour l’instant.','أدوات داخل المشهد':'Outils en scène','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Tous droits réservés.','01 / DEMO ARCHIVE':'01 / ARCHIVE DE DÉMOS','02 / LOCAL DEMO':'02 / DÉMO LOCALE','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY NAVIGATEUR','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Regardez des démos Counter-Strike 1.6 des archives sudnation.ro en replay 3D complet dans votre navigateur — la carte, les joueurs et la caméra libre. Sans installer le jeu.','الموقع تحت التحديث — سنعود قريباً.':'Le site est en cours de mise à jour — nous revenons bientôt.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Le site est en cours de mise à jour — réessayez dans quelques minutes.','تم النسخ':'Copié','تم النسخ!':'Copié !','أقسام الموقع':'Sections du site','اختر ملف ديمو':'Choisir un fichier de démo','تبديل المظهر':'Changer le thème','اللغة':'Langue','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — créateur de votes de cartes et panneau serveur','ادعم السيرفر — CryptoPay':'Soutenir le serveur — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Enregistre la lecture actuelle en MP4 — s’arrête automatiquement à la fin','تعليمات التحكم':'Instructions de contrôle','قائمة اللاعبين — اضغط على اسم لمتابعته':'Liste des joueurs — cliquez un nom pour le suivre','لقطة شاشة PNG للحظة الحالية':'Capture PNG de l’instant courant','جميع الحقوق محفوظة':'Tous droits réservés','ملف الديمو':'fichier de démo','الديموهات من أرشيف':'démos des archives'},
+de:{'الديموهات':'Demos','رفع ديمو':'Demo hochladen','تبرع':'Spenden','ادعم السيرفر':'Server unterstützen','Votemap — تصويت الخرائط':'Votemap — Map-Abstimmung','أحدث الديموهات':'Neueste Demos','شغّل ديمو من جهازك':'Demo vom Gerät abspielen','شغّل أحدث ديمو':'Neueste Demo abspielen','شغّل الديمو':'Demo abspielen','شغل الديمو':'Demo abspielen','تحميل':'Herunterladen','اسحب ملف':'Datei hierher ziehen','هنا أو انقر لاختياره':'oder klicken zum Auswählen','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'GoldSrc-Datei (Protokoll 5 / net 48) — läuft komplett im Browser, kein Upload.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Demo wird geladen und analysiert… (kann je nach Größe einige Sekunden dauern)','إعادة المحاولة':'Erneut versuchen','إغلاق':'Schließen','إلغاء':'Abbrechen','تسجيل MP4':'MP4 aufnehmen','🎥 تسجيل MP4':'🎥 MP4 aufnehmen','تنزيل MP4':'MP4 herunterladen','انتهى التسجيل':'Aufnahme beendet','التحكم بالمشاهدة':'Ansicht-Steuerung','سحب الفأرة':'Maus ziehen','تدوير الكاميرا':'Kamera drehen','العجلة':'Mausrad','تقريب / إبعاد':'zoomen / herauszoomen','القائمة':'Menü','إظهار / إخفاء ESP':'ESP ein-/ausblenden','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'oder ☀-Taste — Beleuchtung (normal / hell / dunkel)','كاميرا: الثالثة / عين اللاعب / حرة':'Kamera: dritte / Spielerauge / frei','متابعة لاعب':'Spieler folgen','اضغط على لاعب لمتابعته':'Klicke einen Spieler an, um ihm zu folgen','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Freie Kamera — 1-9 drücken oder einen Spieler aus der Liste wählen','اللاعب المتابع':'Verfolgter Spieler','T — الإرهابيون':'T — Terroristen','CT — مكافحة الإرهاب':'CT — Anti-Terror-Einheit','قائمة اللاعبين ·':'Spielerliste ·','لقطة شاشة ·':'Screenshot ·','ملء الشاشة':'Vollbild','فهمت — ابدأ':'Verstanden — starten','طريقة الدفع':'Zahlungsmethode','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Münze wählen — für USDT das Netzwerk wählen (TRC-20 oder BEP-20).','نسخ العنوان':'Adresse kopieren','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Wallet-Adresse kopieren oder QR-Code mit der Wallet-App scannen.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Nur über das gewählte Netzwerk senden — an anderes Netzwerk gesendete Beträge sind verloren.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Transaktion aus Wallet oder Börse senden — Netzwerk immer prüfen.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Sende den Screenshot der Transaktion zur Bestätigung an den Kontakt unten.','لا توجد عناوين محافظ مُعدَّة بعد.':'Noch keine Wallet-Adressen konfiguriert.','أدوات داخل المشهد':'Werkzeuge in der Szene','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Alle Rechte vorbehalten.','01 / DEMO ARCHIVE':'01 / DEMO-ARCHIV','02 / LOCAL DEMO':'02 / LOKALE DEMO','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • BROWSER-REPLAY','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Counter-Strike-1.6-Demos aus dem sudnation.ro-Archiv als vollständiges 3D-Replay im Browser — Karte, Spieler und freie Kamera. Keine Installation nötig.','الموقع تحت التحديث — سنعود قريباً.':'Die Seite wird aktualisiert — wir sind bald zurück.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Die Seite wird aktualisiert — bitte in ein paar Minuten erneut versuchen.','تم النسخ':'Kopiert','تم النسخ!':'Kopiert!','أقسام الموقع':'Seitenbereiche','اختر ملف ديمو':'Demo-Datei wählen','تبديل المظهر':'Design wechseln','اللغة':'Sprache','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — Map-Vote-Builder & Server-Panel','ادعم السيرفر — CryptoPay':'Server unterstützen — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Nimmt die aktuelle Wiedergabe als MP4 auf — stoppt automatisch am Ende','تعليمات التحكم':'Steuerungshilfe','قائمة اللاعبين — اضغط على اسم لمتابعته':'Spielerliste — Name anklicken zum Folgen','لقطة شاشة PNG للحظة الحالية':'PNG-Screenshot des aktuellen Moments','جميع الحقوق محفوظة':'Alle Rechte vorbehalten','ملف الديمو':'Demo-Datei','الديموهات من أرشيف':'Demos aus dem Archiv'},
+pt:{'الديموهات':'Demos','رفع ديمو':'Carregar demo','تبرع':'Doar','ادعم السيرفر':'Apoie o servidor','Votemap — تصويت الخرائط':'Votemap — votação de mapas','أحدث الديموهات':'Demos recentes','شغّل ديمو من جهازك':'Reproduzir demo do dispositivo','شغّل أحدث ديمو':'Reproduzir o último demo','شغّل الديمو':'Reproduzir demo','شغل الديمو':'Reproduzir demo','تحميل':'Descarregar','اسحب ملف':'Arraste o ficheiro','هنا أو انقر لاختياره':'aqui ou clique para escolher','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'Ficheiro GoldSrc (protocolo 5 / net 48) — funciona por completo no navegador e não é enviado a nenhum servidor.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'A carregar e analisar a demo… (pode demorar alguns segundos conforme o tamanho)','إعادة المحاولة':'Tentar novamente','إغلاق':'Fechar','إلغاء':'Cancelar','تسجيل MP4':'Gravar MP4','🎥 تسجيل MP4':'🎥 Gravar MP4','تنزيل MP4':'Descarregar MP4','انتهى التسجيل':'Gravação concluída','التحكم بالمشاهدة':'Controles de visualização','سحب الفأرة':'Arrastar o rato','تدوير الكاميرا':'rodar a câmara','العجلة':'Roda do rato','تقريب / إبعاد':'aproximar / afastar','القائمة':'Menu','إظهار / إخفاء ESP':'Mostrar / ocultar ESP','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'ou o botão ☀ — iluminação (normal / claro / escuro)','كاميرا: الثالثة / عين اللاعب / حرة':'câmara: terceira / olho do jogador / livre','متابعة لاعب':'Seguir um jogador','اضغط على لاعب لمتابعته':'Clique num jogador para segui-lo','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Câmara livre — prima 1-9 ou escolha um jogador da lista','اللاعب المتابع':'Jogador seguido','T — الإرهابيون':'T — Terroristas','CT — مكافحة الإرهاب':'CT — Antiterroristas','قائمة اللاعبين ·':'Lista de jogadores ·','لقطة شاشة ·':'Captura ·','ملء الشاشة':'Ecrã inteiro','فهمت — ابدأ':'Entendido — começar','طريقة الدفع':'Método de pagamento','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Escolha a moeda — para USDT escolha a rede (TRC-20 ou BEP-20).','نسخ العنوان':'Copiar endereço','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Copie o endereço da wallet ou leia o QR na sua app.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Envie apenas pela rede escolhida — fundos enviados por outra rede não podem ser recuperados.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'Envie a transação da sua wallet ou exchange — verifique sempre a rede.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Envie a captura da transação ao contacto abaixo para confirmação.','لا توجد عناوين محافظ مُعدَّة بعد.':'Ainda não há endereços de wallet configurados.','أدوات داخل المشهد':'Ferramentas em cena','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Todos os direitos reservados.','01 / DEMO ARCHIVE':'01 / ARQUIVO DE DEMOS','02 / LOCAL DEMO':'02 / DEMO LOCAL','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • REPLAY NO NAVEGADOR','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'Veja demos de Counter-Strike 1.6 do arquivo sudnation.ro como replay 3D completo no navegador — o mapa, os jogadores e a câmara livre. Sem instalar o jogo.','الموقع تحت التحديث — سنعود قريباً.':'O site está em atualização — voltamos em breve.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'O site está a ser atualizado — tente novamente em alguns minutos.','تم النسخ':'Copiado','تم النسخ!':'Copiado!','أقسام الموقع':'Secções do site','اختر ملف ديمو':'Escolher ficheiro de demo','تبديل المظهر':'Mudar tema','اللغة':'Idioma','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — criador de votações de mapas e painel do servidor','ادعم السيرفر — CryptoPay':'Apoie o servidor — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Grava o que está a ser reproduzido para MP4 — para automaticamente no fim','تعليمات التحكم':'Instruções de controlo','قائمة اللاعبين — اضغط على اسم لمتابعته':'Lista de jogadores — clique num nome para segui-lo','لقطة شاشة PNG للحظة الحالية':'Captura PNG do momento atual','جميع الحقوق محفوظة':'Todos os direitos reservados','ملف الديمو':'ficheiro de demo','الديموهات من أرشيف':'demos do arquivo'},
+tr:{'الديموهات':'Demolar','رفع ديمو':'Demo yükle','تبرع':'Bağış','ادعم السيرفر':'Sunucuyu destekle','Votemap — تصويت الخرائط':'Votemap — harita oylaması','أحدث الديموهات':'Son demolar','شغّل ديمو من جهازك':'Cihazından demo oynat','شغّل أحدث ديمو':'En son demoyu oynat','شغّل الديمو':'Demoyu oynat','شغل الديمو':'Demoyu oynat','تحميل':'İndir','اسحب ملف':'Dosyayı sürükle','هنا أو انقر لاختياره':'buraya bırak veya seçmek için tıkla','ملف GoldSrc (بروتوكول 5 / net 48) — يعمل كاملاً داخل متصفحك ولا يُرسل لأي خادم.':'GoldSrc dosyası (protokol 5 / net 48) — tamamen tarayıcında çalışır, hiçbir sunucuya yüklenmez.','جارٍ تحميل الديمو وتحليله… (قد يستغرق بضع ثوانٍ حسب حجم الملف)':'Demo yükleniyor ve çözümleniyor… (dosya boyutuna göre birkaç saniye sürebilir)','إعادة المحاولة':'Tekrar dene','إغلاق':'Kapat','إلغاء':'İptal','تسجيل MP4':'MP4 kaydı','🎥 تسجيل MP4':'🎥 MP4 kaydı','تنزيل MP4':'MP4 indir','انتهى التسجيل':'Kayıt tamamlandı','التحكم بالمشاهدة':'İzleme kontrolleri','سحب الفأرة':'Fareyi sürükle','تدوير الكاميرا':'kamerayı döndür','العجلة':'Fare tekerleği','تقريب / إبعاد':'yakınlaştır / uzaklaştır','القائمة':'Menü','إظهار / إخفاء ESP':'ESP göster/gizle','أو زر ☀ تغيير الإضاءة (عادي / ساطع / داكن)':'veya ☀ düğmesi — aydınlatma (normal / parlak / karanlık)','كاميرا: الثالثة / عين اللاعب / حرة':'kamera: üçüncü / oyuncu gözü / serbest','متابعة لاعب':'Oyuncuyu takip et','اضغط على لاعب لمتابعته':'Takip etmek için bir oyuncuya tıkla','كاميرا حرة — اضغط 1-9 أو اختر لاعبًا من القائمة للمتابعة':'Serbest kamera — takip için 1-9’a bas veya listeden bir oyuncu seç','اللاعب المتابع':'Takip edilen oyuncu','T — الإرهابيون':'T — Teröristler','CT — مكافحة الإرهاب':'CT — Terörle Mücadele','قائمة اللاعبين ·':'Oyuncu listesi ·','لقطة شاشة ·':'Ekran görüntüsü ·','ملء الشاشة':'Tam ekran','فهمت — ابدأ':'Anladım — başla','طريقة الدفع':'Ödeme yöntemi','اختر العملة — ولـ USDT اختر شبكتها (TRC-20 أو BEP-20).':'Coin’i seç — USDT için ağını seç (TRC-20 veya BEP-20).','نسخ العنوان':'Adresi kopyala','انسخ عنوان المحفظة أو امسح رمز QR بتطبيق محفظتك.':'Cüzdan adresini kopyala veya QR kodunu cüzdan uygulamanla okut.','أرسل على الشبكة المحددة فقط — الأموال المرسلة على شبكة أخرى لا يمكن استرجاعها.':'Yalnızca seçilen ağa gönder — başka bir ağa gönderilen fonlar geri alınamaz.','أرسل الدفعة من محفظتك أو منصة التداول — تحقق من الشبكة دائمًا.':'İşlemi cüzdanından veya borsadan gönder — ağı her zaman doğrula.','أرسل لقطة الدفعة إلى جهة الاتصال أدناه للتأكيد.':'Onay için işlem ekran görüntüsünü aşağıdaki iletişime gönder.','لا توجد عناوين محافظ مُعدَّة بعد.':'Henüz cüzdan adresi yapılandırılmadı.','أدوات داخل المشهد':'Sahne içi araçlar','(MIT) · جميع الحقوق محفوظة.':'(MIT) · Tüm hakları saklıdır.','01 / DEMO ARCHIVE':'01 / DEMO ARŞİVİ','02 / LOCAL DEMO':'02 / YEREL DEMO','DEMO PLAYER • BROWSER REPLAY':'DEMO PLAYER • TARAYICI REPLAY','شاهد ديموهات Counter-Strike 1.6 من أرشيف sudnation.ro بإعادة تشغيل ثلاثية الأبعاد كاملة داخل المتصفح — الخريطة، اللاعبون، والكاميرا الحرة. لا حاجة لتثبيت اللعبة.':'sudnation.ro arşivindeki Counter-Strike 1.6 demolarını tarayıcında tam 3D replay olarak izle — harita, oyuncular ve serbest kamera. Oyun kurulumu gerekmez.','الموقع تحت التحديث — سنعود قريباً.':'Site güncelleniyor — yakında döneceğiz.','جارٍ تحديث الموقع، حاول الدخول بعد قليل.':'Site güncelleniyor — birkaç dakika sonra tekrar deneyin.','تم النسخ':'Kopyalandı','تم النسخ!':'Kopyalandı!','أقسام الموقع':'Site bölümleri','اختر ملف ديمو':'Demo dosyası seç','تبديل المظهر':'Tema değiştir','اللغة':'Dil','SUDAMX-Command — بناء تصويت الخرائط ولوحة إدارة السيرفر':'SUDAMX-Command — harita oylama oluşturucu ve sunucu paneli','ادعم السيرفر — CryptoPay':'Sunucuyu destekle — CryptoPay','تسجيل ما يُعرض الآن إلى ملف MP4 — يتوقف تلقائياً عند الإيقاف':'Şu an oynatılanı MP4 dosyasına kaydeder — sonunda otomatik durur','تعليمات التحكم':'Kontrol talimatları','قائمة اللاعبين — اضغط على اسم لمتابعته':'Oyuncu listesi — takip etmek için bir isme tıkla','لقطة شاشة PNG للحظة الحالية':'Geçerli anın PNG ekran görüntüsü','جميع الحقوق محفوظة':'Tüm hakları saklıdır','ملف الديمو':'demo dosyası','الديموهات من أرشيف':'arşivden demolar'}
 };
 var I18N_RE={
 en:[[/لاعبًا/g,'players'],[/بواسطة/g,'by'],[/ثانية/g,'s']],
@@ -781,13 +818,15 @@ fr:[[/لاعبًا/g,'joueurs'],[/بواسطة/g,'par'],[/ثانية/g,'s']],
 de:[[/لاعبًا/g,'Spieler'],[/بواسطة/g,'von'],[/ثانية/g,'s']],
 pt:[[/لاعبًا/g,'jogadores'],[/بواسطة/g,'por'],[/ثانية/g,'s']],
 tr:[[/لاعبًا/g,'oyuncu'],[/بواسطة/g,'tarafından'],[/ثانية/g,'sn']]};
+var extraTranslations={en:['Powered by','Don’t show instructions automatically again','Hover over or click the player to use keyboard shortcuts.'],ro:['Redare prin','Nu mai afișa automat instrucțiunile','Treceți cursorul peste player sau faceți clic în el pentru comenzile rapide.'],es:['Reproducido con','No mostrar las instrucciones automáticamente de nuevo','Pasa el cursor o haz clic en el reproductor para usar los atajos.'],fr:['Lecture avec','Ne plus afficher automatiquement les instructions','Survolez ou cliquez dans le lecteur pour utiliser les raccourcis.'],de:['Wiedergabe mit','Anleitung nicht mehr automatisch anzeigen','Für Tastenkürzel den Mauszeiger über den Player bewegen oder hineinklicken.'],pt:['Reproduzido com','Não mostrar automaticamente as instruções novamente','Passe o rato sobre o leitor ou clique nele para usar os atalhos.'],tr:['Oynatıcı','Talimatları otomatik olarak tekrar gösterme','Klavye kısayolları için oynatıcının üzerine gelin veya içine tıklayın.']};
+Object.keys(extraTranslations).forEach(function(l){var v=extraTranslations[l];I18N[l]['التشغيل عبر']=v[0];I18N[l]['لا تظهر التعليمات تلقائيًا مرة أخرى']=v[1];I18N[l]['مرّر المؤشر فوق المشغّل أو انقر داخله لاستخدام اختصارات لوحة المفاتيح.']=v[2]});
 var LANG=CURLOCALE||'ar';
 var ORIGT=new WeakMap(),ORIGA=new WeakMap();
 function normk(t){return t.trim().replace(/\s+/g,' ')}
 function trText(t){
   if(!t)return t;
   var d=I18N[LANG],key=normk(t);
-  if(d&&d[key]!==undefined&&LANG!=='ar')return d[key];
+  if(d&&d[key]!==undefined&&LANG!=='ar'){var m=t.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[1]+d[key]+m[3]}
   if(LANG!=='ar'){var s2=t;for(var i=0;i<(I18N_RE[LANG]||[]).length;i++){s2=s2.replace(I18N_RE[LANG][i][0],I18N_RE[LANG][i][1])}if(s2!==t)return s2}
   return t;
 }
@@ -808,15 +847,17 @@ function applyLangAll(root){
   var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;return (p&&p.tagName!=='SCRIPT'&&p.tagName!=='STYLE')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
   var nodes=[],n;
   while((n=w.nextNode())){
-    if(!/[\u0600-\u06FF]/.test(n.nodeValue)&&!(I18N[LANG]&&I18N[LANG][normk(n.nodeValue)]!==undefined))continue;
+    if(!ORIGT.has(n)&&!/[\u0600-\u06FF]/.test(n.nodeValue)&&!(I18N[LANG]&&I18N[LANG][normk(n.nodeValue)]!==undefined))continue;
     if(!ORIGT.has(n))ORIGT.set(n,n.nodeValue);
     nodes.push(n);
   }
-  nodes.forEach(function(n){var v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+  nodes.forEach(function(n){var original=ORIGT.get(n);var v=trText(original);if(v!==n.nodeValue)n.nodeValue=v});
   root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(function(el){
     ['title','aria-label','placeholder'].forEach(function(a){
-      var v=el.getAttribute(a);if(!v||!/[\u0600-\u06FF]/.test(v))return;
-      if(!ORIGA.get(el)){ORIGA.set(el,{})}var om=ORIGA.get(el);if(!om[a])om[a]=v;
+      var current=el.getAttribute(a);if(!current)return;
+      var existing=ORIGA.get(el), v=existing && existing[a] || current;
+      if(!/[\u0600-\u06FF]/.test(v))return;
+      if(!existing){ORIGA.set(el,{})}var om=ORIGA.get(el);if(!om[a])om[a]=v;
       var d=I18N[LANG],t=normk(v);
       if(d&&d[t]!==undefined)el.setAttribute(a,d[t]);
       else if(I18N_RE[LANG])I18N_RE[LANG].forEach(function(r){el.setAttribute(a,v.replace(r[0],r[1]))});
@@ -846,20 +887,12 @@ function setLang(l){
 })();
 </script>
 <script type="module">
-import { createCsViewer } from './cs-viewer.js'
+import { createCsViewer } from './cs-viewer.js?v=dee325186440'
 
 /* ===== مصدر ملفات الديمو: Cloudflare R2 (bucket sud-demos) ===== */
 const R2_BASE = 'https://pub-2ffc9d32c3f744a5995184f384d512d3.r2.dev/demos/'
 
 const DEMOS = [
-  {
-    id: '70892622af82ea0eba95bd5758a9861c',
-    file: 'ext_wall.dem',
-    player: 'ext', reason: 'Wallhack', server: 'PUBLIC',
-    map: 'de_amr', duration: 362, sizeMB: 23.6, date: '2026-12-05',
-    author: 'alekzander', downloads: 0,
-    players: ['MahmouD', 'alekzander', 'teoo1', 'tMz1ELMAESTR0-', 'stingray', 'KeKe', 'TwisT', 'kiteen', 'LiviuSymy', 'hAyabusa', 'BeT1vu', 'CIUMA', 'mariiuuszftw ~', 'Han.PinkY', 'Emrys', 'bymbo', 'gombotz', 'Oana.'],
-  },
   {
     id: 'd102f0127119088c4f9ea138b4b51421',
     file: 'charlie_kirk_wall.dem',
@@ -880,39 +913,115 @@ const DEMOS = [
 
 const fmtTime = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`
 
-/* ===== بناء البطاقات ===== */
-const grid = document.getElementById('demoGrid')
-for (const d of DEMOS) {
-  const card = document.createElement('div')
-  card.className = 'demo-card rv'
-  card.style.setProperty('--rd', (DEMOS.indexOf(d) * 70) + 'ms')
-  card.innerHTML = `
-    <div class="thumb">
-      <span class="map-badge"><i class="fas fa-map-location-dot"></i> ${d.map}</span>
-      <span class="srv ${d.server === 'PUBLIC' ? 'srv-public' : 'srv-mix'}">${d.server}</span>
-      <span class="play-ico"><i class="fas fa-play"></i></span>
-    </div>
-    <div class="body">
-      <h3><span>${d.player}</span> <span class="reason">${d.reason}</span></h3>
-      <div class="meta">
-        <span><i class="fas fa-clock"></i> <span class="v">${fmtTime(d.duration)}</span></span>
-        <span><i class="fas fa-database"></i> <span class="v">${d.sizeMB} MB</span></span>
-        <span><i class="fas fa-calendar"></i> <span class="v">${d.date}</span></span>
-      </div>
-      <div class="players-row"><i class="fas fa-users"></i> <b>${d.players.length}</b> لاعبًا · بواسطة ${d.author}</div>
-      <div class="actions">
-        <button class="btn play-now" data-watch="${d.file}">
-          <i class="fas fa-play"></i> شغّل الديمو
-        </button>
-        <a class="btn" href="${d.id ? 'https://sudnation.ro/test/demo-download.php?id=' + d.id : R2_BASE + d.file}" download>
-          <i class="fas fa-download"></i> .dem
-        </a>
-      </div>
-    </div>`
-  grid.appendChild(card)
-  if (window.__reveal) window.__reveal(card)
-  else card.classList.add('in')
+function h(tag, cls, text) {
+  const n = document.createElement(tag)
+  if (cls) n.className = cls
+  if (text != null) n.textContent = text
+  return n
 }
+function fa(name) {
+  const i = document.createElement('i')
+  i.className = name
+  i.setAttribute('aria-hidden', 'true')
+  return i
+}
+function ltr(text) {
+  const n = document.createElement('bdi')
+  n.dir = 'ltr'
+  n.textContent = text
+  return n
+}
+function metaItem(icon, value) {
+  const wrap = h('span')
+  const v = h('span', 'v')
+  v.append(ltr(value))
+  wrap.append(fa(icon), ' ', v)
+  return wrap
+}
+
+function demoCard(d) {
+  const card = h('div', 'demo-card rv')
+  const thumb = h('div', 'thumb')
+  const mapBadge = h('span', 'map-badge')
+  mapBadge.append(fa('fas fa-map-location-dot'), ` ${d.map}`)
+  const playIco = h('span', 'play-ico')
+  playIco.append(fa('fas fa-play'))
+  thumb.append(mapBadge, h('span', d.server === 'PUBLIC' ? 'srv srv-public' : 'srv srv-mix', d.server), playIco)
+
+  const heading = h('h3')
+  const name = h('span')
+  name.append(ltr(d.player))
+  heading.append(name, ' ', h('span', 'reason', d.reason))
+
+  const meta = h('div', 'meta')
+  meta.append(
+    metaItem('fas fa-clock', fmtTime(d.duration)),
+    metaItem('fas fa-database', `${d.sizeMB} MB`),
+    metaItem('fas fa-calendar', d.date),
+  )
+
+  const players = h('div', 'players-row')
+  if (Array.isArray(d.players)) {
+    const count = h('b', '', String(d.players.length))
+    players.append(fa('fas fa-users'), ' ', count, ' لاعبًا')
+    if (d.author) players.append(' · بواسطة ', ltr(d.author))
+  } else {
+    players.append(fa('fas fa-globe'), ' ديمو منشور')
+  }
+
+  const playBtn = h('button', 'btn play-now')
+  playBtn.type = 'button'
+  playBtn.dataset.watch = d.file
+  playBtn.append(fa('fas fa-play'), ' شغّل الديمو')
+
+  const dl = h('a', 'btn')
+  dl.href = R2_BASE + d.file
+  dl.setAttribute('download', '')
+  dl.append(fa('fas fa-download'), ' ', ltr('.dem'))
+
+  const actions = h('div', 'actions')
+  actions.append(playBtn, dl)
+  const body = h('div', 'body')
+  body.append(heading, meta, players, actions)
+  card.append(thumb, body)
+  return card
+}
+
+const grid = document.getElementById('demoGrid')
+const builtInDemos = DEMOS.slice()
+let publishedSignature = ''
+function renderDemoCards() {
+  const cards = [...DEMOS].sort((a,b) => (Date.parse(b.date)||0)-(Date.parse(a.date)||0)).map((d, i) => {
+    const card = demoCard(d)
+    card.style.setProperty('--rd', (i * 70) + 'ms')
+    return card
+  })
+  grid.replaceChildren(...cards)
+  for (const card of cards) {
+    if (window.__reveal) window.__reveal(card)
+    else card.classList.add('in')
+  }
+}
+renderDemoCards()
+async function refreshPublishedDemos() {
+  try {
+    const response = await fetch('api/demos', { cache: 'no-store' })
+    if (!response.ok) return
+    const data = await response.json()
+    if (!data.ok || !Array.isArray(data.demos)) return
+    // قائمة مُدارة من اللوحة: إن وجدت تُستخدم كما هي بالكامل؛ إن كانت فارغة
+    // يبقى عرض الديموهات المدمجة كما هو (أمان عند فقدان KV).
+    const managed = data.demos.filter(d => typeof d.file === 'string' && /\.dem$/i.test(d.file)
+      && !d.file.includes('..') && d.file.length < 120)
+    const sig = JSON.stringify(managed)
+    if (!managed.length || sig === publishedSignature) return
+    publishedSignature = sig
+    DEMOS.splice(0, DEMOS.length, ...managed)
+    renderDemoCards()
+  } catch (error) { console.warn('تعذّر تحديث قائمة الديموهات المنشورة.') }
+}
+refreshPublishedDemos()
+setInterval(refreshPublishedDemos, 30000)
 
 /* ===== HUD بأسلوب CS داخل المشهد ===== */
 /* ملاحظة: ملفات الديمو (HLTV) لا تحمل HP/الدرع/السلاح-الذخيرة للاعبين — تُسجَّل فقط في clientdata للاعب المحلي بسجلات POV.
@@ -1026,34 +1135,6 @@ const title = document.getElementById('modalTitle')
 const hint = document.getElementById('loadHint')
 let currentViewer = null
 
-/* ===== الفيديو حسب صاحب الديمو + سلاسة الكاميرا =====
- * المكتبة تملك ثلاث معلومات نستخدمها:
- *  hud.localSlot  — فتحة صاحب التسجيل (POV)، و null في HLTV
- *  hud.spectating — سلسلة «مَن يشاهده صاحب الديمو» لحظة بلحظة
- *  spectateCam    — مُلحق يجعل الكاميرا تلاحق ذلك المشاهَد بنعومة
- * الاستراتيجية:
- *  1) POV حقيقي (سجّل نفسه ولا يُشاهد أحدًا): عين صاحب الديمو مباشرة.
- *  2) POV مشاهدة أو HLTV بكاميرا مخرج: تلاحُق سلس لمشاهَد صاحب الديمو.
- *  3) لا معلومات متابعة: نتبع أول لاعب حقيقي بدل كاميرا حرة معلقة في الهواء.
- */
-function followDemoOwner(viewer) {
-  try {
-    const hud = viewer.replay?.hud
-    const spectating = hud?.spectating?.length > 0
-    if (hud?.localSlot && !spectating) {
-      // POV حقيقي — عين صاحب الديمو مباشرة
-      viewer.follow(hud.localSlot)
-      viewer.setMode('eye')
-      return
-    }
-    // HLTV أو POV مشاهدة — نبدأ بمطاردة سلسة ثم نترك spectateCam يتولى التتبع
-    const players = (viewer.players() || []).filter(p => p.slot > 0)
-    if (players.length) viewer.follow(players[0].slot)
-    viewer.applySpectatorCam()
-    viewer.setMode('third-person')
-  } catch (err) { /* أي فشل هنا لا يجب أن يوقف التشغيل */ }
-}
-
 /* ===== أدوات المشاهدة V2 (ملء شاشة / لقطة / قائمة لاعبين / تعليمات / تحميل بنسبة) ===== */
 const vwrap = document.querySelector('.viewer-wrap')
 const fsBtn = document.getElementById('fsBtn')
@@ -1073,6 +1154,7 @@ const loadRetryBtn = document.getElementById('loadRetry')
 let loadAbort = null
 let lastDemoAttempt = null   // { url, title } لإعادة المحاولة
 let loadStallTimer = null
+let rosterVisibilityTimer = null
 
 /* ===== مرحلة التحميل المرئية ===== */
 function setLoadStage(label) { loadStage.textContent = label }
@@ -1090,7 +1172,7 @@ function setLoadProgress(loaded, total) {
 /* ترجمة أخطاء المكتبة/الشبكة إلى رسائل عربية مفهومة */
 function friendlyError(e) {
   const m = String(e && e.message ? e.message : e || '')
-  if (/Failed to fetch|NetworkError|ERR_NETWORK|aborted|timeout/i.test(m))
+  if (/Failed to fetch|NetworkError|ERR_NETWORK|aborted|timeout|انقطع التحميل/i.test(m))
     return 'انقطع الاتصال أثناء تحميل الملف — تحقق من الشبكة ثم أعد المحاولة'
   if (/HTTP 40[34]/.test(m))
     return 'الملف غير موجود على الخادم (404) — ربما حُذف أو تغيّر رابطه'
@@ -1102,7 +1184,7 @@ function friendlyError(e) {
     return 'خريطة هذا الديمو غير متوفرة على الخادم بعد — أبلغ الإدارة لإضافتها'
   if (/WebGL/.test(m))
     return 'متصفحك لا يدعم WebGL أو أن العرض ثلاثي الأبعاد معطّل — فعّل تسريع العتاد من إعدادات المتصفح'
-  return 'تعذّر تشغيل الديمو: ' + (m.slice(0, 140) || 'خطأ غير معروف')
+  return 'تعذّر تشغيل الديمو. تأكد من صلاحية الملف واتصالك بالإنترنت، ثم أعد المحاولة.'
 }
 
 /* مربع خطأ واضح + زر إعادة المحاولة + سطر تشخيص صغير */
@@ -1116,16 +1198,10 @@ function showLoadError(msg, dbg) {
   const t = document.createElement('b')
   t.textContent = '⚠ ' + msg
   box.appendChild(t)
-  if (dbg) {
-    const d = document.createElement('div')
-    d.className = 'dbg'
-    d.textContent = dbg
-    box.appendChild(d)
-  }
   hint.appendChild(box)
   hint.style.color = ''; hint.style.display = 'block'
   loadRetryBtn.hidden = false
-  console.warn('[SUD viewer] diagnostics:', dbg)
+  console.warn('[SUD viewer] تعذّر تحميل الديمو')
 }
 
 function hideLoadError() {
@@ -1150,11 +1226,12 @@ async function fetchWithProgress(url, signal, onProgress) {
   if (!res.body) return new Uint8Array(await res.arrayBuffer())
   const reader = res.body.getReader()
   const chunks = []
-  let loaded = 0, lastTick = Date.now()
+  let loaded = 0, lastTick = Date.now(), stalled = false
   clearInterval(loadStallTimer)
   loadStallTimer = setInterval(() => {
     if (Date.now() - lastTick > 15000) {
-      try { reader.cancel() } catch (err) {}
+      stalled = true
+      void reader.cancel().catch(() => {})
     }
   }, 3000)
   try {
@@ -1167,6 +1244,7 @@ async function fetchWithProgress(url, signal, onProgress) {
       onProgress(loaded, total)
     }
   } finally { clearInterval(loadStallTimer) }
+  if (stalled || (total && loaded < total)) throw new Error('انقطع التحميل')
   const out = new Uint8Array(loaded)
   let off = 0
   for (const c of chunks) { out.set(c, off); off += c.length }
@@ -1189,48 +1267,66 @@ async function fetchWithRetry(url, signal, onProgress, attempts = 3) {
   throw lastErr
 }
 
-/* ملء الشاشة */
-fsBtn.addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
-  else vwrap.requestFullscreen().catch(() => alert('متصفحك لا يدعم ملء الشاشة هنا'))
+/* ملء الشاشة: نعرض حالة انتقال حتى يُعاد رسم المشهد بالحجم الجديد. */
+const fullscreenTransition = document.getElementById('fullscreenTransition')
+let fullscreenTimer
+function finishFullscreenTransition() {
+  clearTimeout(fullscreenTimer)
+  requestAnimationFrame(() => {
+    try {
+      if (currentViewer?.viewer) {
+        currentViewer.viewer.resize()
+        if (currentViewer.replay) currentViewer.viewer.render(currentViewer.currentTime)
+      }
+    } catch (err) { console.warn('[SUD viewer] resize failed', err) }
+    requestAnimationFrame(() => { fullscreenTransition.hidden = true })
+  })
+  fullscreenTimer = setTimeout(() => { fullscreenTransition.hidden = true }, 2000)
+}
+fsBtn.addEventListener('click', async () => {
+  fullscreenTransition.hidden = false
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await vwrap.requestFullscreen()
+  } catch (err) {
+    fullscreenTransition.hidden = true
+    alert('متصفحك لا يدعم ملء الشاشة هنا')
+  }
 })
 document.addEventListener('fullscreenchange', () => {
   fsBtn.querySelector('i').className = document.fullscreenElement ? 'fas fa-compress' : 'fas fa-expand'
   fsBtn.classList.toggle('on', !!document.fullscreenElement)
-  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
+  fullscreenTransition.hidden = false
+  finishFullscreenTransition()
 })
 
-/* لقطة شاشة PNG — عبر grabFrame لأن كانفس WebGL لا يحتفظ بالبفر */
+/* لقطة من إطار العارض بعد رسمه، دون الاعتماد على ImageCapture. */
 shotBtn.addEventListener('click', async () => {
-  const canvas = getViewerCanvas()
-  if (!canvas) { alert('افتح الديمو أولاً'); return }
-  let blob = null
+  if (!currentViewer) { alert('افتح الديمو أولاً'); return }
   try {
-    const track = canvas.captureStream(60).getVideoTracks()[0]
-    if (window.ImageCapture) {
-      const frame = await new ImageCapture(track).grabFrame()
-      const c = document.createElement('canvas')
-      c.width = frame.width; c.height = frame.height
-      c.getContext('2d').drawImage(frame, 0, 0)
-      blob = await new Promise(r => c.toBlob(r, 'image/png'))
-    }
-    track.stop()
-  } catch (err) { /* نجرّب البديل */ }
-  if (!blob) { try { blob = await new Promise(r => canvas.toBlob(r, 'image/png')) } catch (err) {} }
-  if (!blob) { alert('تعذّر التقاط اللقطة — جرّب Chrome أو Edge حديث'); return }
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `screenshot-${(title.textContent || 'demo').replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 40)}-${Date.now()}.png`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 5000)
+    const blob = await currentViewer.capturePng()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `screenshot-${Date.now()}.png`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  } catch { alert('تعذّر التقاط اللقطة، حاول مرة أخرى') }
 })
 
 /* قائمة اللاعبين */
 rosterBtn.addEventListener('click', () => {
   rosterEl.hidden = !rosterEl.hidden
   rosterBtn.classList.toggle('on', !rosterEl.hidden)
+  if (!rosterEl.hidden) updateRosterVisibility()
 })
+
+function updateRosterVisibility() {
+  if (!currentViewer?.viewer || rosterEl.hidden) return
+  for (const li of rosterEl.querySelectorAll('li[data-slot]')) {
+    li.hidden = currentViewer.viewer.isDead(Number(li.dataset.slot), currentViewer.currentTime)
+  }
+}
 
 function setRosterActive(slotNo) {
   if (slotNo == null) return
@@ -1239,7 +1335,7 @@ function setRosterActive(slotNo) {
 
 async function buildRoster(viewer) {
   let ps = []
-  try { ps = viewer.players(); if (ps && ps.then) ps = await ps } catch (err) {}
+  try { ps = viewer.players(); if (ps && ps.then) ps = await ps } catch (err) { console.warn('تعذّر تجهيز قائمة اللاعبين', err) }
   if ((!ps || !ps.length) && viewer.replay && viewer.replay.players) {
     ps = viewer.replay.players.map(p => ({ slot: p.slot, name: p.name, team: p.team }))
   }
@@ -1265,11 +1361,13 @@ async function buildRoster(viewer) {
     })
     ;(Number(p.team) === 1 ? listT : listCT).appendChild(li)
   }
-  rosterEl.hidden = window.innerWidth <= 900
-  rosterBtn.classList.toggle('on', !rosterEl.hidden)
+  rosterEl.hidden = true
+  rosterBtn.classList.remove('on')
 }
 
 function setupViewTools(viewer) {
+  clearInterval(rosterVisibilityTimer)
+  rosterVisibilityTimer = setInterval(updateRosterVisibility, 300)
   buildRoster(viewer).then(() => {
     // بعد بناء القائمة: ميّز الهدف الحالي (المتابَع أو ما يشاهده صاحب الديمو)
     setRosterActive(viewer.viewer ? viewer.viewer.followSlot : null)
@@ -1278,14 +1376,16 @@ function setupViewTools(viewer) {
 }
 
 /* تراكب التعليمات */
-helpBtn.addEventListener('click', () => { helpOv.hidden = false })
-helpCloseBtn().addEventListener('click', () => { helpOv.hidden = true })
+helpBtn.addEventListener('click', () => { clearTimeout(showHelpBriefly._t); helpOv.hidden = false })
+document.getElementById('helpDontShow').addEventListener('change', () => clearTimeout(showHelpBriefly._t))
+helpCloseBtn().addEventListener('click', () => { if (document.getElementById('helpDontShow').checked) { try { localStorage.setItem('sudHelpDismissed','1') } catch {} } helpOv.hidden = true })
 helpOv.addEventListener('click', e => { if (e.target === helpOv) helpOv.hidden = true })
 function helpCloseBtn() { return document.getElementById('helpClose') }
 function showHelpBriefly() {
+  try { if (localStorage.getItem('sudHelpDismissed') === '1') return } catch {}
   helpOv.hidden = false
   clearTimeout(showHelpBriefly._t)
-  showHelpBriefly._t = setTimeout(() => { helpOv.hidden = true }, 6000)
+  showHelpBriefly._t = setTimeout(() => { helpOv.hidden = true }, 12000)
 }
 
 /* إلغاء التحميل */
@@ -1298,6 +1398,32 @@ loadCancel.addEventListener('click', () => {
 loadRetryBtn.addEventListener('click', () => {
   if (lastDemoAttempt) openViewer(lastDemoAttempt.url, lastDemoAttempt.title)
 })
+
+/* قفزة فورية إلى منظور المصوّر عند فتح الديمو — بلا سلاسة أو انتظار استقرار */
+function followDemoOwner(viewer) {
+  try {
+    const hud = viewer.replay?.hud
+    const spectating = hud?.spectating ?? []
+    // أول لاعب كان المصوّر يُشاهده عند بداية التسجيل (HLTV أو POV مشاهدة)
+    const firstSpec = spectating.length ? (spectating[0]?.slot ?? null) : null
+    if (hud?.localSlot && !spectating.length) {
+      // POV حقيقي — عين المصوّر مباشرة من أول إطار
+      viewer.follow(hud.localSlot)
+      viewer.setMode('eye')
+      return
+    }
+    if (firstSpec && firstSpec > 0) {
+      viewer.follow(firstSpec)
+      viewer.setMode('third-person')
+      return
+    }
+    const players = (viewer.players() || []).filter(p => p.slot > 0)
+    if (players.length) {
+      viewer.follow(players[0].slot)
+      viewer.setMode('third-person')
+    }
+  } catch (err) { /* أي فشل هنا لا يجب أن يوقف التشغيل */ }
+}
 
 async function openViewer(demoUrl, demoTitle) {
   closeModal()
@@ -1341,11 +1467,12 @@ async function openViewer(demoUrl, demoTitle) {
   currentViewer = createCsViewer(slot, {
     demo: new Blob([bytes]),
     assets: R2_BASE.replace('demos/', 'assets/').slice(0, -1),  // أصول اللعبة الكاملة من R2
-    mode: 'third-person',
+    mode: 'eye',
     autoplay: true,
+    esp: true,
+    roster: false,
   })
-  window.__csViewer = currentViewer  // مقبض للفحص والتشخيص
-  setupCsHud(currentViewer)
+  if (['localhost', '127.0.0.1', '::1'].includes(location.hostname)) window.__csViewer = currentViewer
 
   // ترجمة مراحل التحميل الداخلية للمكتبة إلى العربية
   currentViewer.on('progress', (p) => {
@@ -1363,10 +1490,10 @@ async function openViewer(demoUrl, demoTitle) {
     hint.style.display = 'none'
     setupViewTools(currentViewer)
     showHelpBriefly()
-    // الفيديو حسب صاحب الديمو: نبدأ من منظور صاحب التسجيل بسلاسة
-    // - POV حقيقي (سجل نفسه): عين صاحب الديمو مباشرة
-    // - POV مشاهدة (كان يشاهد لاعبًا) أو HLTV: الكاميرا تلاحق من يشاهده صاحب الديمو بسلاسة
-    // - بدون spectate ولا localSlot: نتبع أول لاعب حقيقي بدل الكاميرا الحرة المعلقة
+    // قفزة فورية إلى منظور صاحب الديمو (المصوّر) من أول إطار — بلا انتقال سلس أو انتظار استقرار:
+    // - POV حقيقي (سجّل نفسه): عين المصوّر مباشرة
+    // - HLTV أو POV كان يشاهد لاعبًا: نفس اللاعب الذي كان يُشاهد في بداية الديمو
+    // - لا شيء من السابق: أول لاعب حقيقي
     followDemoOwner(currentViewer)
     // المودال قد يكون مغلقًا عند الإنشاء — أجبر إعادة قياس الحجم بعد الظهور
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
@@ -1382,6 +1509,8 @@ async function openViewer(demoUrl, demoTitle) {
 }
 
 function closeModal() {
+  clearInterval(rosterVisibilityTimer)
+  rosterVisibilityTimer = null
   if (loadAbort) { try { loadAbort.abort() } catch (err) {} loadAbort = null }
   stopCsHud()
   if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording()
@@ -1390,6 +1519,8 @@ function closeModal() {
   modal.classList.remove('open')
   document.body.style.overflow = ''
   helpOv.hidden = true
+  fullscreenTransition.hidden = true
+  clearTimeout(fullscreenTimer)
   recOv.hidden = true
   rosterEl.hidden = true
   rosterBtn.classList.remove('on')
@@ -1410,7 +1541,7 @@ grid.addEventListener('click', e => {
   watchDemo(btn.dataset.watch)
 })
 /* زر الهيرو: شغّل أول ديمو */
-document.getElementById('heroPlay').addEventListener('click', () => watchDemo(DEMOS[0].file))
+document.getElementById('heroPlay').addEventListener('click', () => { const latest = DEMOS.reduce((a,b) => !a || (Date.parse(b.date)||0) > (Date.parse(a.date)||0) ? b : a, null); if (latest) watchDemo(latest.file) })
 
 /* زر الإغلاق */
 document.getElementById('modalClose').addEventListener('click', closeModal)
@@ -1430,6 +1561,7 @@ zone.addEventListener('drop', e => {
 })
 fileInput.addEventListener('change', () => {
   const f = fileInput.files[0]
+  fileInput.value = ''
   if (f) handleLocal(f)
 })
 
@@ -1499,23 +1631,17 @@ function startRecording() {
   try {
     // 60fps لالتقاط الحركة بسلاسة، وbitrate عالٍ للوضوح
     const stream = canvas.captureStream(60)
-    // نضيف صوت المشاهد إن وُجد (ما تسمعه يُسجَّل أيضاً)
-    const ctx = currentViewer && currentViewer.viewer && currentViewer.viewer.audio
-    let audioTracks = []
+    // Mix recorded audio when available; video-only remains a valid fallback.
     try {
-      if (ctx && ctx.destination) {
-        audioTracks = ctx.destination.stream ? ctx.destination.stream.getAudioTracks() : []
-      }
-    } catch (e) { /* بلا صوت إن تعذر */ }
-    for (const t of audioTracks) stream.addTrack(t)
-
+      const audio = currentViewer?.audioCaptureStream?.()
+      for (const track of audio?.getAudioTracks() || []) stream.addTrack(track)
+    } catch (err) { console.warn('تعذّر إضافة الصوت للتسجيل؛ سيستمر الفيديو بدونه.') }
     mediaRecorder = new MediaRecorder(stream, {
       mimeType: mime || undefined,
       videoBitsPerSecond: 12_000_000,  // 12 Mbps — وضوح عالٍ
-      audioBitsPerSecond: 192_000,
     })
   } catch (e) {
-    alert('تعذّر بدء التسجيل: ' + e.message)
+    alert('تعذّر بدء التسجيل، حاول مرة أخرى')
     return
   }
   recChunks = []
@@ -1557,7 +1683,7 @@ function saveRecording() {
   recPreview.src = url
   recDownload.href = url
   recDownload.download = `${title.textContent.replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 40) || 'demo'}.${ext}`
-  recInfo.textContent = `${(blob.size / 1e6).toFixed(1)} MB · ${ext.toUpperCase()} · ${(performance.now() - recStartTs) / 1000 | 0} ثانية`
+  recInfo.textContent = `${(blob.size / 1e6).toFixed(1)} MB · ${ext.toUpperCase()} · ${fmtRec((performance.now() - recStartTs) / 1000)}`
   recDoneModal.hidden = false
   // لا نغلق المشاهد — فقط نعرض النتيجة فوقه
 }
@@ -1603,6 +1729,42 @@ canvas.donqr{width:132px;height:auto;background:#fff;border-radius:10px;flex:0 0
 .donContact a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--acc2);color:#06231f;font-weight:700;font-size:12.5px;text-decoration:none}
 .donContact a:hover{filter:brightness(1.1)}
 .donEmpty{font-size:12.5px;opacity:.7;padding:8px 0;text-align:center}
+
+/* ===== v107: live FX site addendum (ported from sudvotemap) ===== */
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1}
+.hero-es{position:relative;isolation:isolate}
+/* hero banner background animation (6 site modes) */
+html[data-hfx="aurora"] .hero-es::before,html[data-hfx="stars"] .hero-es::before,html[data-hfx="waves"] .hero-es::before,html[data-hfx="grid"] .hero-es::before,html[data-hfx="flow"] .hero-es::before,html[data-hfx="spotlight"] .hero-es::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+html[data-hfx="aurora"] .hero-es::before{background:radial-gradient(70% 100% at 25% 20%,rgba(52,211,153,.32),transparent 60%),radial-gradient(60% 90% at 80% 30%,rgba(167,139,250,.28),transparent 60%),radial-gradient(50% 80% at 50% 95%,rgba(45,212,191,.25),transparent 60%);animation:hxAur 12s ease-in-out infinite alternate}
+@keyframes hxAur{0%{transform:translateX(-4%) scale(1.06) rotate(-2deg)}100%{transform:translateX(4%) scale(1.16) rotate(2deg)}}
+html[data-hfx="stars"] .hero-es::before{background:radial-gradient(1.5px 1.5px at 18% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 22%,#fff,transparent),radial-gradient(2px 2px at 82% 66%,#fef9c3,transparent),radial-gradient(1.5px 1.5px at 38% 74%,#bae6fd,transparent),radial-gradient(1px 1px at 52% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 15%,#fff,transparent);animation:nfxtw 3s ease-in-out infinite}
+@keyframes nfxtw{0%,100%{opacity:.65}50%{opacity:1}}
+html[data-hfx="waves"] .hero-es::before{background:repeating-linear-gradient(115deg,rgba(45,212,191,.10) 0,rgba(45,212,191,0) 34px,transparent 88px),repeating-linear-gradient(-115deg,rgba(167,139,250,.09) 0,rgba(167,139,250,0) 40px,transparent 104px),radial-gradient(70% 90% at 50% 115%,rgba(45,212,191,.12),transparent 72%);filter:blur(9px);animation:nfxmove 22s linear infinite}
+@keyframes nfxmove{to{background-position:240px 0}}
+html[data-hfx="grid"] .hero-es::before{background:repeating-linear-gradient(0deg,rgba(45,212,191,.13) 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,rgba(45,212,191,.13) 0 1px,transparent 1px 30px);animation:nfxgrid 3.2s linear infinite}
+@keyframes nfxgrid{to{background-position:60px 60px,60px 60px}}
+html[data-hfx="flow"] .hero-es::before{background:linear-gradient(120deg,rgba(52,211,153,.25),rgba(56,189,248,.25),rgba(167,139,250,.25),rgba(244,114,182,.25),rgba(52,211,153,.25));background-size:300% 100%;animation:siteshine 6s linear infinite}
+html[data-hfx="spotlight"] .hero-es::before{background:radial-gradient(42% 70% at 30% 50%,rgba(251,191,36,.30),transparent 65%);animation:nfxspot 7s ease-in-out infinite}
+@keyframes nfxspot{0%,100%{background-position:25% 50%}50%{background-position:75% 50%}}
+@keyframes siteshine{to{background-position:-300% 0}}
+/* base animated gradient on the site name + hero title ONLY when no name-FX
+   is active (:not([data-nfx]) drops it the moment the owner picks one) */
+html:not([data-nfx]) .serverword,html:not([data-nfx]) .serverword span{background:linear-gradient(90deg,var(--acc2),var(--text),#f87171,var(--text),var(--acc2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:siteshine 3.4s linear infinite}
+/* ألوان اللوحة لكلمتي SUD / DEMO تتخطى التدرج المتحرك */
+html[data-sudc] .serverword{color:var(--sudc)!important;background:none!important;-webkit-text-fill-color:currentColor;animation:none}
+html[data-democ] .serverword span{color:var(--democ)!important;background:none!important;-webkit-text-fill-color:currentColor;animation:none}
+html[data-sudc] .hero-logo-row .b1{color:var(--sudc)!important}
+html[data-democ] .hero-logo-row .b2{color:var(--democ)!important}
+html:not([data-nfx]) #heroTitle{background:linear-gradient(90deg,var(--acc2),var(--text),#f87171,var(--text),var(--acc2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:siteshine 3.4s linear infinite}
+@media (prefers-reduced-motion:reduce){html[data-hfx] .hero-es::before{animation:none!important}}
+/* ===== Discord-style markdown rendering ===== */
+.md-spoiler{background:#0f172a;color:transparent;border-radius:4px;padding:0 4px;cursor:pointer;transition:color .25s,background .25s;box-shadow:0 0 0 1px rgba(148,163,184,.28) inset;text-shadow:none}
+.md-spoiler.open{background:rgba(148,163,184,.15);color:inherit;box-shadow:none}
+#annbar code,#heroSub code,#livefoot code{font-family:ui-monospace,Consolas,monospace;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.25);border-radius:5px;padding:1px 6px}
+#annbar a,#livefoot a,#heroSub a{color:var(--acc2);text-decoration:underline}
+#heroTitle code{font:inherit;background:none;border:none;padding:0}
+#heroTitle .md-spoiler{font:inherit}
 </style>
 <div id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
   <div class="donCard">
@@ -1898,22 +2060,107 @@ try{
     (root||document).querySelectorAll('.rv:not(.in)').forEach(function(el){__io.observe(el)});
   };
 }catch(e){}
+
+/* ===== v107: live FX engine (ported from sudvotemap) + Discord-style md() ===== */
+function mdT(el,cls,txt){var n=document.createElement(el);if(cls)n.className=cls;n.textContent=txt;return n}
+function md(src){
+  var root=document.createDocumentFragment(),str=String(src==null?'':src);
+  var re=/(\*\*([\s\S]+?)\*\*)|(__([\s\S]+?)__)|(~~([\s\S]+?)~~)|(\*([^*\n]+?)\*)|(`([^`]+)`)|(\|\|([\s\S]+?)\|\|)|(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))|(https?:\/\/[^\s<]+)/g;
+  var last=0,m;
+  try{
+    while((m=re.exec(str))){
+      if(m.index>last)root.appendChild(document.createTextNode(str.slice(last,m.index)));
+      if(m[1])root.appendChild(mdT('b',null,m[2]));
+      else if(m[3])root.appendChild(mdT('u',null,m[4]));
+      else if(m[5])root.appendChild(mdT('s',null,m[6]));
+      else if(m[7])root.appendChild(mdT('i',null,m[8]));
+      else if(m[9])root.appendChild(mdT('code',null,m[10]));
+      else if(m[11]){var sp=mdT('span','md-spoiler',m[12]);sp.addEventListener('click',function(){this.classList.toggle('open')});root.appendChild(sp)}
+      else if(m[13]){var a=mdT('a',null,m[14]);a.href=m[15];a.target='_blank';a.rel='noopener';root.appendChild(a)}
+      else if(m[16]){var a2=mdT('a',null,m[16]);a2.href=m[16];a2.target='_blank';a2.rel='noopener';root.appendChild(a2)}
+      last=re.lastIndex;
+      if(re.lastIndex===m.index)re.lastIndex++;
+    }
+    if(last<str.length)root.appendChild(document.createTextNode(str.slice(last)));
+  }catch(e){root.appendChild(document.createTextNode(str))}
+  return root;
+}
+window.__md=md;
+var TFX_SLOTS={brand:'.serverword',herot:'#heroTitle',sub:'#heroSub',ann:'#annbar',heads:'h2.sec,.eyebrow',foot:'#livefoot'};
+var TFX_LETTER_MODES=['wave','jump','bounce','swing'];
+function fxHexRGB(h){h=String(h||'').replace('#','');if(!/^[0-9a-fA-F]{6}$/.test(h))return null;return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)].join(',')}
+function fxSplit(el){try{
+  if(!el||el.dataset.kfxSplit)return;el.dataset.kfxSplit='1';
+  var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  var n=0;
+  nodes.forEach(function(t){var frag=document.createDocumentFragment(),str=t.nodeValue||'';
+    for(var i=0;i<str.length;i++){var ch=str[i];
+      if(ch===' '){frag.appendChild(document.createTextNode(' '));continue}
+      var sp=document.createElement('span');sp.className='nfxch';sp.style.setProperty('--i',n++);sp.textContent=ch;frag.appendChild(sp)}
+    t.parentNode.replaceChild(frag,t)});
+}catch(e){}}
+function applyTfx(slots){try{
+  slots=slots||{};
+  Object.keys(TFX_SLOTS).forEach(function(k){
+    var v=slots[k]||{},mode=v.mode||'off',col=v.color||'';
+    document.querySelectorAll(TFX_SLOTS[k]).forEach(function(el){
+      Array.prototype.filter.call(el.classList,function(c){return c.indexOf('tfx-')===0}).forEach(function(c){el.classList.remove(c)});
+      el.classList.add('tfxel');
+      if(mode!=='off')el.classList.add('tfx-'+mode);
+      var t=fxHexRGB(col);
+      if(t){el.style.setProperty('--tfc',col);el.style.setProperty('--tfcS',t)}
+      else{el.style.removeProperty('--tfc');el.style.removeProperty('--tfcS')}
+      if(mode!=='off'&&k==='brand'&&TFX_LETTER_MODES.indexOf(mode)>-1)fxSplit(el);
+    });
+  });
+}catch(e){}}
+var fxApplied={};
+function applyFxState(cfg){
+  try{
+    var nf=(cfg&&cfg.namefx)||{},hf=(cfg&&cfg.herofx)||{},bf=(cfg&&cfg.bgfx)||{},tf=(cfg&&cfg.textfx)||{};
+    var hd=document.documentElement;
+    var nm=(nf.mode&&nf.mode!=='off')?nf.mode:'';
+    var hm=(hf.mode&&hf.mode!=='off')?hf.mode:'';
+    var bm=(bf.on&&bf.mode&&bf.mode!=='off')?bf.mode:'';
+    if(fxApplied.nfx!==nm){hd.setAttribute('data-nfx',nm);try{localStorage.setItem('sudNfx',nm||'off')}catch(e){}
+      if(nm&&TFX_LETTER_MODES.indexOf(nm)>-1){var b=document.querySelector('.serverword');if(b)fxSplit(b)}
+      fxApplied.nfx=nm}
+    if(fxApplied.hfx!==hm){hd.setAttribute('data-hfx',hm);try{localStorage.setItem('sudHfx',hm||'off')}catch(e){};fxApplied.hfx=hm}
+    if(fxApplied.bgfx!==bm){hd.setAttribute('data-bgfx',bm);try{localStorage.setItem('sudBgfx',bm||'off')}catch(e){};fxApplied.bgfx=bm}
+    var tv=tf.v||0;
+    if(fxApplied.tfx!==tv){applyTfx((tf.on===false)?{}:(tf.slots||{}));fxApplied.tfx=tv}
+  }catch(e){}
+}
+
 function applyCfg(){
   applyDonateBtns();
   try{
     var h=(LIVE&&LIVE.hero)||{};
     var ht=document.getElementById('heroTitle');
-    if(ht&&h.title)ht.textContent=h.title;
+    if(ht&&h.title)ht.replaceChildren(md(h.title));
     var hs=document.getElementById('heroSub');
-    if(hs&&h.sub)hs.textContent=h.sub;
+    if(hs&&h.sub)hs.replaceChildren(md(h.sub));
     var a=(LIVE&&LIVE.ann)||{},bar=document.getElementById('annbar');
-    if(bar){bar.hidden=!a.on||!a.text;bar.textContent=a.text||''}
+    if(bar){bar.hidden=!a.on||!a.text;if(a.on&&a.text)bar.replaceChildren(md(a.text))}
     var f=(LIVE&&LIVE.footer)||{},lf=document.getElementById('livefoot');
-    if(lf){lf.textContent=f.text||'';lf.hidden=!f.text}
-    var mt=(LIVE&&LIVE.maint)||{},ov=document.getElementById('maintov');
-    if(ov){var show=!!mt.on&&!window.__SUD_OWNER__;
-      ov.hidden=!show;
-      if(show){document.getElementById('maintT').textContent=mt.msg||document.getElementById('maintT').textContent}}
+    if(lf){lf.hidden=!f.text;if(f.text)lf.replaceChildren(md(f.text))}
+    var SC=(LIVE&&LIVE.screens)||{},mt=(LIVE&&LIVE.maint)||{};
+    var mo=document.getElementById('maintov'),lo=document.getElementById('lockov'),bo=document.getElementById('banov');
+    var banned=!!window.__SUD_BANNED__;
+    if(mo){var show=!!mt.on&&!window.__SUD_OWNER__&&!banned;
+      mo.hidden=!show;
+      if(show){var up=(SC&&SC.upd)||{};
+        document.getElementById('maintT').textContent=up.title||document.getElementById('maintT').textContent;
+        document.getElementById('maintP').textContent=mt.msg||up.msg||document.getElementById('maintP').textContent}}
+    if(lo){var lk=(SC&&SC.lock)||{},lshow=!!lk.on&&!window.__SUD_OWNER__&&!banned;
+      lo.hidden=!lshow;
+      if(lshow){document.getElementById('lockT').textContent=lk.title||document.getElementById('lockT').textContent;
+        document.getElementById('lockP').textContent=lk.msg||document.getElementById('lockP').textContent}}
+    if(bo){bo.hidden=!banned;
+      if(banned){var bn=(SC&&SC.ban)||{};
+        document.getElementById('banT').textContent=bn.title||document.getElementById('banT').textContent;
+        document.getElementById('banP').textContent=bn.msg||document.getElementById('banP').textContent}}
     var th=(LIVE&&LIVE.theme)||{},hd=document.documentElement;
     var TMAP={slogan:'--slogan',bright:'--bright',text:'--text',muted:'--muted',acc:'--acc2',gold:'--gold'};
     var tch=false;
@@ -1923,17 +2170,26 @@ function applyCfg(){
       else{if(hd.style.getPropertyValue(TMAP[tk]))tch=true;hd.style.removeProperty(TMAP[tk])}
     }
     if(tch){hd.classList.add('tf');clearTimeout(applyCfg._tf);applyCfg._tf=setTimeout(function(){hd.classList.remove('tf')},700)}
+    /* ألوان كلمتي SUD و DEMO — تُطبَّق على الهيدر والهيرو حتى مع الثيم «بدون» */
+    var sudc=th.sud,democ=th.demo;
+    if(/^#[0-9a-fA-F]{3,8}$/.test(sudc||'')){hd.style.setProperty('--sudc',sudc);hd.setAttribute('data-sudc','1')}
+    else{hd.style.removeProperty('--sudc');hd.removeAttribute('data-sudc')}
+    if(/^#[0-9a-fA-F]{3,8}$/.test(democ||'')){hd.style.setProperty('--democ',democ);hd.setAttribute('data-democ','1')}
+    else{hd.style.removeProperty('--democ');hd.removeAttribute('data-democ')}
   }catch(e){}
 }
 function poll(){
   fetch(CFG_API+'?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
-    .then(function(j){if(j){LIVE=j;applyCfg()}})
+    .then(function(j){if(j){LIVE=j;applyCfg();applyFxState(j)}})
     .catch(function(){});
 }
 poll();setInterval(poll,15000);
 /* owner check (IP-gated, same as the votemap panel) — exempt from the update screen */
-try{fetch('api/admin?action=whoami&ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.allowed){window.__SUD_OWNER__=true;var ov=document.getElementById('maintov');if(ov)ov.hidden=true}}).catch(function(){})}catch(e){}
+try{fetch('api/admin?action=whoami&ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+  if(j.allowed){window.__SUD_OWNER__=true;var ov=document.getElementById('maintov');if(ov&&(!((LIVE&&LIVE.maint||{}).on)))ov.hidden=true;var lk=document.getElementById('lockov');if(lk)lk.hidden=true}
+  if(j.banned){window.__SUD_BANNED__=true;try{applyCfg()}catch(e){}}
+}).catch(function(){})}catch(e){}
 /* visitor tracking beacon — same model as sudvotemap (public collector) */
 try{fetch('api/admin?action=track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:location.pathname}),keepalive:true}).catch(function(){})}catch(e){}
 

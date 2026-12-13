@@ -28,6 +28,13 @@ function defaults() {
   return {
     v: 1,              // bumped on every panel save
     updated: 0,
+    /* owner-controlled live FX (same model as sudvotemap):
+       namefx → animated site name (Nitro-like), herofx → animated hero banner,
+       bgfx → site-wide animated background layer, textfx → per-element styles */
+    namefx: { mode: 'off', v: 1 },
+    herofx: { mode: 'off', v: 1 },
+    bgfx: { on: false, mode: 'off', v: 1 },
+    textfx: { on: true, slots: {}, v: 1 },
     hero: { title: '', sub: '', v: 1 },    // empty = keep the page's baked-in texts
     ann: { on: false, text: '', v: 1 },    // gold announcement bar
     footer: { text: '', v: 1 },            // live footer line

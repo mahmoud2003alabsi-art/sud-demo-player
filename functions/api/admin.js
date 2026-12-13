@@ -21,6 +21,9 @@ const CFG_KEY = 'site:cfg';
 const IPS_KEY = 'adm:ips';
 const LIMITS = { reads: 100000, writes: 1000, lists: 1000 };
 
+import { parseDemoInfo, ensureManaged, upsertDemo, R2_PREFIX } from './_demos_lib.js';
+const cap2 = (v, n) => String(v === undefined || v === null ? '' : v).trim().slice(0, n);
+
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status,
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
@@ -298,6 +301,23 @@ export async function onRequest(context) {
         for (const k of ['erc', 'trc', 'bep', 'btc', 'eth', 'bnb', 'sol', 'trx']) addr[k] = cap(a[k], 120);
         cfg.crypto = { tg: cap(b.crypto.tg, 60).replace(/^@+/, ''), mail: cap(b.crypto.mail, 120), v: (cfg.crypto.v || 0) + 1, addr };
       }
+      /* ---- live FX sections (same model as sudvotemap) ---- */
+      const FXM = { text: ['off','rgb','gold','glow','neon','shine','fire','ice','candy','glitch','shake','bounce','wave','jump','swing','pulse','fade','flicker','sparkle','matrix','hypno','threed','toxic','blood','aurora','sunset','cyber','chrome','vapor','lava','gem','rainbow3','electron','outline','zoom','blink','heartbeat','typing','wobble','flip','float','spin'],
+                    hero: ['off','aurora','stars','waves','grid','flow','spotlight','matrix','embers','snow','blobs','rain','pulse','beams','rings','confetti','ribbons'],
+                    bg: ['off','aurora','particles','stars','matrix','waves','grid','blobs','snow','embers','rain','scanlines','stripes','pulse','rgb','spotlight','dots','hex','rays','nebula','circuit','plaid','checker','bubbles','fireflies','meteor','diamond','topo'] };
+      const fxHex = (v) => { const t = cap(v, 7).toLowerCase(); return /^#[0-9a-fA-F]{6}$/.test(t) ? t : ''; };
+      if (b.namefx) cfg.namefx = { mode: FXM.text.includes(b.namefx.mode) ? b.namefx.mode : 'off', v: ((cfg.namefx && cfg.namefx.v) || 0) + 1 };
+      if (b.herofx) cfg.herofx = { mode: FXM.hero.includes(b.herofx.mode) ? b.herofx.mode : 'off', v: ((cfg.herofx && cfg.herofx.v) || 0) + 1 };
+      if (b.bgfx) cfg.bgfx = { on: !!b.bgfx.on, mode: FXM.bg.includes(b.bgfx.mode) ? b.bgfx.mode : 'off', v: ((cfg.bgfx && cfg.bgfx.v) || 0) + 1 };
+      if (b.textfx) {
+        const inS = (b.textfx.slots && typeof b.textfx.slots === 'object' && !Array.isArray(b.textfx.slots)) ? b.textfx.slots : {};
+        const slots = {};
+        for (const k of ['brand', 'herot', 'sub', 'ann', 'heads', 'foot']) {
+          const s = inS[k] || {};
+          if (s && (s.mode || s.color)) slots[k] = { mode: FXM.text.includes(s.mode) ? s.mode : 'off', color: fxHex(s.color) };
+        }
+        cfg.textfx = { on: b.textfx.on === undefined ? ((cfg.textfx && cfg.textfx.on) !== false) : !!b.textfx.on, slots, v: ((cfg.textfx && cfg.textfx.v) || 0) + 1 };
+      }
       cfg.v = (cfg.v || 0) + 1;
       cfg.updated = Date.now();
       U(env, 'r'); U(env, 'w');
@@ -328,6 +348,39 @@ export async function onRequest(context) {
       U(env, 'r'); U(env, 'w');
       await env.CONFIG_KV.put(IPS_KEY, JSON.stringify(list));
       const r = json({ ok: true, ips: list });
+      await flushUsage(env, true);
+      return r;
+    }
+
+    if (action === 'publishDemo' && request.method === 'POST') {
+      if (!env.DEMO_BUCKET || !env.DEMO_BUCKET.put)
+        { await flushUsage(env); return json({ ok: false, error: 'DEMO_BUCKET binding missing' }, 500); }
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength < 548 || buf.byteLength > 41943040)
+        { await flushUsage(env); return json({ ok: false, error: 'حجم الملف غير مسموح. الحد الأقصى 40 MB.' }, 413); }
+      const info = parseDemoInfo(new Uint8Array(buf));
+      if (!info.ok)
+        { await flushUsage(env); return json({ ok: false, error: info.error }, 400); }
+      let title = '';
+      try { title = cap2(decodeURIComponent(request.headers.get('X-Demo-Title') || ''), 80); } catch (e) { title = cap2(request.headers.get('X-Demo-Title') || '', 80); }
+      if (!title) { await flushUsage(env); return json({ ok: false, error: 'اكتب عنوان الديمو قبل الرفع.' }, 400); }
+      const uuid = crypto.randomUUID();
+      const file = 'published/' + uuid + '.dem';
+      const date = todayStr();
+      const meta = { title, map: info.map, duration: info.duration, date, server: 'PUBLIC', reason: '', author: '', downloads: 0 };
+      await env.DEMO_BUCKET.put(R2_PREFIX + file, buf, {
+        httpMetadata: { contentType: 'application/octet-stream' },
+        customMetadata: { meta: JSON.stringify(meta) }
+      });
+      U(env, 'r'); U(env, 'w');
+      try {
+        await upsertDemo(env, {
+          file, player: title, reason: '', server: 'PUBLIC', map: info.map,
+          duration: info.duration, sizeMB: Math.round((buf.byteLength / 1048576) * 10) / 10,
+          date, author: '', downloads: 0,
+        });
+      } catch (e) { /* list update failed — the R2 file is still served via the published fallback */ }
+      const r = json({ ok: true, file, map: info.map, duration: info.duration, sizeMB: Math.round((buf.byteLength / 1048576) * 10) / 10 });
       await flushUsage(env, true);
       return r;
     }

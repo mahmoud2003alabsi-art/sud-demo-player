@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
 :root {
   --bg: #070b14;
@@ -142,7 +142,7 @@ footer {
 </div>
 
 <script type="module">
-import { createCsViewer } from './cs-viewer.js'
+import { createCsViewer } from './cs-viewer.js?v=dee325186440'
 
 /* الرابط الخاص يعرض ext_wall.dem فقط — لا توجد هنا قائمة أو ديموهات أخرى. */
 const R2_DEMO = 'https://pub-2ffc9d32c3f744a5995184f384d512d3.r2.dev/demos/ext_wall.dem'
@@ -154,7 +154,7 @@ createCsViewer(document.getElementById('extViewer'), {
   mode: 'eye',
   autoplay: true,
   esp: true,
-  roster: true,
+  roster: false,
   brightness: 1.15,
 })
 </script>

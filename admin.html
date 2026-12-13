@@ -123,12 +123,74 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
   .nitem{padding:8px 12px}
   .nitem:hover{transform:none}
 }
+
+/* ===== demo management rows ===== */
+.dm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--line);
+  border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--field);
+  transition:border-color .18s,background .18s,transform .18s;animation:dmIn .35s ease both}
+.dm-row:hover{border-color:var(--acc);transform:translateX(-3px)}
+.dm-row.on{border-color:var(--acc);background:rgba(20,184,166,.12)}
+.dm-row b{color:var(--text);font-size:14px}
+.dm-row .dmf{color:var(--mut);font-size:12px;direction:ltr;unicode-bidi:embed}
+.dm-row .dmm{color:var(--acc2);font-size:12px}
+@keyframes dmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#dmSel,#dmServer{background:var(--field);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;transition:border-color .15s}
+#dmSel:focus,#dmServer:focus{outline:none;border-color:var(--acc)}
+#dmForm input,#dmForm textarea{background:var(--field);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px;width:100%;transition:border-color .15s}
+#dmForm input:focus,#dmForm textarea:focus{outline:none;border-color:var(--acc)}
+#dmForm input[readonly]{color:var(--mut)}
+
+/* ===== v107 FX cards + Discord toolbar ===== */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:4px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{border-color:var(--line2);color:var(--mut);border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px;background:var(--field);transition:.15s;cursor:pointer}
+.fchip:hover{border-color:var(--acc);color:var(--acc);background:rgba(var(--accR),.07);transform:translateY(-1px)}
+.fchip.on{border-color:var(--acc);color:var(--acc);background:rgba(var(--accR),.12);box-shadow:inset 0 0 0 1px var(--acc)}
+.tfxrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.tfxrow:first-child{border-top:none}
+.tfxrow .tfxlab{min-width:170px;font-weight:700;font-size:14px;color:var(--text)}
+.tfxrow .chips{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.tfxrow input[type=color]{width:42px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--field);padding:3px;cursor:pointer}
+.hfxprev{width:150px;height:64px;border-radius:11px;border:1px solid var(--line2);display:inline-block;position:relative;overflow:hidden;background:var(--field);flex:none}
+@keyframes hxAur{0%{transform:translateX(-4%) scale(1.06) rotate(-2deg)}100%{transform:translateX(4%) scale(1.16) rotate(2deg)}}
+@keyframes hxTw{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes hxMove{to{background-position:240px 0}}
+@keyframes hxGrid{to{background-position:60px 60px,60px 60px}}
+@keyframes hxSpot{0%,100%{background-position:25% 50%}50%{background-position:75% 50%}}
+.hfxprev[data-hfx="aurora"]{background:radial-gradient(70% 100% at 25% 20%,rgba(52,211,153,.5),transparent 60%),radial-gradient(60% 90% at 80% 30%,rgba(167,139,250,.45),transparent 60%),radial-gradient(50% 80% at 50% 95%,rgba(45,212,191,.4),transparent 60%);animation:hxAur 9s ease-in-out infinite alternate}
+.hfxprev[data-hfx="stars"]{background:radial-gradient(1.5px 1.5px at 18% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 22%,#fff,transparent),radial-gradient(2px 2px at 82% 66%,#fef9c3,transparent),radial-gradient(1.5px 1.5px at 38% 74%,#bae6fd,transparent),radial-gradient(1px 1px at 52% 48%,#fff,transparent),#0b1220;animation:hxTw 2.8s ease-in-out infinite}
+.hfxprev[data-hfx="waves"]{background:repeating-linear-gradient(115deg,rgba(45,212,191,.16) 0 34px,transparent 34px 88px),repeating-linear-gradient(-115deg,rgba(167,139,250,.14) 0 40px,transparent 40px 104px),#0b1220;animation:hxMove 7s linear infinite}
+.hfxprev[data-hfx="grid"]{background:repeating-linear-gradient(0deg,rgba(45,212,191,.16) 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,rgba(45,212,191,.16) 0 1px,transparent 1px 30px),#0b1220;animation:hxGrid 3.2s linear infinite}
+.hfxprev[data-hfx="flow"]{background:linear-gradient(120deg,rgba(52,211,153,.4),rgba(56,189,248,.4),rgba(167,139,250,.4),rgba(244,114,182,.4),rgba(52,211,153,.4));background-size:300% 100%;animation:siteshine 6s linear infinite}
+.hfxprev[data-hfx="spotlight"]{background:radial-gradient(42% 70% at 30% 50%,rgba(251,191,36,.5),transparent 65%),#0b1220;animation:hxSpot 7s ease-in-out infinite}
+@keyframes siteshine{to{background-position:-300% 0}}
+.prev{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.prev .mut{color:var(--mut);font-size:12px}
+.fxsave{margin-top:10px}
+/* Discord-style toolbar + live preview */
+.dtool{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 5px}
+.dtool button{min-width:34px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--text);font-weight:700;cursor:pointer;transition:.15s;font-size:13px}
+.dtool button:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+.dtool button.tt-i{font-style:italic}.dtool button.tt-u{text-decoration:underline}.dtool button.tt-s{text-decoration:line-through}
+.mdprev{display:none;margin-top:7px;background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--text);font-size:15px;line-height:1.7;min-height:20px;overflow-wrap:anywhere;animation:pvIn .25s ease}
+.mdprev.show{display:block}
+@keyframes pvIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.mdprev .md-spoiler{background:#1e293b;color:transparent;border-radius:4px;padding:0 4px;cursor:pointer;transition:.25s;box-shadow:0 0 0 1px rgba(148,163,184,.28) inset}
+.mdprev .md-spoiler.open{background:rgba(148,163,184,.15);color:inherit;box-shadow:none}
+.mdprev code{font-family:ui-monospace,monospace;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.25);border-radius:5px;padding:1px 6px}
+.mdprev a{color:var(--acc2)}
+.mdprev b{font-weight:800}
 </style>
+<link rel="stylesheet" href="/fx.css">
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"></div>
 <aside>
   <div class="brand">SUD <span>DEMO</span><small>CONTROL PANEL</small></div>
   <button type="button" class="nitem on" data-page="dash" data-title="Dashboard"><span class="ico">◫</span>Dashboard</button>
+  <button type="button" class="nitem" data-page="demos" data-title="رفع الديموهات"><span class="ico">⇧</span>الديموهات</button>
   <button type="button" class="nitem" data-page="content" data-title="Content"><span class="ico">✎</span>Content</button>
   <button type="button" class="nitem" data-page="appear" data-title="Appearance"><span class="ico">◑</span>Appearance</button>
   <button type="button" class="nitem" data-page="visitors" data-title="Visitors"><span class="ico">◉</span>Visitors</button>
@@ -196,6 +258,57 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
     </div>
   </div>
 
+  <div class="page" id="page-demos" dir="rtl">
+    <div class="card">
+      <h2>رفع ديمو ونشره</h2>
+      <p class="hint">يظهر الديمو للعامة بعد اكتمال الرفع. تُستخرج الخريطة والمدة من الملف تلقائيًا. الحد الأقصى 40 MiB لكل ملف.</p>
+      <label for="demoFile">ملف CS 1.6 (.dem)</label>
+      <input id="demoFile" type="file" accept=".dem" aria-describedby="demoUploadStatus">
+      <label for="demoTitle">عنوان الديمو</label>
+      <input id="demoTitle" type="text" maxlength="80" placeholder="اسم الديمو كما سيظهر للزوار">
+      <p id="demoUploadStatus" class="hint" role="status" aria-live="polite">اختر ملفًا للبدء.</p>
+      <progress id="demoProgress" max="100" value="0" hidden style="width:100%"></progress>
+      <div class="row"><button class="pbtn" id="demoPublishBtn" type="button">رفع ونشر</button></div>
+    </div>
+    <div class="card">
+      <h2>إدارة الديموهات — تعديل وحذف</h2>
+      <p class="hint">اختر ديمو من السهم أو من الصفوف فتنزل معلوماته لتعديلها، ثم احفظ. «حذف» يزيله من القائمة، ومعه الملف من R2 إن اخترت ذلك (نهائي).</p>
+      <div class="row" style="gap:8px;align-items:stretch">
+        <select id="dmSel" style="flex:1;min-width:220px"></select>
+        <button class="pbtn" id="dmRefresh" type="button">تحديث القائمة</button>
+        <button class="pbtn" id="dmSeedBtn" type="button" hidden>بدء إدارة المدمجة</button>
+      </div>
+      <div id="dmRows" style="margin-top:10px"></div>
+      <div id="dmForm" hidden style="margin-top:12px">
+        <div class="row">
+          <div style="flex:1;min-width:220px"><label for="dmFile">الملف (ثابت)</label><input id="dmFile" readonly></div>
+          <div style="flex:1;min-width:220px"><label for="dmPlayer">اللاعب / العنوان</label><input id="dmPlayer" maxlength="80"></div>
+        </div>
+        <div class="row">
+          <div style="flex:1;min-width:220px"><label for="dmReason">السبب</label><input id="dmReason" maxlength="80"></div>
+          <div style="width:130px"><label for="dmServer">السيرفر</label><select id="dmServer"><option>PUBLIC</option><option>MIX</option></select></div>
+        </div>
+        <div class="row">
+          <div style="flex:1;min-width:220px"><label for="dmMap">الخريطة</label><input id="dmMap" maxlength="64"></div>
+          <div style="width:110px"><label for="dmDur">المدة (د:ث)</label><input id="dmDur" placeholder="11:39"></div>
+          <div style="width:110px"><label for="dmSize">الحجم MB</label><input id="dmSize" type="number" step="0.1" min="0"></div>
+        </div>
+        <div class="row">
+          <div style="width:170px"><label for="dmDate">التاريخ</label><input id="dmDate" type="date"></div>
+          <div style="flex:1;min-width:220px"><label for="dmAuthor">بواسطة</label><input id="dmAuthor" maxlength="60"></div>
+        </div>
+        <label for="dmPlayers">اللاعبون (اسم في كل سطر — اتركه فارغًا لـ«ديمو منشور»)</label>
+        <textarea id="dmPlayers" rows="4" style="width:100%"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="pbtn" id="dmSave" type="button">حفظ التعديلات</button>
+          <button class="pbtn" id="dmDel" type="button" style="background:#fca5a5;color:#2b0606">حذف الديمو</button>
+          <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="dmDelR2"> حذف الملف من R2 أيضًا (نهائي)</label>
+        </div>
+        <p id="dmStatus" class="hint" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= CONTENT ================= -->
   <div class="page" id="page-content">
     <div class="card">
@@ -205,10 +318,34 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
         <div>
           <label for="hTitle">Title (teal slogan line)</label>
           <input type="text" id="hTitle" maxlength="80" placeholder="SUD.LALEAGANE.RO">
+
+      <div class="dtool" data-for="hTitle">
+        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+      </div>
+      <div class="mdprev" id="pv_hTitle" aria-live="polite"></div>
+
         </div>
         <div>
           <label for="hSub">Subtitle (description)</label>
           <textarea id="hSub" rows="3" maxlength="300" placeholder="شاهد ديموهات Counter-Strike 1.6 …"></textarea>
+
+      <div class="dtool" data-for="hSub">
+        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+      </div>
+      <div class="mdprev" id="pv_hSub" aria-live="polite"></div>
+
         </div>
       </div>
     </div>
@@ -217,11 +354,35 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
       <p class="hint">Gold bar shown at the very top of the demo site, above the header. Toggle it from Dashboard → Quick actions.</p>
       <label for="annText">Text</label>
       <input type="text" id="annText" maxlength="200" placeholder="مثال: تحديث جديد على السيرفر — دخول مجاني هذا الأسبوع">
+
+      <div class="dtool" data-for="annText">
+        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+      </div>
+      <div class="mdprev" id="pv_annText" aria-live="polite"></div>
+
     </div>
     <div class="card">
       <h2>Footer line</h2>
       <p class="hint">Extra text shown at the start of the demo site footer. Empty = hidden.</p>
       <input type="text" id="footText" maxlength="120" placeholder="مثال: الدعم الفني متاح يومياً 8مساءً — 2صباحاً">
+
+      <div class="dtool" data-for="footText">
+        <button type="button" data-w="**" data-w2="**" title="عريض **نص**"><b>B</b></button>
+        <button type="button" class="tt-i" data-w="*" data-w2="*" title="مائل *نص*"><b>I</b></button>
+        <button type="button" class="tt-u" data-w="__" data-w2="__" title="تحته خط __نص__"><b>U</b></button>
+        <button type="button" class="tt-s" data-w="~~" data-w2="~~" title="مشطوب ~~نص~~"><b>S</b></button>
+        <button type="button" data-w="`" data-w2="`" title="كود `نص`"><b>&lt;/&gt;</b></button>
+        <button type="button" data-w="||" data-w2="||" title="سبويلر ||نص|| (يُكشف بالنقر)">👁</button>
+        <button type="button" data-w="[" data-w2="](https://…)" title="رابط [نص](الرابط)">🔗</button>
+      </div>
+      <div class="mdprev" id="pv_footText" aria-live="polite"></div>
+
     </div>
     <div class="row" style="justify-content:flex-end">
       <span class="hint" id="cfgMeta" style="margin:0"></span>
@@ -231,6 +392,33 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
 
   <!-- ================= APPEARANCE ================= -->
   <div class="page" id="page-appear">
+    <div class="card">
+      <h2>اسم الموقع المتحرك — ستايل نيترو</h2>
+      <p class="hint">حركة على اسم الموقع في الهيدر وعنوان الهيرو لكل الزوار — مثل أسماء ديسكورد نيترو. المعاينة تعمل فورًا هنا، وتُنشر على الموقع بالحفظ.</p>
+      <div class="chips" id="nfxChips"></div>
+      <div class="prev"><span class="mut">معاينة:</span><b id="nfxPrev" class="nfx" style="font-size:22px;letter-spacing:.04em">SUD DEMO</b></div>
+      <div class="fxsave"><button class="pbtn" id="saveNfx" type="button">حفظ أنيميشن الاسم</button></div>
+    </div>
+    <div class="card">
+      <h2>خلفية الهيرو المتحركة</h2>
+      <p class="hint">خلفية حية خلف قسم البطل الرئيسي (العنوان الكبير) — مثل خلفية بروفايل نيترو.</p>
+      <div class="chips" id="hfxChips"></div>
+      <div class="prev"><span class="mut">معاينة:</span><span class="hfxprev" id="hfxPrev"></span></div>
+      <div class="fxsave"><button class="pbtn" id="saveHfx" type="button">حفظ خلفية الهيرو</button></div>
+    </div>
+    <div class="card">
+      <h2>خلفية الموقع المتحركة — كل الصفحات</h2>
+      <p class="hint">خلفية متحركة خلف الموقع بالكامل لكل الزوار. المعاينة تعمل مباشرة على هذه اللوحة، وتُنشر بالحفظ.</p>
+      <div class="chips" id="bgfxChips"></div>
+      <div class="fxsave"><button class="pbtn" id="saveBgfx" type="button">حفظ خلفية الموقع</button></div>
+    </div>
+    <div class="card">
+      <h2>تنسيقات النصوص — لكل نص مهم</h2>
+      <p class="hint">اختر أنيميشن ستايل نيترو ولونًا مخصصًا لكل نص: اسم الموقع، عنوان الهيرو ووصفه، شريط الإعلان، عناوين الأقسام، وسطر التذييل. اللون يطبَّق على الأنماط أحادية اللون (glow/neon/matrix/wave…).</p>
+      <div id="tfxRows"></div>
+      <div class="fxsave"><button class="pbtn" id="saveTfx" type="button">حفظ تنسيقات النصوص</button></div>
+    </div>
+
     <div class="card">
       <h2>Donate button</h2>
       <p class="hint">Controls the donate button in the demo header + the CryptoPay popup (coin tabs, QR, copy). Toggle it from Dashboard → Quick actions.</p>
@@ -331,7 +519,286 @@ async function api(action, body) {
   return r.json();
 }
 
+/* Publish only after the server validates and stores the complete file. */
+$('demoFile').addEventListener('change', () => {
+  const file = $('demoFile').files[0];
+  $('demoTitle').value = file ? file.name.replace(/\.dem$/i, '').slice(0, 80) : '';
+  $('demoUploadStatus').textContent = file ? 'سيتم فحص الملف واستخراج بياناته عند النشر.' : 'اختر ملفًا للبدء.';
+});
+$('demoPublishBtn').addEventListener('click', () => {
+  const file = $('demoFile').files[0], title = $('demoTitle').value.trim();
+  if (!file || !/\.dem$/i.test(file.name) || file.size < 548 || file.size > 40 * 1024 * 1024 || !title) {
+    $('demoUploadStatus').textContent = 'اختر ملف .dem بحد أقصى 40 MiB واكتب عنوانه.'; return;
+  }
+  if (!confirm('سيظهر هذا الديمو للعامة بعد اكتمال الرفع. هل تريد المتابعة؟')) return;
+  const button = $('demoPublishBtn'), status = $('demoUploadStatus'), progress = $('demoProgress');
+  button.disabled = true; progress.hidden = false; progress.value = 0; status.textContent = 'جارٍ الرفع… لا تغلق الصفحة.';
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', API + '?action=publishDemo');
+  xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+  xhr.setRequestHeader('X-Demo-Title', encodeURIComponent(title));
+  xhr.upload.onprogress = e => { if (e.lengthComputable) { progress.value = Math.round(100 * e.loaded / e.total); status.textContent = 'جارٍ الرفع: ' + progress.value + '%'; } };
+  xhr.onload = () => {
+    button.disabled = false;
+    let result; try { result = JSON.parse(xhr.responseText); } catch { result = null; }
+    if (xhr.status >= 200 && xhr.status < 300 && result && result.ok) {
+      progress.value = 100; status.textContent = 'تم الرفع والنشر. الخريطة: ' + result.map + '، المدة: ' + Math.floor(result.duration / 60) + ':' + String(result.duration % 60).padStart(2, '0') + '. قد يستغرق ظهور البطاقة حتى 30 ثانية.';
+      $('demoFile').value = ''; $('demoTitle').value = '';
+      if (window.dmLoad) dmLoad();
+    } else status.textContent = result && result.error ? result.error : 'تعذّر الرفع، حاول مجددًا.';
+  };
+  xhr.onerror = () => { button.disabled = false; status.textContent = 'انقطع الاتصال. تحقق من قائمة الموقع قبل إعادة الرفع لتجنب التكرار.'; };
+  xhr.onabort = xhr.onerror;
+  xhr.send(file);
+});
+
+
+/* ---------- إدارة الديموهات: قائمة / سهم اختيار / صفوف / تعديل / حذف ---------- */
+const DAPI = 'api/demos';
+let dmAll = [], dmManaged = false, dmCur = null;
+
+async function dapi(action, body) {
+  try {
+    const r = await fetch(DAPI + '?action=' + action + '&ts=' + Date.now(), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+    });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'تعذر الاتصال بالخادم.' }; }
+}
+const dmFmt = s => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
+
+function dmRowsRender() {
+  const rows = $('dmRows'), sel = $('dmSel');
+  sel.innerHTML = '';
+  rows.innerHTML = '';
+  if (!dmAll.length) {
+    rows.innerHTML = '<p class="hint">لا توجد ديموهات مُدارة بعد. ارفع ديموًا من الأعلى ليبدأ النظام بالتسيير، أو استخدم زر «بدء إدارة المدمجة».</p>';
+    $('dmSeedBtn').hidden = false;
+    return;
+  }
+  $('dmSeedBtn').hidden = true;
+  dmAll.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'dm-row' + (dmCur && dmCur.file === d.file ? ' on' : '');
+    row.style.animationDelay = Math.min(i * 45, 400) + 'ms';
+    row.innerHTML = `<b></b><span class="dmf"></span><span class="dmm"></span><span class="hint"></span>`;
+    row.children[0].textContent = d.player || 'ديمو منشور';
+    row.children[1].textContent = d.file;
+    row.children[2].textContent = d.map || '';
+    row.children[3].textContent = (d.date || '') + ' · ' + dmFmt(d.duration);
+    row.addEventListener('click', () => dmSelect(d.file));
+    rows.appendChild(row);
+    const o = document.createElement('option');
+    o.value = d.file;
+    o.textContent = `${d.file} — ${d.player || ''} — ${d.map || ''}`;
+    sel.appendChild(o);
+  });
+  sel.value = dmCur ? dmCur.file : dmAll[0].file;
+}
+function dmSelect(file) {
+  const d = dmAll.find(x => x.file === file);
+  if (!d) return;
+  dmCur = d;
+  $('dmForm').hidden = false;
+  $('dmFile').value = d.file;
+  $('dmPlayer').value = d.player || '';
+  $('dmReason').value = d.reason || '';
+  $('dmServer').value = d.server || 'PUBLIC';
+  $('dmMap').value = d.map || '';
+  $('dmDur').value = dmFmt(d.duration);
+  $('dmSize').value = d.sizeMB != null ? d.sizeMB : '';
+  $('dmDate').value = d.date || '';
+  $('dmAuthor').value = d.author || '';
+  $('dmPlayers').value = Array.isArray(d.players) ? d.players.join('\n') : '';
+  $('dmStatus').textContent = '';
+  dmRowsRender();
+}
+async function dmLoad() {
+  const j = await dapi('demo_list');
+  if (!j.ok) { $('dmStatus') && ($('dmStatus').textContent = j.error || 'تعذر تحميل القائمة.'); return; }
+  dmManaged = !!j.managed;
+  dmAll = dmManaged ? (j.list || []) : (j.published || []);
+  if (dmCur && !dmAll.find(x => x.file === dmCur.file)) { dmCur = null; $('dmForm').hidden = true; }
+  dmRowsRender();
+}
+$('dmSel').addEventListener('change', e => dmSelect(e.target.value));
+$('dmRefresh').addEventListener('click', async () => { await dmLoad(); $('dmStatus').textContent = 'تم تحديث القائمة.'; });
+$('dmSeedBtn').addEventListener('click', async () => {
+  const j = await dapi('demo_save', { item: null, seed: true });
+  await dmLoad();
+  $('dmStatus').textContent = j.ok ? 'بدأت إدارة الديموهات المدمجة.' : (j.error || 'تعذر البدء.');
+});
+$('dmSave').addEventListener('click', async () => {
+  if (!dmCur) return;
+  const dur = $('dmDur').value.trim();
+  const parts = /^([0-9]{1,3}):([0-5][0-9])$/.exec(dur);
+  const seconds = parts ? (+parts[1]) * 60 + (+parts[2]) : (/^[0-9]+$/.test(dur) ? +dur : (dmCur.duration || 0));
+  const players = $('dmPlayers').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const item = {
+    file: dmCur.file,
+    player: $('dmPlayer').value.trim(),
+    reason: $('dmReason').value.trim(),
+    server: $('dmServer').value,
+    map: $('dmMap').value.trim(),
+    duration: seconds,
+    sizeMB: parseFloat($('dmSize').value) || dmCur.sizeMB || 0,
+    date: $('dmDate').value || dmCur.date,
+    author: $('dmAuthor').value.trim(),
+    downloads: dmCur.downloads || 0,
+    players: players.length ? players : null,
+  };
+  $('dmSave').disabled = true;
+  const j = await dapi('demo_save', { item });
+  $('dmSave').disabled = false;
+  if (j.ok) { await dmLoad(); dmSelect(item.file); $('dmStatus').textContent = 'تم الحفظ — ستظهر التعديلات على الموقع خلال ثوانٍ.'; toast('تم حفظ تعديلات الديمو'); }
+  else $('dmStatus').textContent = j.error || 'تعذر الحفظ.';
+});
+$('dmDel').addEventListener('click', async () => {
+  if (!dmCur) return;
+  const withR2 = $('dmDelR2').checked;
+  const what = withR2 ? 'سيُحذف الديمو من القائمة وسيُحذف ملفه من R2 نهائيًا. متابعة؟' : 'سيُحذف الديمو من القائمة فقط (يبقى الملف في R2). متابعة؟';
+  if (!confirm(what)) return;
+  $('dmDel').disabled = true;
+  const j = await dapi('demo_del', { file: dmCur.file, r2: withR2 });
+  $('dmDel').disabled = false;
+  $('dmStatus').textContent = j.ok ? 'تم الحذف.' : (j.error || 'تعذر الحذف.');
+  if (j.ok) { toast('تم حذف الديمو'); await dmLoad(); }
+});
+dmLoad();
+
+
+/* ===== v107: FX cards + Discord-style formatting ===== */
+const NFX_MODES=['off','rgb','gold','glow','neon','shine','fire','ice','candy','glitch','shake','bounce','wave','jump','swing','pulse','fade','flicker','sparkle','matrix','hypno','threed','toxic','blood','aurora','sunset','cyber','chrome','vapor','lava','gem','rainbow3','electron','outline','zoom','blink','heartbeat','typing','wobble','flip','float','spin'];
+const NFX_AR={off:'بدون',rgb:'قوس قزح',gold:'ذهبي',glow:'توهج',neon:'نيون',shine:'لمعة فضية',fire:'نار',ice:'ثلج',candy:'حلوى',glitch:'تشويش',shake:'اهتزاز',bounce:'نطّ',wave:'موجة',jump:'قفز',swing:'تأرجح',pulse:'نبض',fade:'خفوت',flicker:'وميض',sparkle:'بريق',matrix:'ماتريكس',hypno:'تنويم',threed:'قلب 3D',toxic:'سام',blood:'دم',aurora:'شفق',sunset:'غروب',cyber:'سايبر',chrome:'كروم',vapor:'فيبورويف',lava:'حمم',gem:'جمرة',rainbow3:'دورة ألوان',electron:'كهرباء',outline:'حدود',zoom:'تكبير',blink:'رمش',heartbeat:'خفقان قلب',typing:'آلة كاتبة',wobble:'تمايل',flip:'قلب',float:'طفو',spin:'دوران'};
+const HFX_MODES=['off','aurora','stars','waves','grid','flow','spotlight','matrix','embers','snow','blobs','rain','pulse','beams','rings','confetti','ribbons'];
+const HFX_AR={off:'بدون',aurora:'شفق',stars:'نجوم',waves:'أمواج',grid:'شبكة',flow:'تدفق ألوان',spotlight:'ضوء كاشف',matrix:'ماتريكس',embers:'جمرات',snow:'ثلج متساقط',blobs:'فقاعات',rain:'مطر',pulse:'نبض',beams:'أشعة',rings:'حلقات',confetti:'قصاصات',ribbons:'شرائط'};
+const BGFX_MODES=['off','aurora','particles','stars','matrix','waves','grid','blobs','snow','embers','rain','scanlines','stripes','pulse','rgb','spotlight','dots','hex','rays','nebula','circuit','plaid','checker','bubbles','fireflies','meteor','diamond','topo'];
+const BGFX_AR={off:'بدون',aurora:'شفق',particles:'جزيئات',stars:'نجوم',matrix:'ماتريكس',waves:'أمواج',grid:'شبكة',blobs:'فقاعات',snow:'ثلج',embers:'جمرات',rain:'مطر',scanlines:'خطوط سكان',stripes:'خطوط مائلة',pulse:'نبض',rgb:'دورة RGB',spotlight:'كاشف',dots:'نقاط',hex:'خلايا سداسية',rays:'أشعة ضوء',nebula:'سديم',circuit:'دوائر',plaid:'كاروهات',checker:'رقعة شطرنج',bubbles:'فقاعات',fireflies:'حيراقات',meteor:'شهب',diamond:'ماسي',topo:'خطوط تضاريس'};
+const TFX_MODES=NFX_MODES;
+const TFX_SLOTS=[['brand','اسم الموقع'],['herot','عنوان الهيرو'],['sub','وصف الهيرو'],['ann','شريط الإعلان'],['heads','عناوين الأقسام'],['foot','سطر التذييل']];
+let curNfx='off',curHfx='off',curBgfx='off',curTfx={};
+
+function fxChips(boxId, modes, ar, cur, attr){
+  const box=$(boxId); box.innerHTML='';
+  modes.forEach(m=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='fchip'+(m===cur?' on':''); b.setAttribute('data-'+attr,m);
+    b.textContent=(ar&&ar[m])||m;
+    box.appendChild(b);
+  });
+}
+function fxHexRGB(h){h=String(h||'').replace('#','');return /^[0-9a-fA-F]{6}$/.test(h)?[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)].join(','):null}
+function buildTfx(slots){slots=slots||{};const box=$('tfxRows');box.innerHTML='';curTfx={};
+  TFX_SLOTS.forEach(function(sv){
+    const k=sv[0],v=slots[k]||{};curTfx[k]={mode:v.mode||'off',color:v.color||''};
+    const chips=TFX_MODES.map(m=>'<button type="button" class="fchip'+((v.mode||'off')===m?' on':'')+'" data-m="'+m+'">'+(NFX_AR[m]||m)+'</button>').join('');
+    const d=document.createElement('div');d.className='tfxrow';d.setAttribute('data-slot',k);
+    d.innerHTML='<span class="tfxlab tfxel'+((v.mode||'off')!=='off'?' tfx-'+v.mode:'')+'" title="'+sv[1]+'">'+sv[1]+'</span><div class="chips">'+chips+'</div><input type="color" value="'+(v.color||'#2dd4bf')+'" title="لون مخصص">';
+    if(v.color){const t=fxHexRGB(v.color);const lab=d.querySelector('.tfxlab');lab.style.setProperty('--tfc',v.color);if(t)lab.style.setProperty('--tfcS',t)}
+    box.appendChild(d);
+  });
+}
+/* splitNfx for the preview span (per-letter modes need the spans) */
+function fxSplitPrev(el){
+  if(!el)return;
+  const txt=el.dataset.kfxText!=null?el.dataset.kfxText:el.textContent;
+  el.dataset.kfxText=txt;el.textContent='';let n=0;
+  for(const ch of txt){
+    if(ch===' '){el.appendChild(document.createTextNode(' '));continue}
+    const sp=document.createElement('span');sp.className='nfxch';sp.style.setProperty('--i',n++);sp.textContent=ch;el.appendChild(sp);
+  }
+}
+$('nfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curNfx=b.getAttribute('data-nfx');fxChips('nfxChips',NFX_MODES,NFX_AR,curNfx,'nfx');
+  const pv=$('nfxPrev');fxSplitPrev(pv);document.documentElement.setAttribute('data-nfx',curNfx==='off'?'':curNfx);});
+$('hfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curHfx=b.getAttribute('data-hfx');fxChips('hfxChips',HFX_MODES,HFX_AR,curHfx,'hfx');$('hfxPrev').setAttribute('data-hfx',curHfx==='off'?'':curHfx);});
+$('bgfxChips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;curBgfx=b.getAttribute('data-bgfx');fxChips('bgfxChips',BGFX_MODES,BGFX_AR,curBgfx,'bgfx');
+  document.documentElement.setAttribute('data-bgfx',curBgfx==='off'?'':curBgfx);
+  toast(curBgfx==='off'?'المعاينة محلية — بدون خلفية':'معاينة محلية: '+(BGFX_AR[curBgfx]||curBgfx));});
+$('tfxRows').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;
+  const row=b.closest('.tfxrow'),slot=row.getAttribute('data-slot'),m=b.getAttribute('data-m');
+  curTfx[slot].mode=m;row.querySelectorAll('.fchip').forEach(x=>x.classList.toggle('on',x===b));
+  row.querySelector('.tfxlab').className='tfxlab tfxel'+(m!=='off'?' tfx-'+m:'');});
+$('tfxRows').addEventListener('input',e=>{if(e.target.getAttribute('type')!=='color')return;
+  const row=e.target.closest('.tfxrow'),slot=row.getAttribute('data-slot');
+  curTfx[slot].color=e.target.value;const lab=row.querySelector('.tfxlab');lab.style.setProperty('--tfc',e.target.value);
+  const t=fxHexRGB(e.target.value);if(t)lab.style.setProperty('--tfcS',t);});
+async function saveFx(btnId,section,body,okMsg){
+  const b=$(btnId);b.disabled=true;
+  try{
+    const j=await api('save',body);
+    if(j.ok){if(j.cfg&&LAST)LAST.cfg=j.cfg;toast(okMsg);}
+    else toast(j.error||'تعذر الحفظ',true);
+  }catch(e){toast('تعذر الحفظ: '+e,true)}
+  b.disabled=false;
+}
+$('saveNfx').addEventListener('click',()=>saveFx('saveNfx','namefx',{namefx:{mode:curNfx}},'تم — حفظ أنيميشن الاسم'));
+$('saveHfx').addEventListener('click',()=>saveFx('saveHfx','herofx',{herofx:{mode:curHfx}},'تم — حفظ خلفية الهيرو'));
+$('saveBgfx').addEventListener('click',()=>saveFx('saveBgfx','bgfx',{bgfx:{on:curBgfx!=='off',mode:curBgfx}},'تم — حفظ خلفية الموقع'));
+$('saveTfx').addEventListener('click',()=>saveFx('saveTfx','textfx',{textfx:{on:true,slots:curTfx}},'تم — حفظ تنسيقات النصوص'));
+function fxInitFromCfg(cfg){
+  cfg=cfg||LAST&&LAST.cfg||{};
+  curNfx=(cfg.namefx&&cfg.namefx.mode)||'off';
+  curHfx=(cfg.herofx&&cfg.herofx.mode)||'off';
+  curBgfx=(cfg.bgfx&&cfg.bgfx.mode)||'off';
+  if(cfg.bgfx&&cfg.bgfx.on===false&&curBgfx!=='off')curBgfx='off';
+  fxChips('nfxChips',NFX_MODES,NFX_AR,curNfx,'nfx');
+  fxChips('hfxChips',HFX_MODES,HFX_AR,curHfx,'hfx');
+  fxChips('bgfxChips',BGFX_MODES,BGFX_AR,curBgfx,'bgfx');
+  $('hfxPrev').setAttribute('data-hfx',curHfx==='off'?'':curHfx);
+  const pv=$('nfxPrev');pv.dataset.kfxText='SUD DEMO';fxSplitPrev(pv);
+  document.documentElement.setAttribute('data-nfx',curNfx==='off'?'':curNfx);
+  document.documentElement.setAttribute('data-bgfx',curBgfx==='off'?'':curBgfx);
+  buildTfx((cfg.textfx&&cfg.textfx.slots)||{});
+}
+/* ---- Discord-style toolbars + live previews ---- */
+function mdP(src){
+  const root=document.createDocumentFragment(),str=String(src==null?'':src);
+  const re=/(\*\*([\s\S]+?)\*\*)|(__([\s\S]+?)__)|(~~([\s\S]+?)~~)|(\*([^*\n]+?)\*)|(`([^`]+)`)|(\|\|([\s\S]+?)\|\|)|(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))|(https?:\/\/[^\s<]+)/g;
+  let last=0,m;
+  const T=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=txt;return n};
+  while((m=re.exec(str))){
+    if(m.index>last)root.appendChild(document.createTextNode(str.slice(last,m.index)));
+    if(m[1])root.appendChild(T('b',null,m[2]));
+    else if(m[3])root.appendChild(T('u',null,m[4]));
+    else if(m[5])root.appendChild(T('s',null,m[6]));
+    else if(m[7])root.appendChild(T('i',null,m[8]));
+    else if(m[9])root.appendChild(T('code',null,m[10]));
+    else if(m[11]){const sp=T('span','md-spoiler',m[12]);sp.addEventListener('click',function(){this.classList.toggle('open')});root.appendChild(sp)}
+    else if(m[13]){const a=T('a',null,m[14]);a.href=m[15];a.target='_blank';a.rel='noopener';root.appendChild(a)}
+    else if(m[16]){const a2=T('a',null,m[16]);a2.href=m[16];a2.target='_blank';a2.rel='noopener';root.appendChild(a2)}
+    last=re.lastIndex;if(re.lastIndex===m.index)re.lastIndex++;
+  }
+  if(last<str.length)root.appendChild(document.createTextNode(str.slice(last)));
+  return root;
+}
+document.querySelectorAll('.dtool').forEach(box=>{
+  const id=box.getAttribute('data-for'),el=$(id),pv=$('pv_'+id);
+  if(!el||!pv)return;
+  box.querySelectorAll('button[data-w]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const w1=btn.getAttribute('data-w'),w2=btn.getAttribute('data-w2')||'';
+      const s0=el.selectionStart==null?el.value.length:el.selectionStart;
+      const s1=el.selectionEnd==null?s0:el.selectionEnd;
+      const sel=el.value.slice(s0,s1)||'نص';
+      el.value=el.value.slice(0,s0)+w1+sel+w2+el.value.slice(s1);
+      el.dispatchEvent(new Event('input'));
+      el.focus();el.setSelectionRange(s0+w1.length,s0+w1.length+sel.length);
+    });
+  });
+  el.addEventListener('input',()=>{pv.classList.add('show');pv.replaceChildren(mdP(el.value))});
+  el.addEventListener('blur',()=>{if(!el.value)pv.classList.remove('show')});
+});
+function mdPreviewsAll(){['hTitle','hSub','annText','footText'].forEach(id=>{
+  const el=$(id),pv=$('pv_'+id);if(!el||!pv)return;
+  if(el.value){pv.classList.add('show');pv.replaceChildren(mdP(el.value))}});}
+/* keep FX state + previews in sync with every fillForm (save/refresh/load) */
+const __origFillForm=fillForm;
+fillForm=function(cfg){__origFillForm(cfg);try{fxInitFromCfg(cfg)}catch(e){}try{mdPreviewsAll()}catch(e){}};
+try{fxInitFromCfg(LAST&&LAST.cfg)}catch(e){}
+
 /* ---------- panel theme ---------- */
+
+
 $('panelThemeBtn').addEventListener('click', () => {
   const on = document.documentElement.getAttribute('data-pt') === 'light';
   if (on) { document.documentElement.removeAttribute('data-pt'); try { localStorage.removeItem('sudDemoPanelTheme') } catch (e) {} }

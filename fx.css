@@ -1,0 +1,278 @@
+/* SUDAMX shared live-effects (v51) — owner-controlled via /api/site:
+ *   namefx  → html[data-nfx="…"]   animated name styles (Nitro-like, 41 modes)
+ *   herofx  → html[data-hfx="…"]   hero banner animations (16 modes)
+ *   bgfx    → html[data-bgfx="…"]  site-wide animated background (27 modes, #bgfx layer)
+ * All keyframes are kfx-prefixed so pages can safely keep their own inline CSS. */
+
+/* ============ per-letter helpers (spans injected by splitNfx()) ============ */
+/* v50: when ANY gradient/clip name-FX is active, the inner <span>AMX</span>
+ * inside <span class="serverword nfx">SUD<span>AMX</span></span> must inherit
+ * the parent's background-image so background-clip:text clips it too —
+ * otherwise the base .serverword span{color:var(--text)} rule shows "AMX" as a
+ * solid color, masking the chosen FX. background:inherit carries the gradient
+ * from the .nfx parent; the clip + transparent fill come from the per-mode
+ * rules above. Solid-color modes (matrix/electron/glow/neon/threed) override
+ * with !important in their own rules. */
+html[data-nfx="fire"] .nfx span,html[data-nfx="ice"] .nfx span,html[data-nfx="candy"] .nfx span,html[data-nfx="sparkle"] .nfx span,
+html[data-nfx="toxic"] .nfx span,html[data-nfx="blood"] .nfx span,html[data-nfx="aurora"] .nfx span,html[data-nfx="sunset"] .nfx span,
+html[data-nfx="cyber"] .nfx span,html[data-nfx="chrome"] .nfx span,html[data-nfx="vapor"] .nfx span,html[data-nfx="lava"] .nfx span,
+html[data-nfx="gem"] .nfx span,html[data-nfx="rainbow3"] .nfx span{background:inherit;background-clip:text;-webkit-background-clip:text}
+html[data-nfx="wave"] .nfx .nfxch,html[data-nfx="jump"] .nfx .nfxch,
+html[data-nfx="bounce"] .nfx .nfxch,html[data-nfx="swing"] .nfx .nfxch{display:inline-block;will-change:transform;background:none!important;-webkit-text-fill-color:currentColor!important}
+html[data-nfx="wave"] .nfx .nfxch{animation:kfxwave 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+@keyframes kfxwave{0%,100%{transform:translateY(0)}50%{transform:translateY(-22%)}}
+html[data-nfx="jump"] .nfx .nfxch{animation:kfxjump 1.2s cubic-bezier(.3,0,.2,1) infinite;animation-delay:calc(var(--i)*.07s)}
+@keyframes kfxjump{0%,55%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-30%) scale(1.08)}}
+html[data-nfx="bounce"] .nfx .nfxch{animation:kfxbounce 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*.1s)}
+@keyframes kfxbounce{0%,100%{transform:translateY(-8%)}50%{transform:translateY(14%)}}
+html[data-nfx="swing"] .nfx .nfxch{animation:kfxswing 1.9s ease-in-out infinite;transform-origin:50% 100%;animation-delay:calc(var(--i)*.08s)}
+@keyframes kfxswing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+
+/* ============ new name FX ============ */
+@keyframes kfxshift{to{background-position:300% 0}}
+html[data-nfx="fire"] .nfx,html[data-nfx="fire"] .nfx span,html[data-nfx="ice"] .nfx,html[data-nfx="ice"] .nfx span,html[data-nfx="candy"] .nfx,html[data-nfx="candy"] .nfx span,html[data-nfx="sparkle"] .nfx,html[data-nfx="sparkle"] .nfx span{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-size:300% 100%}
+html[data-nfx="fire"] .nfx{background-image:linear-gradient(90deg,#f97316,#ef4444,#fbbf24,#f97316);animation:kfxshift 2.4s linear infinite,kfxfireglow 1.8s ease-in-out infinite}
+@keyframes kfxfireglow{0%,100%{filter:drop-shadow(0 0 3px rgba(249,115,22,.35))}50%{filter:drop-shadow(0 0 12px rgba(239,68,68,.75))}}
+html[data-nfx="ice"] .nfx{background-image:linear-gradient(90deg,#67e8f9,#38bdf8,#e0f2fe,#38bdf8,#67e8f9);animation:kfxshift 3.4s linear infinite}
+html[data-nfx="candy"] .nfx{background-image:repeating-linear-gradient(45deg,#f472b6 0 14px,#fbcfe8 14px 28px,#a78bfa 28px 42px,#fbcfe8 42px 56px);animation:kfxshift 2.8s linear infinite}
+html[data-nfx="sparkle"] .nfx{background-image:linear-gradient(90deg,#e2e8f0 0%,#fff 20%,#fcd34d 32%,#fff 44%,#e2e8f0 60%,#fff 78%,#e2e8f0 100%);animation:kfxshift 2.2s linear infinite}
+html[data-nfx="glitch"] .nfx{text-shadow:2px 0 rgba(244,63,94,.75),-2px 0 rgba(56,189,248,.75);animation:kfxglitch 2.8s steps(1,end) infinite}
+@keyframes kfxglitch{0%,86%,100%{transform:none}88%{transform:translate(2px,-1px) skewX(3deg)}90%{transform:translate(-3px,1px)}92%{transform:translate(1px,2px) skewX(-4deg)}94%{transform:translate(-1px,-2px)}96%{transform:translate(2px,1px)}}
+html[data-nfx="shake"] .nfx{display:inline-block;animation:kfxshake .5s linear infinite}
+@keyframes kfxshake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-1px,1px) rotate(-1.2deg)}40%{transform:translate(1px,-1px) rotate(1.2deg)}60%{transform:translate(-1px,-1px) rotate(-.6deg)}80%{transform:translate(1px,1px) rotate(.6deg)}}
+html[data-nfx="pulse"] .nfx{animation:kfxpulse 1.6s ease-in-out infinite}
+@keyframes kfxpulse{0%,100%{text-shadow:0 0 4px rgba(255,255,255,.12);opacity:.92}50%{text-shadow:0 0 16px rgba(255,255,255,.5);opacity:1}}
+html[data-nfx="fade"] .nfx{animation:kfxfade 2.4s ease-in-out infinite}
+@keyframes kfxfade{0%,100%{opacity:.35}50%{opacity:1}}
+html[data-nfx="flicker"] .nfx{animation:kfxflicker 3.2s linear infinite}
+@keyframes kfxflicker{0%,4.5%,7%,54%,58%,100%{opacity:1}5.5%,6%{opacity:.25}56%{opacity:.45}}
+html[data-nfx="matrix"] .nfx{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important;background:none!important;animation:kfxmatrix 2.6s linear infinite}
+@keyframes kfxmatrix{0%,100%{text-shadow:0 0 6px rgba(34,197,94,.55);opacity:1}48%{text-shadow:0 0 16px rgba(34,197,94,.95)}50%{opacity:.55}52%{opacity:1}}
+html[data-nfx="hypno"] .nfx{animation:kfxhue 4s linear infinite}
+@keyframes kfxhue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+html[data-nfx="threed"] .nfx{display:inline-block;animation:kfxthreed 3s ease-in-out infinite}
+@keyframes kfxthreed{0%,100%{text-shadow:1px 1px 0 #0ea5e9,2px 2px 0 #0ea5e9,3px 3px 0 #0369a1,4px 4px 0 #0369a1}50%{text-shadow:-1px 1px 0 #f43f5e,-2px 2px 0 #f43f5e,-3px 3px 0 #9f1239,-4px 4px 0 #9f1239}}
+
+/* ============ v49: 20 new name FX ============ */
+html[data-nfx="toxic"] .nfx,html[data-nfx="toxic"] .nfx span,html[data-nfx="blood"] .nfx,html[data-nfx="blood"] .nfx span,html[data-nfx="aurora"] .nfx,html[data-nfx="aurora"] .nfx span,html[data-nfx="sunset"] .nfx,html[data-nfx="sunset"] .nfx span,
+html[data-nfx="cyber"] .nfx,html[data-nfx="cyber"] .nfx span,html[data-nfx="chrome"] .nfx,html[data-nfx="chrome"] .nfx span,html[data-nfx="vapor"] .nfx,html[data-nfx="vapor"] .nfx span,html[data-nfx="lava"] .nfx,html[data-nfx="lava"] .nfx span,
+html[data-nfx="gem"] .nfx,html[data-nfx="gem"] .nfx span,html[data-nfx="rainbow3"] .nfx,html[data-nfx="rainbow3"] .nfx span{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-size:300% 100%}
+html[data-nfx="toxic"] .nfx{background-image:linear-gradient(90deg,#4ade80,#a3e635,#166534,#84cc16,#4ade80);animation:kfxshift 3s linear infinite}
+html[data-nfx="blood"] .nfx{background-image:linear-gradient(90deg,#7f1d1d,#ef4444,#b91c1c,#f87171,#7f1d1d);animation:kfxshift 3.6s linear infinite,kfxheartbeat 1.6s ease-in-out infinite}
+html[data-nfx="aurora"] .nfx{background-image:linear-gradient(90deg,#34d399,#2dd4bf,#818cf8,#a78bfa,#34d399);animation:kfxshift 5s linear infinite}
+html[data-nfx="sunset"] .nfx{background-image:linear-gradient(90deg,#f97316,#fb7185,#c084fc,#fb923c,#f97316);animation:kfxshift 4.4s linear infinite}
+html[data-nfx="cyber"] .nfx{background-image:repeating-linear-gradient(90deg,#ec4899 0 18px,#22d3ee 18px 36px,#a855f7 36px 54px);animation:kfxshift 2.6s linear infinite}
+html[data-nfx="chrome"] .nfx{background-image:linear-gradient(90deg,#64748b 0%,#f1f5f9 38%,#fff 50%,#e2e8f0 62%,#64748b 100%);animation:kfxshift 3.8s linear infinite}
+html[data-nfx="vapor"] .nfx{background-image:repeating-linear-gradient(45deg,#f472b6 0 12px,#38bdf8 12px 24px,#a78bfa 24px 36px);animation:kfxshift 3.2s linear infinite}
+html[data-nfx="lava"] .nfx{background-image:linear-gradient(90deg,#dc2626,#f97316,#fbbf24,#ef4444,#dc2626);animation:kfxshift 2.6s linear infinite,kfxfireglow 1.4s ease-in-out infinite}
+html[data-nfx="gem"] .nfx{background-image:linear-gradient(90deg,#7c3aed,#c4b5fd,#8b5cf6,#e9d5ff,#7c3aed);animation:kfxshift 4s linear infinite}
+html[data-nfx="rainbow3"] .nfx{background-image:linear-gradient(90deg,#f87171,#fbbf24,#4ade80,#38bdf8,#818cf8,#f472b6,#f87171);animation:kfxshift 3s linear infinite,kfxhue 6s linear infinite}
+html[data-nfx="electron"] .nfx{color:#7dd3fc!important;-webkit-text-fill-color:#7dd3fc!important;background:none!important;animation:kfxelectron 1.6s linear infinite}
+@keyframes kfxelectron{0%,100%{text-shadow:0 0 4px rgba(125,211,252,.4);opacity:1}42%{text-shadow:0 0 18px rgba(125,211,252,.95),0 0 34px rgba(56,189,248,.6)}44%{opacity:.5}46%{opacity:1}88%{text-shadow:0 0 10px rgba(125,211,252,.7)}90%{opacity:.55}92%{opacity:1}}
+html[data-nfx="outline"] .nfx{color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;-webkit-text-stroke:1.5px var(--gold,#14b8a6);animation:kfxstroke 3s ease-in-out infinite}
+@keyframes kfxstroke{0%,100%{-webkit-text-stroke-color:var(--gold,#14b8a6)}50%{-webkit-text-stroke-color:var(--acc2,#2dd4bf)}}
+html[data-nfx="zoom"] .nfx{display:inline-block;animation:kfxzoom 2.4s ease-in-out infinite}
+@keyframes kfxzoom{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+html[data-nfx="blink"] .nfx{animation:kfxblink 1.6s steps(1,end) infinite}
+@keyframes kfxblink{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+html[data-nfx="heartbeat"] .nfx{display:inline-block;animation:kfxheartbeat 1.6s ease-in-out infinite}
+@keyframes kfxheartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.09)}28%{transform:scale(1)}42%{transform:scale(1.07)}56%{transform:scale(1)}}
+html[data-nfx="typing"] .nfx .nfxch{opacity:0;animation:kfxtyping 4.2s steps(1,end) infinite;animation-delay:calc(var(--i)*.16s)}
+@keyframes kfxtyping{0%{opacity:0}12%{opacity:1}82%{opacity:1}88%,100%{opacity:0}}
+html[data-nfx="typing"] .nfx::after{content:'▌';color:var(--acc2,#2dd4bf);animation:kfxcursor 1s steps(1,end) infinite}
+@keyframes kfxcursor{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+html[data-nfx="wobble"] .nfx .nfxch,html[data-nfx="flip"] .nfx .nfxch,html[data-nfx="float"] .nfx .nfxch,html[data-nfx="spin"] .nfx .nfxch{display:inline-block;will-change:transform}
+html[data-nfx="wobble"] .nfx .nfxch{animation:kfxwobble 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.07s);transform-origin:50% 100%}
+@keyframes kfxwobble{0%,100%{transform:rotate(0) scale(1,1)}25%{transform:rotate(-8deg) scale(.96,1.06)}50%{transform:rotate(0) scale(1.04,.95)}75%{transform:rotate(8deg) scale(.96,1.06)}}
+html[data-nfx="flip"] .nfx .nfxch{animation:kfxflip 2.8s linear infinite;animation-delay:calc(var(--i)*.12s);backface-visibility:hidden}
+@keyframes kfxflip{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+html[data-nfx="float"] .nfx .nfxch{animation:kfxfloat 3s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes kfxfloat{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-14%) rotate(-2deg)}60%{transform:translateY(6%) rotate(1.5deg)}}
+html[data-nfx="spin"] .nfx .nfxch{animation:kfxspin 1.8s cubic-bezier(.4,.1,.3,1) infinite;animation-delay:calc(var(--i)*.1s)}
+@keyframes kfxspin{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(.85)}100%{transform:rotateY(360deg) scale(1)}}
+
+/* ============ new hero FX ============ */
+html[data-hfx="matrix"] .hero::before,html[data-hfx="embers"] .hero::before,html[data-hfx="snow"] .hero::before,html[data-hfx="blobs"] .hero::before,html[data-hfx="rain"] .hero::before,html[data-hfx="pulse"] .hero::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+html[data-hfx="beams"] .hero::before,html[data-hfx="rings"] .hero::before,html[data-hfx="confetti"] .hero::before,html[data-hfx="ribbons"] .hero::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+html[data-hfx="matrix"] .hero::before{background:repeating-linear-gradient(90deg,rgba(34,197,94,.14) 0 2px,transparent 2px 26px),repeating-linear-gradient(0deg,rgba(34,197,94,.07) 0 1px,transparent 1px 22px);animation:kfxfall 5s linear infinite}
+@keyframes kfxfall{to{background-position:0 400px,0 400px}}
+html[data-hfx="embers"] .hero::before{background:radial-gradient(2px 2px at 20% 90%,rgba(251,146,60,.8),transparent),radial-gradient(2px 2px at 45% 70%,rgba(239,68,68,.7),transparent),radial-gradient(1.5px 1.5px at 70% 85%,rgba(251,191,36,.8),transparent),radial-gradient(2px 2px at 88% 75%,rgba(249,115,22,.6),transparent);background-size:100% 100%;animation:kfxrise 6s linear infinite}
+@keyframes kfxrise{0%{background-position:0 0}100%{background-position:0 -300px}}
+html[data-hfx="snow"] .hero::before{background:radial-gradient(2px 2px at 15% 20%,rgba(255,255,255,.9),transparent),radial-gradient(1.5px 1.5px at 38% 55%,rgba(255,255,255,.7),transparent),radial-gradient(2px 2px at 62% 15%,rgba(255,255,255,.85),transparent),radial-gradient(1.5px 1.5px at 84% 60%,rgba(255,255,255,.7),transparent);background-size:100% 100%;animation:kfxfall 7s linear infinite}
+@keyframes kfxfall{0%{background-position:0 -300px}100%{background-position:0 0}}
+html[data-hfx="blobs"] .hero::before{background:radial-gradient(38% 55% at 22% 35%,rgba(45,212,191,.30),transparent 70%),radial-gradient(42% 60% at 78% 45%,rgba(167,139,250,.28),transparent 70%),radial-gradient(36% 50% at 52% 90%,rgba(56,189,248,.24),transparent 70%);animation:kfxblobs 11s ease-in-out infinite alternate}
+@keyframes kfxblobs{0%{transform:translate(-3%,-2%) scale(1.04)}100%{transform:translate(3%,3%) scale(1.14)}}
+html[data-hfx="rain"] .hero::before{background:repeating-linear-gradient(78deg,rgba(148,163,184,.12) 0 1px,transparent 1px 34px),repeating-linear-gradient(82deg,rgba(148,163,184,.08) 0 1px,transparent 1px 52px);animation:kfxrain 1.6s linear infinite}
+@keyframes kfxrain{to{background-position:-120px 240px,-180px 300px}}
+html[data-hfx="pulse"] .hero::before{background:radial-gradient(60% 80% at 50% 45%,rgba(45,212,191,.22),transparent 70%);animation:kfxhpulse 3.2s ease-in-out infinite}
+@keyframes kfxhpulse{0%,100%{opacity:.35;transform:scale(.98)}50%{opacity:1;transform:scale(1.04)}}
+
+/* ============ site-wide animated background (bgfx) ============ */
+#bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;background:transparent}
+#bgfx::before,#bgfx::after{content:'';position:absolute;inset:0;pointer-events:none}
+html[data-bgfx] #bgfx{opacity:1}
+html[data-bgfx="aurora"] #bgfx{background:radial-gradient(50% 42% at 18% 22%,rgba(52,211,153,.17),transparent 70%),radial-gradient(46% 40% at 82% 18%,rgba(167,139,250,.15),transparent 70%),radial-gradient(52% 44% at 50% 92%,rgba(56,189,248,.14),transparent 70%);animation:kgxaur 15s ease-in-out infinite alternate}
+@keyframes kgxaur{0%{transform:translateX(-2.5%) scale(1.04) rotate(-1.2deg)}100%{transform:translateX(2.5%) scale(1.1) rotate(1.2deg)}}
+html[data-bgfx="particles"] #bgfx::before{background:radial-gradient(2px 2px at 12% 22%,rgba(45,212,191,.55),transparent),radial-gradient(2px 2px at 34% 68%,rgba(56,189,248,.45),transparent),radial-gradient(2px 2px at 58% 32%,rgba(167,139,250,.45),transparent),radial-gradient(2px 2px at 78% 74%,rgba(251,191,36,.4),transparent),radial-gradient(1.5px 1.5px at 90% 40%,rgba(45,212,191,.5),transparent);background-size:100% 100%;animation:kgxdrift1 26s linear infinite}
+html[data-bgfx="particles"] #bgfx::after{background:radial-gradient(1.5px 1.5px at 22% 76%,rgba(255,255,255,.35),transparent),radial-gradient(1.5px 1.5px at 48% 18%,rgba(255,255,255,.3),transparent),radial-gradient(1.5px 1.5px at 68% 58%,rgba(255,255,255,.3),transparent),radial-gradient(1.5px 1.5px at 88% 84%,rgba(255,255,255,.3),transparent);background-size:100% 100%;animation:kgxdrift2 34s linear infinite}
+@keyframes kgxdrift1{0%{transform:translate(0,0)}50%{transform:translate(3%,-4%)}100%{transform:translate(0,0)}}
+@keyframes kgxdrift2{0%{transform:translate(0,0)}50%{transform:translate(-4%,3%)}100%{transform:translate(0,0)}}
+html[data-bgfx="stars"] #bgfx::before{background:radial-gradient(1.5px 1.5px at 10% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 42%,#fef9c3,transparent),radial-gradient(2px 2px at 52% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 71% 33%,#bae6fd,transparent),radial-gradient(1.5px 1.5px at 90% 60%,#fff,transparent),radial-gradient(1px 1px at 44% 76%,#fff,transparent),radial-gradient(1px 1px at 12% 88%,#fff,transparent),radial-gradient(1px 1px at 64% 90%,#fde68a,transparent);animation:kgxtw 3.4s ease-in-out infinite}
+@keyframes kgxtw{0%,100%{opacity:.55}50%{opacity:1}}
+html[data-bgfx="matrix"] #bgfx::before{background:repeating-linear-gradient(90deg,rgba(34,197,94,.10) 0 2px,transparent 2px 30px),repeating-linear-gradient(0deg,rgba(34,197,94,.05) 0 1px,transparent 1px 26px);animation:kgxfall 6s linear infinite}
+@keyframes kgxfall{to{background-position:0 500px,0 500px}}
+html[data-bgfx="waves"] #bgfx{background:repeating-linear-gradient(112deg,rgba(45,212,191,.07) 0 44px,transparent 44px 118px),repeating-linear-gradient(-112deg,rgba(167,139,250,.06) 0 52px,transparent 52px 138px);animation:kgxmove 9s linear infinite}
+@keyframes kgxmove{to{background-position:320px 0,-320px 0}}
+html[data-bgfx="grid"] #bgfx{background:repeating-linear-gradient(0deg,rgba(45,212,191,.07) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(45,212,191,.07) 0 1px,transparent 1px 44px);animation:kgxgrid 3.4s linear infinite}
+@keyframes kgxgrid{to{background-position:88px 88px,88px 88px}}
+html[data-bgfx="blobs"] #bgfx::before{background:radial-gradient(34% 30% at 24% 30%,rgba(45,212,191,.15),transparent 70%),radial-gradient(38% 34% at 76% 38%,rgba(167,139,250,.13),transparent 70%),radial-gradient(32% 28% at 50% 84%,rgba(56,189,248,.12),transparent 70%);animation:kgxblobs 13s ease-in-out infinite alternate}
+html[data-bgfx="blobs"] #bgfx::after{background:radial-gradient(26% 24% at 68% 74%,rgba(251,191,36,.09),transparent 70%);animation:kgxblobs2 17s ease-in-out infinite alternate-reverse}
+@keyframes kgxblobs{0%{transform:translate(-3%,-2%) scale(1.03)}100%{transform:translate(3%,3%) scale(1.1)}}
+@keyframes kgxblobs2{0%{transform:translate(2%,3%) scale(1)}100%{transform:translate(-3%,-2%) scale(1.12)}}
+html[data-bgfx="snow"] #bgfx{background:radial-gradient(2px 2px at 14% 12%,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 36% 38%,rgba(255,255,255,.6),transparent),radial-gradient(2px 2px at 58% 6%,rgba(255,255,255,.75),transparent),radial-gradient(1.5px 1.5px at 80% 30%,rgba(255,255,255,.6),transparent),radial-gradient(2px 2px at 92% 58%,rgba(255,255,255,.7),transparent),radial-gradient(1.5px 1.5px at 26% 72%,rgba(255,255,255,.55),transparent);background-size:100% 100%;animation:kgxsnow 9s linear infinite}
+@keyframes kgxsnow{0%{background-position:0 -600px}100%{background-position:0 0}}
+html[data-bgfx="embers"] #bgfx{background:radial-gradient(2px 2px at 20% 92%,rgba(251,146,60,.7),transparent),radial-gradient(2px 2px at 46% 78%,rgba(239,68,68,.55),transparent),radial-gradient(1.5px 1.5px at 72% 88%,rgba(251,191,36,.65),transparent),radial-gradient(2px 2px at 88% 80%,rgba(249,115,22,.5),transparent),radial-gradient(1.5px 1.5px at 34% 96%,rgba(251,191,36,.5),transparent);background-size:100% 100%;animation:kgxrise 8s linear infinite}
+@keyframes kgxrise{0%{background-position:0 0}100%{background-position:0 -600px}}
+html[data-bgfx="rain"] #bgfx{background:repeating-linear-gradient(80deg,rgba(148,163,184,.09) 0 1px,transparent 1px 42px),repeating-linear-gradient(83deg,rgba(148,163,184,.06) 0 1px,transparent 1px 58px);animation:kgxrain 1.4s linear infinite}
+@keyframes kgxrain{to{background-position:-160px 320px,-240px 420px}}
+html[data-bgfx="scanlines"] #bgfx{background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 4px)}
+html[data-bgfx="scanlines"] #bgfx::after{background:linear-gradient(180deg,transparent 0%,rgba(45,212,191,.10) 46%,rgba(45,212,191,.22) 50%,rgba(45,212,191,.10) 54%,transparent 100%);background-size:100% 240px;background-repeat:repeat-y;animation:kgxscan 5s linear infinite}
+@keyframes kgxscan{to{background-position:0 240px}}
+html[data-bgfx="stripes"] #bgfx{background:repeating-linear-gradient(45deg,rgba(45,212,191,.08) 0 26px,transparent 26px 52px,rgba(167,139,250,.08) 52px 78px,transparent 78px 104px);animation:kgxstripes 7s linear infinite}
+@keyframes kgxstripes{to{background-position:147px 0}}
+html[data-bgfx="pulse"] #bgfx{background:radial-gradient(70% 90% at 50% 50%,rgba(45,212,191,.13),transparent 72%);animation:kgxpulse 4s ease-in-out infinite}
+@keyframes kgxpulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+html[data-bgfx="rgb"] #bgfx{background:linear-gradient(120deg,rgba(248,113,113,.10),rgba(251,191,36,.10),rgba(52,211,153,.10),rgba(56,189,248,.10),rgba(167,139,250,.10),rgba(244,114,182,.10));background-size:300% 300%;animation:kgxrgb 12s linear infinite}
+@keyframes kgxrgb{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+html[data-bgfx="spotlight"] #bgfx{background:radial-gradient(46% 62% at 50% 0%,rgba(251,191,36,.16),transparent 70%);animation:kgxspot 10s ease-in-out infinite alternate}
+@keyframes kgxspot{0%{background-position:20% 0}100%{background-position:80% 0}}
+
+/* ============ admin swatch previews for the new hero modes ============ */
+@keyframes kgxhfall{0%{background-position:0 -120px}100%{background-position:0 0}}
+@keyframes kgxhrise{0%{background-position:0 0}100%{background-position:0 -120px}}
+@keyframes kgxhblobs{0%{transform:translate(-3%,-2%) scale(1.05)}100%{transform:translate(3%,3%) scale(1.16)}}
+@keyframes kgxhrain{to{background-position:-60px 120px,-80px 150px}}
+@keyframes kgxhpulse{0%,100%{opacity:.4}50%{opacity:1}}
+.hfxprev[data-hfx="matrix"]{background:repeating-linear-gradient(90deg,rgba(34,197,94,.20) 0 2px,transparent 2px 18px),repeating-linear-gradient(0deg,rgba(34,197,94,.10) 0 1px,transparent 1px 16px);animation:kgxhfall 3s linear infinite}
+.hfxprev[data-hfx="embers"]{background:radial-gradient(2px 2px at 20% 90%,rgba(251,146,60,.85),transparent),radial-gradient(2px 2px at 45% 75%,rgba(239,68,68,.75),transparent),radial-gradient(1.5px 1.5px at 70% 85%,rgba(251,191,36,.85),transparent),radial-gradient(2px 2px at 88% 80%,rgba(249,115,22,.6),transparent);animation:kgxhrise 4s linear infinite}
+.hfxprev[data-hfx="snow"]{background:radial-gradient(2px 2px at 15% 25%,rgba(255,255,255,.95),transparent),radial-gradient(1.5px 1.5px at 38% 60%,rgba(255,255,255,.8),transparent),radial-gradient(2px 2px at 62% 20%,rgba(255,255,255,.9),transparent),radial-gradient(1.5px 1.5px at 84% 65%,rgba(255,255,255,.75),transparent);animation:kgxhfall 5s linear infinite}
+.hfxprev[data-hfx="blobs"]{background:radial-gradient(40% 55% at 22% 35%,rgba(45,212,191,.45),transparent 70%),radial-gradient(44% 60% at 78% 45%,rgba(167,139,250,.4),transparent 70%),radial-gradient(38% 50% at 52% 90%,rgba(56,189,248,.35),transparent 70%);animation:kgxhblobs 6s ease-in-out infinite alternate}
+.hfxprev[data-hfx="rain"]{background:repeating-linear-gradient(78deg,rgba(148,163,184,.18) 0 1px,transparent 1px 26px),repeating-linear-gradient(82deg,rgba(148,163,184,.12) 0 1px,transparent 1px 40px);animation:kgxhrain 1.4s linear infinite}
+.hfxprev[data-hfx="pulse"]{background:radial-gradient(60% 80% at 50% 45%,rgba(45,212,191,.35),transparent 70%);animation:kgxhpulse 2.6s ease-in-out infinite}
+
+/* ============ accessibility ============ */
+@media (prefers-reduced-motion:reduce){
+ html[data-nfx] .nfx,html[data-nfx] .nfx .nfxch,html[data-hfx] .hero::before,#bgfx,#bgfx::before,#bgfx::after{animation:none!important}
+}
+
+/* ============ tfx: per-element animated text styles (owner-controlled,
+   class-based; color via --tfc / --tfcS set by JS per slot) ============ */
+.tfxel.tfx-rgb,.tfxel.tfx-gold,.tfxel.tfx-shine,.tfxel.tfx-fire,.tfxel.tfx-ice,.tfxel.tfx-candy,.tfxel.tfx-sparkle{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-size:300% 100%}
+.tfxel.tfx-rgb{background-image:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#38bdf8,#a78bfa,#f472b6,#f87171);animation:kfxshift 3.6s linear infinite}
+.tfxel.tfx-gold{background-image:linear-gradient(90deg,rgba(var(--tfcS,20,184,166),.45),var(--tfc,var(--gold)),#ffffff,var(--tfc,var(--gold)),rgba(var(--tfcS,20,184,166),.45));animation:kfxshift 3s linear infinite}
+.tfxel.tfx-shine{background-image:linear-gradient(90deg,#94a3b8 0%,#e2e8f0 42%,#fff 50%,#e2e8f0 58%,#94a3b8 100%);animation:kfxsweep 4.2s linear infinite}
+@keyframes kfxsweep{to{background-position:-300% 0}}
+.tfxel.tfx-fire{background-image:linear-gradient(90deg,#f97316,#ef4444,#fbbf24,#f97316);animation:kfxshift 2.4s linear infinite,kfxfireglow 1.8s ease-in-out infinite}
+.tfxel.tfx-ice{background-image:linear-gradient(90deg,#67e8f9,#38bdf8,#e0f2fe,#38bdf8,#67e8f9);animation:kfxshift 3.4s linear infinite}
+.tfxel.tfx-candy{background-image:repeating-linear-gradient(45deg,#f472b6 0 14px,#fbcfe8 14px 28px,#a78bfa 28px 42px,#fbcfe8 42px 56px);animation:kfxshift 2.8s linear infinite}
+.tfxel.tfx-sparkle{background-image:linear-gradient(90deg,#e2e8f0 0%,#fff 20%,#fcd34d 32%,#fff 44%,#e2e8f0 60%,#fff 78%,#e2e8f0 100%);animation:kfxshift 2.2s linear infinite}
+.tfxel.tfx-glow{animation:tfxGlow 2.2s ease-in-out infinite}
+@keyframes tfxGlow{0%,100%{text-shadow:0 0 6px rgba(var(--tfcS,20,184,166),.30)}50%{text-shadow:0 0 18px var(--tfc,var(--gold)),0 0 36px rgba(var(--tfcS,20,184,166),.45)}}
+.tfxel.tfx-neon{color:var(--tfc,#2dd4bf)!important;animation:tfxNeon 3.4s linear infinite}
+@keyframes tfxNeon{0%,6.5%,9%,42%,46%,100%{opacity:1;text-shadow:0 0 14px rgba(var(--tfcS,45,212,191),.9)}7.5%,8%{opacity:.3;text-shadow:none}44%,45%{opacity:.5}}
+.tfxel.tfx-matrix{color:var(--tfc,#22c55e)!important;animation:tfxMatrix 2.6s linear infinite}
+@keyframes tfxMatrix{0%,100%{text-shadow:0 0 6px rgba(var(--tfcS,34,197,94),.55);opacity:1}48%{text-shadow:0 0 16px rgba(var(--tfcS,34,197,94),.95)}50%{opacity:.55}52%{opacity:1}}
+.tfxel.tfx-hypno{color:var(--tfc,#f43f5e)!important;animation:kfxhue 4s linear infinite}
+.tfxel.tfx-pulse{animation:tfxPulse 1.6s ease-in-out infinite}
+@keyframes tfxPulse{0%,100%{text-shadow:0 0 4px rgba(var(--tfcS,255,255,255),.15);opacity:.92}50%{text-shadow:0 0 16px rgba(var(--tfcS,255,255,255),.55);opacity:1}}
+.tfxel.tfx-fade{animation:kfxfade 2.4s ease-in-out infinite}
+.tfxel.tfx-flicker{animation:kfxflicker 3.2s linear infinite}
+.tfxel.tfx-threed{display:inline-block;animation:tfxThreed 3s ease-in-out infinite}
+@keyframes tfxThreed{0%,100%{text-shadow:1px 1px 0 rgba(var(--tfcS,14,184,166),.8),2px 2px 0 rgba(var(--tfcS,14,184,166),.65),3px 3px 0 rgba(var(--tfcS,14,184,166),.5),4px 4px 0 rgba(var(--tfcS,14,184,166),.35)}50%{text-shadow:-1px 1px 0 rgba(var(--tfcS,244,63,94),.8),-2px 2px 0 rgba(var(--tfcS,244,63,94),.65),-3px 3px 0 rgba(var(--tfcS,244,63,94),.5),-4px 4px 0 rgba(var(--tfcS,244,63,94),.35)}}
+.tfxel.tfx-glitch{text-shadow:2px 0 rgba(var(--tfcS,244,63,94),.75),-2px 0 rgba(var(--tfcS,56,189,248),.75);animation:kfxglitch 2.8s steps(1,end) infinite}
+.tfxel.tfx-shake{display:inline-block;animation:kfxshake .5s linear infinite}
+.tfx-wave .nfxch,.tfx-jump .nfxch,.tfx-bounce .nfxch,.tfx-swing .nfxch{display:inline-block;will-change:transform;background:none!important;-webkit-text-fill-color:currentColor!important}
+.tfx-wave .nfxch{animation:kfxwave 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+.tfx-jump .nfxch{animation:kfxjump 1.2s cubic-bezier(.3,0,.2,1) infinite;animation-delay:calc(var(--i)*.07s)}
+.tfx-bounce .nfxch{animation:kfxbounce 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*.1s)}
+.tfx-swing .nfxch{animation:kfxswing 1.9s ease-in-out infinite;transform-origin:50% 100%;animation-delay:calc(var(--i)*.08s)}
+
+/* ---- v49: tfx equivalents of the 20 new name FX ---- */
+.tfxel.tfx-toxic,.tfxel.tfx-blood,.tfxel.tfx-aurora,.tfxel.tfx-sunset,.tfxel.tfx-cyber,.tfxel.tfx-chrome,.tfxel.tfx-vapor,.tfxel.tfx-lava,.tfxel.tfx-gem,.tfxel.tfx-rainbow3{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-size:300% 100%}
+.tfxel.tfx-toxic{background-image:linear-gradient(90deg,#4ade80,#a3e635,#166534,#84cc16,#4ade80);animation:kfxshift 3s linear infinite}
+.tfxel.tfx-blood{background-image:linear-gradient(90deg,#7f1d1d,#ef4444,#b91c1c,#f87171,#7f1d1d);animation:kfxshift 3.6s linear infinite,kfxheartbeat 1.6s ease-in-out infinite}
+.tfxel.tfx-aurora{background-image:linear-gradient(90deg,#34d399,#2dd4bf,#818cf8,#a78bfa,#34d399);animation:kfxshift 5s linear infinite}
+.tfxel.tfx-sunset{background-image:linear-gradient(90deg,#f97316,#fb7185,#c084fc,#fb923c,#f97316);animation:kfxshift 4.4s linear infinite}
+.tfxel.tfx-cyber{background-image:repeating-linear-gradient(90deg,#ec4899 0 18px,#22d3ee 18px 36px,#a855f7 36px 54px);animation:kfxshift 2.6s linear infinite}
+.tfxel.tfx-chrome{background-image:linear-gradient(90deg,#64748b 0%,#f1f5f9 38%,#fff 50%,#e2e8f0 62%,#64748b 100%);animation:kfxshift 3.8s linear infinite}
+.tfxel.tfx-vapor{background-image:repeating-linear-gradient(45deg,#f472b6 0 12px,#38bdf8 12px 24px,#a78bfa 24px 36px);animation:kfxshift 3.2s linear infinite}
+.tfxel.tfx-lava{background-image:linear-gradient(90deg,#dc2626,#f97316,#fbbf24,#ef4444,#dc2626);animation:kfxshift 2.6s linear infinite,kfxfireglow 1.4s ease-in-out infinite}
+.tfxel.tfx-gem{background-image:linear-gradient(90deg,#7c3aed,#c4b5fd,#8b5cf6,#e9d5ff,#7c3aed);animation:kfxshift 4s linear infinite}
+.tfxel.tfx-rainbow3{background-image:linear-gradient(90deg,#f87171,#fbbf24,#4ade80,#38bdf8,#818cf8,#f472b6,#f87171);animation:kfxshift 3s linear infinite,kfxhue 6s linear infinite}
+.tfxel.tfx-electron{color:var(--tfc,#7dd3fc)!important;animation:kfxelectron 1.6s linear infinite}
+.tfxel.tfx-outline{color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;-webkit-text-stroke:1.5px var(--tfc,var(--gold,#14b8a6));animation:kfxstroke 3s ease-in-out infinite}
+.tfxel.tfx-zoom{display:inline-block;animation:kfxzoom 2.4s ease-in-out infinite}
+.tfxel.tfx-blink{animation:kfxblink 1.6s steps(1,end) infinite}
+.tfxel.tfx-heartbeat{display:inline-block;animation:kfxheartbeat 1.6s ease-in-out infinite}
+.tfx-typing .nfxch{opacity:0;animation:kfxtyping 4.2s steps(1,end) infinite;animation-delay:calc(var(--i)*.16s)}
+.tfxel.tfx-typing::after{content:'▌';color:var(--tfc,var(--acc2,#2dd4bf));animation:kfxcursor 1s steps(1,end) infinite}
+.tfx-wobble .nfxch,.tfx-flip .nfxch,.tfx-float .nfxch,.tfx-spin .nfxch{display:inline-block;will-change:transform}
+.tfx-wobble .nfxch{animation:kfxwobble 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.07s);transform-origin:50% 100%}
+.tfx-flip .nfxch{animation:kfxflip 2.8s linear infinite;animation-delay:calc(var(--i)*.12s);backface-visibility:hidden}
+.tfx-float .nfxch{animation:kfxfloat 3s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+.tfx-spin .nfxch{animation:kfxspin 1.8s cubic-bezier(.4,.1,.3,1) infinite;animation-delay:calc(var(--i)*.1s)}
+@media (prefers-reduced-motion:reduce){.tfx-rgb,.tfx-gold,.tfx-shine,.tfx-fire,.tfx-ice,.tfx-candy,.tfx-sparkle,.tfx-glow,.tfx-neon,.tfx-matrix,.tfx-hypno,.tfx-pulse,.tfx-fade,.tfx-flicker,.tfx-threed,.tfx-glitch,.tfx-shake,.tfx-toxic,.tfx-blood,.tfx-aurora,.tfx-sunset,.tfx-cyber,.tfx-chrome,.tfx-vapor,.tfx-lava,.tfx-gem,.tfx-rainbow3,.tfx-electron,.tfx-outline,.tfx-zoom,.tfx-blink,.tfx-heartbeat,.tfx-wave .nfxch,.tfx-jump .nfxch,.tfx-bounce .nfxch,.tfx-swing .nfxch,.tfx-typing .nfxch,.tfx-wobble .nfxch,.tfx-flip .nfxch,.tfx-float .nfxch,.tfx-spin .nfxch{animation:none!important}}
+/* ============ v48: 12 new site background patterns (bgfx) ============ */
+html[data-bgfx="dots"] #bgfx{background:radial-gradient(rgba(45,212,191,.14) 1.2px,transparent 1.4px) 0 0/36px 36px,radial-gradient(rgba(167,139,250,.10) 1.2px,transparent 1.4px) 18px 22px/52px 52px;animation:kgxdots 16s linear infinite}
+@keyframes kgxdots{to{background-position:36px 36px,70px 74px}}
+html[data-bgfx="hex"] #bgfx{background:repeating-linear-gradient(60deg,rgba(45,212,191,.08) 0 1px,transparent 1px 16px),repeating-linear-gradient(-60deg,rgba(45,212,191,.08) 0 1px,transparent 1px 16px),repeating-linear-gradient(0deg,rgba(167,139,250,.07) 0 1px,transparent 1px 27px);animation:kgxhexd 18s ease-in-out infinite alternate}
+@keyframes kgxhexd{0%{transform:translate(-1.4%,1%) scale(1.02)}100%{transform:translate(1.6%,-1.2%) scale(1.06)}}
+html[data-bgfx="rays"] #bgfx{background:repeating-conic-gradient(from 178deg at 50% -18%,rgba(45,212,191,.09) 0 4deg,transparent 4deg 11deg,rgba(167,139,250,.07) 11deg 14deg,transparent 14deg 22deg);animation:kgxrays 14s ease-in-out infinite alternate}
+@keyframes kgxrays{0%{transform:rotate(-3.5deg) scale(1.14)}100%{transform:rotate(3.5deg) scale(1.14)}}
+html[data-bgfx="nebula"] #bgfx{background:radial-gradient(42% 46% at 20% 28%,rgba(129,140,248,.16),transparent 68%),radial-gradient(38% 42% at 78% 22%,rgba(217,70,239,.12),transparent 66%),radial-gradient(46% 40% at 55% 88%,rgba(56,189,248,.12),transparent 68%),radial-gradient(30% 34% at 88% 66%,rgba(251,191,36,.07),transparent 70%);animation:kgxneb 16s ease-in-out infinite alternate}
+@keyframes kgxneb{0%{transform:translate(-2.4%,-1.8%) scale(1.05) rotate(-1.4deg)}100%{transform:translate(2.6%,2%) scale(1.12) rotate(1.6deg)}}
+html[data-bgfx="circuit"] #bgfx{background:repeating-linear-gradient(0deg,rgba(45,212,191,.05) 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,rgba(45,212,191,.05) 0 1px,transparent 1px 54px),radial-gradient(rgba(45,212,191,.15) 1.4px,transparent 2px);background-size:auto,auto,54px 54px}
+html[data-bgfx="circuit"] #bgfx::before{background:linear-gradient(90deg,transparent 0%,rgba(45,212,191,.20) 44%,rgba(56,189,248,.30) 50%,rgba(45,212,191,.20) 56%,transparent 100%);background-size:46% 100%;background-repeat:no-repeat;animation:kgxcircuit 7s linear infinite}
+@keyframes kgxcircuit{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+html[data-bgfx="plaid"] #bgfx{background:repeating-linear-gradient(0deg,rgba(244,114,182,.09) 0 12px,transparent 12px 58px,rgba(45,212,191,.09) 58px 70px,transparent 70px 128px),repeating-linear-gradient(90deg,rgba(244,114,182,.09) 0 12px,transparent 12px 58px,rgba(45,212,191,.09) 58px 70px,transparent 70px 128px);animation:kgxplaid 18s linear infinite}
+@keyframes kgxplaid{to{background-position:0 128px,128px 0}}
+html[data-bgfx="checker"] #bgfx{background:repeating-conic-gradient(rgba(45,212,191,.065) 0% 25%,transparent 0% 50%) 0 0/56px 56px,repeating-conic-gradient(rgba(167,139,250,.055) 0% 25%,transparent 0% 50%) 28px 28px/56px 56px;animation:kgxchecker 12s linear infinite}
+@keyframes kgxchecker{to{background-position:56px 56px,84px 84px}}
+html[data-bgfx="bubbles"] #bgfx{background:radial-gradient(11px 11px at 18% 108%,rgba(45,212,191,.26) 46%,transparent 56%),radial-gradient(7px 7px at 44% 112%,rgba(56,189,248,.24) 46%,transparent 56%),radial-gradient(9px 9px at 71% 106%,rgba(167,139,250,.22) 46%,transparent 56%),radial-gradient(6px 6px at 90% 110%,rgba(251,191,36,.20) 46%,transparent 56%),radial-gradient(5px 5px at 32% 114%,rgba(255,255,255,.24) 46%,transparent 56%);background-size:100% 260px;animation:kgxbubbles 11s linear infinite}
+html[data-bgfx="bubbles"] #bgfx::before{background:radial-gradient(14px 14px at 58% 112%,rgba(45,212,191,.20) 44%,transparent 54%),radial-gradient(8px 8px at 12% 116%,rgba(244,114,182,.20) 44%,transparent 54%),radial-gradient(10px 10px at 84% 114%,rgba(255,255,255,.18) 44%,transparent 54%);background-size:100% 340px;animation:kgxbubbles2 17s linear infinite}
+@keyframes kgxbubbles{0%{background-position:0 0,0 0,0 0,0 0,0 0}100%{background-position:6% -260px,0 -260px,5% -260px,0 -260px,4% -260px}}
+@keyframes kgxbubbles2{0%{background-position:0 0,0 0,0 0}100%{background-position:8% -340px,6% -340px,0 -340px}}
+html[data-bgfx="fireflies"] #bgfx{background:radial-gradient(3px 3px at 14% 26%,rgba(251,191,36,.55),transparent 62%),radial-gradient(2.5px 2.5px at 62% 18%,rgba(190,242,100,.45),transparent 62%),radial-gradient(3px 3px at 84% 58%,rgba(45,212,191,.50),transparent 62%),radial-gradient(2px 2px at 36% 72%,rgba(251,191,36,.42),transparent 62%),radial-gradient(2.5px 2.5px at 70% 84%,rgba(190,242,100,.38),transparent 62%);background-size:100% 100%;animation:kgxfly1 19s ease-in-out infinite alternate}
+html[data-bgfx="fireflies"] #bgfx::before{background:radial-gradient(2.5px 2.5px at 24% 48%,rgba(253,224,71,.5),transparent 62%),radial-gradient(2px 2px at 50% 32%,rgba(45,212,191,.44),transparent 62%),radial-gradient(2.5px 2.5px at 92% 34%,rgba(251,191,36,.42),transparent 62%),radial-gradient(2px 2px at 42% 92%,rgba(190,242,100,.36),transparent 62%);background-size:100% 100%;animation:kgxfly2 24s ease-in-out infinite alternate}
+@keyframes kgxfly1{0%{transform:translate(-3%,-2%);opacity:.6}50%{opacity:1}100%{transform:translate(3.4%,2.8%);opacity:.6}}
+@keyframes kgxfly2{0%{transform:translate(3%,2.4%);opacity:.5}50%{opacity:1}100%{transform:translate(-3.6%,-2%);opacity:.5}}
+html[data-bgfx="meteor"] #bgfx{background:repeating-linear-gradient(115deg,transparent 0 150px,rgba(186,230,253,.05) 150px 151px,rgba(186,230,253,.30) 151px 152px,rgba(255,255,255,.55) 152px 153px,transparent 153.5px 300px);animation:kgxmeteor 2.8s linear infinite}
+html[data-bgfx="meteor"] #bgfx::before{background:repeating-linear-gradient(115deg,transparent 0 260px,rgba(45,212,191,.06) 260px 261px,rgba(45,212,191,.26) 261px 262px,rgba(255,255,255,.42) 262px 263px,transparent 263.5px 520px);animation:kgxmeteor2 4.2s linear infinite}
+@keyframes kgxmeteor{0%{background-position:0 -300px}100%{background-position:-560px 340px}}
+@keyframes kgxmeteor2{0%{background-position:-200px 400px}100%{background-position:-820px 90px}}
+html[data-bgfx="diamond"] #bgfx{background:repeating-linear-gradient(45deg,rgba(45,212,191,.075) 0 1.5px,transparent 1.5px 48px),repeating-linear-gradient(-45deg,rgba(167,139,250,.075) 0 1.5px,transparent 1.5px 48px),radial-gradient(rgba(251,191,36,.14) 1.2px,transparent 1.8px);background-size:auto,auto,48px 48px;animation:kgxdiamond 15s linear infinite}
+@keyframes kgxdiamond{to{background-position:68px 68px,-68px 68px,24px 24px}}
+html[data-bgfx="topo"] #bgfx{background:repeating-radial-gradient(circle at 16% 24%,transparent 0 34px,rgba(45,212,191,.075) 34px 35.5px),repeating-radial-gradient(circle at 80% 30%,transparent 0 42px,rgba(167,139,250,.065) 42px 43.5px),repeating-radial-gradient(circle at 50% 88%,transparent 0 38px,rgba(56,189,248,.06) 38px 39.5px);animation:kgxtopo 22s ease-in-out infinite alternate}
+@keyframes kgxtopo{0%{transform:translate(-1.6%,-1.2%) scale(1.03)}100%{transform:translate(2%,1.6%) scale(1.09)}}
+
+/* ============ v48: 4 new hero banner animations (hfx) ============ */
+html[data-hfx="beams"] .hero::before{background:repeating-linear-gradient(105deg,transparent 0 46px,rgba(45,212,191,.14) 46px 74px,transparent 74px 96px,rgba(167,139,250,.12) 96px 118px,transparent 118px 150px);animation:kfxbeams 8s linear infinite}
+@keyframes kfxbeams{to{background-position:300px 0}}
+html[data-hfx="rings"] .hero::before{background:repeating-radial-gradient(circle at 50% 120%,transparent 0 44px,rgba(45,212,191,.13) 44px 46px);animation:kfxrings 4.5s ease-in-out infinite}
+@keyframes kfxrings{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+html[data-hfx="confetti"] .hero::before{background:radial-gradient(3px 3px at 12% 30%,rgba(251,191,36,.75),transparent 62%),radial-gradient(2.5px 2.5px at 34% 62%,rgba(244,114,182,.65),transparent 62%),radial-gradient(3px 3px at 58% 22%,rgba(56,189,248,.65),transparent 62%),radial-gradient(2.5px 2.5px at 76% 52%,rgba(190,242,100,.6),transparent 62%),radial-gradient(2px 2px at 90% 78%,rgba(167,139,250,.6),transparent 62%),radial-gradient(2px 2px at 22% 84%,rgba(45,212,191,.6),transparent 62%);background-size:100% 100%;animation:kfxconf 6s ease-in-out infinite alternate}
+@keyframes kfxconf{0%{transform:translate(-2%,-1.6%)}100%{transform:translate(2.4%,2%)}}
+html[data-hfx="ribbons"] .hero::before{background:repeating-linear-gradient(58deg,rgba(45,212,191,.13) 0 22px,transparent 22px 58px,rgba(167,139,250,.11) 58px 80px,transparent 80px 122px,rgba(244,114,182,.10) 122px 140px,transparent 140px 178px);animation:kfxribbons 9s linear infinite}
+@keyframes kfxribbons{to{background-position:214px 0}}
+
+/* v48: panel/gallery previews for the new hero FX */
+.hfxprev[data-hfx="beams"]{background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(45,212,191,.30) 18px 28px,transparent 28px 36px,rgba(167,139,250,.26) 36px 44px,transparent 44px 56px);animation:kgxhbeams 4s linear infinite}
+@keyframes kgxhbeams{to{background-position:112px 0}}
+.hfxprev[data-hfx="rings"]{background:repeating-radial-gradient(circle at 50% 130%,transparent 0 16px,rgba(45,212,191,.34) 16px 17.5px);animation:kgxhrings 2.8s ease-in-out infinite}
+@keyframes kgxhrings{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+.hfxprev[data-hfx="confetti"]{background:radial-gradient(3px 3px at 14% 34%,rgba(251,191,36,.9),transparent 62%),radial-gradient(2.5px 2.5px at 38% 66%,rgba(244,114,182,.8),transparent 62%),radial-gradient(3px 3px at 60% 26%,rgba(56,189,248,.8),transparent 62%),radial-gradient(2.5px 2.5px at 78% 56%,rgba(190,242,100,.75),transparent 62%),radial-gradient(2px 2px at 92% 82%,rgba(167,139,250,.8),transparent 62%),radial-gradient(2px 2px at 26% 88%,rgba(45,212,191,.8),transparent 62%);animation:kgxhconf 3.4s ease-in-out infinite alternate}
+@keyframes kgxhconf{0%{transform:translate(-2.4%,-2%)}100%{transform:translate(2.6%,2.4%)}}
+.hfxprev[data-hfx="ribbons"]{background:repeating-linear-gradient(58deg,rgba(45,212,191,.32) 0 8px,transparent 8px 20px,rgba(167,139,250,.28) 20px 27px,transparent 27px 41px,rgba(244,114,182,.26) 41px 47px,transparent 47px 60px);animation:kgxhribbons 5s linear infinite}
+@keyframes kgxhribbons{to{background-position:72px 0}}
+
+@media (prefers-reduced-motion:reduce){html[data-bgfx] #bgfx,html[data-bgfx] #bgfx::before,html[data-bgfx] #bgfx::after,html[data-hfx] .hero::before,.hfxprev[data-hfx]{animation:none!important}}
