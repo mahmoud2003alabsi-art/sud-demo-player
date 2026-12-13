@@ -18716,6 +18716,10 @@ canvas {
 
 .scrubber { flex: 1; min-width: 60px; accent-color: var(--csv-accent); }
 .brightness { width: 72px; accent-color: var(--csv-accent); }
+.light-panel { position:absolute; right:12px; bottom:calc(100% + 8px); width:min(220px, calc(100% - 24px)); box-sizing:border-box; padding:12px; border:1px solid var(--csv-border); border-radius:10px; background:#111824; color:#fff; box-shadow:0 8px 24px #000a; direction:rtl; }
+.light-panel[hidden] { display:none; }
+.light-panel label { display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:700; }
+.light-panel .brightness { display:block; width:100%; height:28px; margin:7px 0 0; cursor:pointer; touch-action:pan-x; }
 
 .control { display: flex; align-items: center; gap: 5px; flex: none; font-size: 12px; color: var(--csv-muted); }
 
@@ -18916,7 +18920,7 @@ class Zo {
     this.options.mode = "eye", this.viewer.setMode("eye"), this.ui.mode.value = "eye";
   }
   setBrightness(t) {
-    this.options.brightness = t, this.viewer.setBrightness(t), this.ui.brightness.value = String(t), this.syncLightButton();
+    this.options.brightness = t, this.viewer.setBrightness(t), this.ui.brightness.value = String(t), this.ui.lightValue.textContent = `${Math.round(t * 100)}%`, this.ui.brightness.setAttribute("aria-valuetext", `${Math.round(t * 100)}%`), this.syncLightButton();
   }
   /** Cycles عادي ← ساطع ← داكن and applies it to the map lighting. */
   cycleLight() {
@@ -18926,8 +18930,9 @@ class Zo {
   /** Keeps the ☀ button's tooltip and tint in sync with the active preset. */
   syncLightButton() {
     if (!this.ui.lightBtn) return;
+    if (this.ui.lightValue) this.ui.lightValue.textContent = `${Math.round((this.options.brightness ?? 1.1) * 100)}%`;
     const t = GO_LIGHT_PRESETS.find((e) => Math.abs(e.v - (this.options.brightness ?? 1.1)) < 0.05);
-    t ? (this.ui.lightBtn.dataset.mode = t.key, this.ui.lightBtn.title = `الإضاءة: ${t.ar} — انقر للتبديل (L)`) : (this.ui.lightBtn.dataset.mode = "custom", this.ui.lightBtn.title = `الإضاءة: ${Math.round((this.options.brightness ?? 1.1) * 100)}% (L)`);
+    t ? (this.ui.lightBtn.dataset.mode = t.key, this.ui.lightBtn.title = `الإضاءة: ${t.ar} — انقر لضبط السطوع (L للتبديل)`) : (this.ui.lightBtn.dataset.mode = "custom", this.ui.lightBtn.title = `الإضاءة: ${Math.round((this.options.brightness ?? 1.1) * 100)}% (L)`);
   }
   /** Turns the ESP overlay on or off. */
   setEsp(t) {
@@ -19438,7 +19443,7 @@ class Zo {
         l.preventDefault(), this.viewer.rig.zoom(l.deltaY * 12e-4);
       },
       { passive: !1 }
-    ), this.ui.play.addEventListener("click", () => this.toggle()), this.ui.esp.addEventListener("click", () => this.setEsp(!this.options.esp)), this.ui.lightBtn.addEventListener("click", () => this.cycleLight()), this.ui.radarBtn.addEventListener("click", () => {
+    ), this.ui.play.addEventListener("click", () => this.toggle()), this.ui.esp.addEventListener("click", () => this.setEsp(!this.options.esp)), this.ui.lightBtn.addEventListener("click", () => { const p = this.ui.lightPanel; p.hidden = !p.hidden; this.ui.lightBtn.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) this.ui.brightness.focus(); }), this.ui.radarBtn.addEventListener("click", () => {
       this.options.radar = !this.options.radar, this.ui.radarBtn.classList.toggle("active", this.options.radar), this.ui.radarBtn.setAttribute("aria-pressed", String(this.options.radar)), this.renderRadar();
     }), this.ui.tabBtn.addEventListener("click", () => {
       this.tabLatched = !this.tabLatched, this.ui.tabBtn.classList.toggle("active", this.tabLatched), this.ui.tabBtn.setAttribute("aria-pressed", String(this.tabLatched)), this.renderTabBoard();
@@ -19451,7 +19456,7 @@ class Zo {
       this.replay && this.seek(Number(this.ui.scrubber.value) / 1e3 * this.replay.duration);
     }), this.ui.speed.addEventListener("change", () => this.setSpeed(Number(this.ui.speed.value))), this.ui.brightness.addEventListener(
       "input",
-      () => this.viewer.setBrightness(Number(this.ui.brightness.value))
+      () => this.setBrightness(Number(this.ui.brightness.value))
     ), this.ui.volume.addEventListener("input", () => this.setVolume(Number(this.ui.volume.value))), this.ui.mute.addEventListener("click", () => {
       this.viewer.audio.volume > 0 ? (this.mutedFrom = this.viewer.audio.volume, this.setVolume(0)) : this.setVolume(this.mutedFrom);
     }), this.ui.mode.addEventListener("change", () => this.setMode(this.ui.mode.value)), this.ui.follow.addEventListener("change", () => this.follow(Number(this.ui.follow.value))), window.addEventListener("keydown", this.onKeyDown), window.addEventListener("keyup", this.onKeyUp);
@@ -19506,7 +19511,12 @@ class Zo {
     const Y = rt("input", "brightness");
     Y.type = "range", Y.min = "0", Y.max = "1", Y.step = "0.05", Y.value = String(this.options.volume), Y.title = "Volume", Y.setAttribute("aria-label", "Volume");
     const lightBtn = rt("button", "icon-button light-toggle");
-    lightBtn.type = "button", lightBtn.textContent = "☀", lightBtn.title = "الإضاءة", lightBtn.setAttribute("aria-label", "Lighting");
+    lightBtn.type = "button", lightBtn.textContent = "☀", lightBtn.title = "ضبط السطوع", lightBtn.setAttribute("aria-label", "ضبط السطوع"), lightBtn.setAttribute("aria-expanded", "false");
+    const lightPanel = rt("div", "light-panel"), lightLabel = document.createElement("label"), lightValue = document.createElement("span");
+    lightPanel.hidden = !0; lightPanel.id = "brightness-panel"; lightBtn.setAttribute("aria-controls", lightPanel.id);
+    W.id = "brightness-slider"; W.setAttribute("aria-label", "السطوع"); lightLabel.htmlFor = W.id;
+    lightLabel.append(document.createTextNode("السطوع"), lightValue); lightPanel.append(lightLabel, W);
+    lightPanel.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); lightPanel.hidden = !0; lightBtn.setAttribute("aria-expanded", "false"); lightBtn.focus(); } });
     const B = rt("footer", "controls");
     B.hidden = !0, B.append(
       w,
@@ -19515,7 +19525,8 @@ class Zo {
       S,
       G,
       lightBtn,
-      tg("Speed", O)
+      tg("Speed", O),
+      lightPanel
     );
     const et = rt("div", "spec-line ct");
     et.textContent = "Counter-Terrorists : 0";
@@ -19648,7 +19659,7 @@ class Zo {
       speed: O,
       brightness: W,
       mute: G,
-      lightBtn,
+      lightBtn, lightPanel, lightValue,
       volume: Y,
       mode: I,
       follow: z
