@@ -19252,7 +19252,12 @@ class Zo {
         this.ui.specTimer.textContent = "–:––", this.ui.specTimer.classList.remove("low");
       const g = i, _ = t.players.find((m) => m.slot === g);
       if (_ && !this.viewer.isDead(_.slot, e)) {
-        const m = ue(n.specHealth, e), E = m !== null && e - m.t < 10 ? ` (${cr(m.v)})` : "";
+        // SpecHealth belongs to the player actually recorded by spectator,
+        // not necessarily the one chosen manually in this viewer. Never carry
+        // a previous target's health over a spectator switch.
+        const m = ue(n.specHealth, e), recorded = ue(n.spectating, e);
+        const valid = m !== null && recorded !== null && recorded.slot === g && m.t >= recorded.t && e - m.t < 10;
+        const E = valid ? ` · HP ${cr(m.v)}` : " · HP —";
         this.ui.specName.textContent = `${_.name}${E}`, this.ui.specName.className = `spec-name ${eg(Ho(_, e))}`;
       } else
         this.ui.specName.textContent = "", this.ui.specName.className = "spec-name";
