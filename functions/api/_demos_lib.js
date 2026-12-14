@@ -44,7 +44,6 @@ export const validDemoFile = (f) => typeof f === 'string' &&
 /* v111: canonical IP normalizer (IPv4 + IPv6, IPv4-mapped forms collapse) —
    shared by admin.js and demos.js so both gates accept the same set. */
 export function normIp(s) {
-function normIp(s) {
   s = String(s || '').trim();
   const m4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
   if (m4) {
@@ -83,7 +82,6 @@ function normIp(s) {
   const hex = (g) => g.toString(16);
   if (bl >= 2) return (groups.slice(0, bs).map(hex).join(':') + '::' + groups.slice(bs + bl).map(hex).join(':')).toLowerCase();
   return groups.map(hex).join(':').toLowerCase();
-}
 }
 
 export async function getDemoKV(env) {
