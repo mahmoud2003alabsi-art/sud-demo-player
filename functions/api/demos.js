@@ -13,7 +13,7 @@
 //                                      deletes demos/<file> from R2 (permanent)
 import {
   validDemoFile, normalizeEntry, getDemoKV, ensureManaged, upsertDemo,
-  removeDemo, listPublished, R2_PREFIX,
+  removeDemo, listPublished, R2_PREFIX, normIp,
 } from './_demos_lib.js';
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
@@ -21,15 +21,6 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
 });
 
-function normIp(s) {
-  s = String(s || '').trim();
-  const m4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-  if (m4) {
-    for (let i = 1; i <= 4; i++) if (parseInt(m4[i], 10) > 255) return '';
-    return s;
-  }
-  return '';
-}
 
 function callerIP(req) {
   const cf = (req.headers.get('CF-Connecting-IP') || '').trim();
@@ -94,12 +85,12 @@ export async function onRequest(context) {
         return json({ ok: true, managed: true, list: kv.list, v: kv.v });
       }
       const item = normalizeEntry(b.item);
-      if (!item) return json({ ok: false, error: 'بيانات الديمو غير صالحة (تأكد من اسم الملف).' }, 400);
+      if (!item) return json({ ok: false, error: 'Invalid demo data (check the file name).' }, 400);
       try {
         const obj = await env.DEMO_BUCKET.head(R2_PREFIX + item.file);
-        if (!obj) return json({ ok: false, error: 'الملف غير موجود في R2 — لا يمكن إدخال ديمو بلا ملف.' }, 400);
+        if (!obj) return json({ ok: false, error: 'File not found in R2 — a demo entry requires an existing file.' }, 400);
       } catch (e) {
-        return json({ ok: false, error: 'الملف غير موجود في R2 — لا يمكن إدخال ديمو بلا ملف.' }, 400);
+        return json({ ok: false, error: 'File not found in R2 — a demo entry requires an existing file.' }, 400);
       }
       const { v, list } = await upsertDemo(env, item);
       return json({ ok: true, managed: true, list, v });
@@ -107,7 +98,7 @@ export async function onRequest(context) {
 
     if (action === 'demo_del') {
       const file = String(b.file || '');
-      if (!validDemoFile(file)) return json({ ok: false, error: 'اسم ملف غير صالح.' }, 400);
+      if (!validDemoFile(file)) return json({ ok: false, error: 'Invalid file name.' }, 400);
       const r = await removeDemo(env, file, !!b.r2);
       return json({ ok: true, managed: true, list: r.list, deletedR2: r.deleted });
     }

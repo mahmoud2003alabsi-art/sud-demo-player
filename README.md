@@ -59,3 +59,12 @@ python3 -m http.server 8000
 | maps/ | كل خرائط CS الرسمية + Half-Life + الخرائط المخصصة (de_amr, de_tuscan32) — **كلها مُدمجة الخامات** |
 | models/ | كل النماذج (لاعبين، أسلحة p_/v_/w_) — cstrike + valve |
 | sound/ | كل الأصوات — cstrike + valve |
+
+## Development tests
+
+- `scripts/stub_demo_api.py` — local stub of the Pages Functions APIs
+  (config, whoami, demos, screens, bans) serving the real `admin.html`/`index.html`.
+- `scripts/v109_smoke_test.mjs` — Playwright smoke suite over the stub
+  (panel gate, demo cards, upload scan + recorder name-similarity, screens,
+  bans, pickers, FX). Requires playwright: `npm i playwright && npx playwright install chromium`.
+  Run: `python3 scripts/stub_demo_api.py &` then `node scripts/v109_smoke_test.mjs` (expects 29/29).

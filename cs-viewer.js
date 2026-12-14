@@ -18113,7 +18113,7 @@ class qm {
       return !b.startSolid && b.fraction >= 0.999;
     }) : 0;
     const y = r !== null ? this.actors.get(r) : void 0;
-    y && (y.root.visible = this.rig.mode !== "eye"), c !== this.lastRigSlot && (this.rig.reframe(), this.lastRigSlot = c), this.rig.update(c, !1, n), this.sky && this.sky.mesh.position.copy(this.rig.camera.position);
+    y && (y.root.visible = this.rig.mode !== "eye"), r !== this.lastRigSlot && (this.rig.reframe(), this.lastRigSlot = r), this.rig.update(c, !1, n), this.sky && this.sky.mesh.position.copy(this.rig.camera.position);
     const x = this.rig.mode !== "eye" || this.rig.framed;
     if (x ? this.renderer.render(this.scene, this.rig.camera) : this.renderer.clear(), x && this.rig.mode === "eye" && !this.scoped) {
       this.viewmodel.setWeapon(c ? h : null);
@@ -19273,10 +19273,12 @@ class Zo {
           if (change.t <= m.t) break;
           if (change.slot !== g) { valid = false; break; }
         }
-        const E = valid ? ` (${cr(m.v)})` : " (—)";
+        if (valid) this._lastSpecHp = { slot: g, v: m.v };
+        // v111: keep the last known health for the same target instead of (—)
+        const E = valid ? ` (${cr(m.v)})` : this._lastSpecHp && this._lastSpecHp.slot === g ? ` (${cr(this._lastSpecHp.v)})` : " (—)";
         this.ui.specName.textContent = `${_.name}${E}`, this.ui.specName.className = `spec-name ${eg(Ho(_, e))}`;
       } else
-        this.ui.specName.textContent = "", this.ui.specName.className = "spec-name";
+        this.ui.specName.textContent = _ ? `${_.name} (0)` : "", this.ui.specName.className = "spec-name";
     }
     const h = ue(n.barTime, e);
     if (!n.isHltv && !a && n.localSlot === i && h && h.secs > 0 && e - h.t < h.secs * (1 - h.pct / 100)) {
@@ -19443,7 +19445,7 @@ class Zo {
         l.preventDefault(), this.viewer.rig.zoom(l.deltaY * 12e-4);
       },
       { passive: !1 }
-    ), this.ui.play.addEventListener("click", () => this.toggle()), this.ui.esp.addEventListener("click", () => this.setEsp(!this.options.esp)), this.ui.lightBtn.addEventListener("click", () => { const p = this.ui.lightPanel; p.hidden = !p.hidden; this.ui.lightBtn.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) this.ui.brightness.focus(); }), this.ui.radarBtn.addEventListener("click", () => {
+    ), this.ui.play.addEventListener("click", () => this.toggle()), this.ui.esp.addEventListener("click", () => this.setEsp(!this.options.esp)), this.ui.lightBtn.addEventListener("pointerdown", () => { this._lpT = setTimeout(() => { this._lpT = -1; const p = this.ui.lightPanel; p.hidden = !p.hidden; this.ui.lightBtn.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) this.ui.brightness.focus(); }, 450); }), this.ui.lightBtn.addEventListener("pointerup", () => { if (this._lpT === -1) { this._lpT = null; return; } clearTimeout(this._lpT); this._lpT = null; this.cycleLight(); }), this.ui.lightBtn.addEventListener("pointerleave", () => { clearTimeout(this._lpT); this._lpT = null; }), this.ui.lightBtn.addEventListener("pointercancel", () => { clearTimeout(this._lpT); this._lpT = null; }), this.ui.lightBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.cycleLight(); } }), this.ui.radarBtn.addEventListener("click", () => {
       this.options.radar = !this.options.radar, this.ui.radarBtn.classList.toggle("active", this.options.radar), this.ui.radarBtn.setAttribute("aria-pressed", String(this.options.radar)), this.renderRadar();
     }), this.ui.tabBtn.addEventListener("click", () => {
       this.tabLatched = !this.tabLatched, this.ui.tabBtn.classList.toggle("active", this.tabLatched), this.ui.tabBtn.setAttribute("aria-pressed", String(this.tabLatched)), this.renderTabBoard();

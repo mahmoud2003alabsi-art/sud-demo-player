@@ -4,8 +4,9 @@
 // Allowed IPs = ADMIN_IPS env var (seed) OR the panel-editable KV list.
 //
 // Endpoints (all JSON, no-store):
-//   GET  ?action=whoami  -> { ok, ip, allowed, set }   (always open — reveals
-//                         only the caller's own IP, for the denial screen)
+//   GET  ?action=whoami  -> { ok, ip, allowed, banned }  (always open — reveals
+//                         only the caller's own IP; set/envIps details are
+//                         included for allowed callers only — v111)
 //   POST ?action=track   -> PUBLIC hit collector (same model as sudvotemap):
 //                         totals, daily counters, per-visitor records, recent
 //                         list + geo, all in CONFIG_KV. Fail-soft.
@@ -21,7 +22,7 @@ const CFG_KEY = 'site:cfg';
 const IPS_KEY = 'adm:ips';
 const LIMITS = { reads: 100000, writes: 1000, lists: 1000 };
 
-import { parseDemoInfo, ensureManaged, upsertDemo, R2_PREFIX } from './_demos_lib.js';
+import { parseDemoInfo, ensureManaged, upsertDemo, R2_PREFIX, normIp } from './_demos_lib.js';
 const cap2 = (v, n) => String(v === undefined || v === null ? '' : v).trim().slice(0, n);
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
@@ -51,46 +52,6 @@ function defaults() {
   };
 }
 
-function normIp(s) {
-  s = String(s || '').trim();
-  const m4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-  if (m4) {
-    for (let i = 1; i <= 4; i++) if (parseInt(m4[i], 10) > 255) return '';
-    return s;
-  }
-  if (!s.includes(':')) return '';
-  const v4 = /^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-  if (v4) {
-    const o = [];
-    for (let i = 2; i <= 5; i++) { const n = parseInt(v4[i], 10); if (n > 255) return ''; o.push(n); }
-    s = v4[1] + ((o[0] << 8) | o[1]).toString(16) + ':' + ((o[2] << 8) | o[3]).toString(16);
-  }
-  if (!/^[0-9A-Fa-f:]{2,45}$/.test(s)) return '';
-  const halves = s.split('::');
-  if (halves.length > 2) return '';
-  const parse = (part) => part === '' ? [] : part.split(':').map(g => /^[0-9A-Fa-f]{1,4}$/.test(g) ? parseInt(g, 16) : -1);
-  const head = parse(halves[0]), tail = parse(halves[1] || '');
-  if (head.concat(tail).some(g => g < 0)) return '';
-  let groups;
-  if (halves.length === 2) {
-    if (head.length + tail.length > 7) return '';
-    groups = head.concat(new Array(8 - head.length - tail.length).fill(0), tail);
-  } else {
-    if (head.length !== 8) return '';
-    groups = head;
-  }
-  if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0 && groups[4] === 0 && groups[5] === 0xffff) {
-    return (groups[6] >> 8) + '.' + (groups[6] & 255) + '.' + (groups[7] >> 8) + '.' + (groups[7] & 255);
-  }
-  let bs = -1, bl = 0, cs = -1, cl = 0;
-  for (let i = 0; i < 8; i++) {
-    if (groups[i] === 0) { if (cs < 0) cs = i; cl = i - cs + 1; if (cl > bl) { bs = cs; bl = cl; } }
-    else { cs = -1; cl = 0; }
-  }
-  const hex = (g) => g.toString(16);
-  if (bl >= 2) return (groups.slice(0, bs).map(hex).join(':') + '::' + groups.slice(bs + bl).map(hex).join(':')).toLowerCase();
-  return groups.map(hex).join(':').toLowerCase();
-}
 
 function callerIP(req) {
   const cf = (req.headers.get('CF-Connecting-IP') || '').trim();
@@ -278,7 +239,12 @@ export async function onRequest(context) {
       const set = await allowedSet(env);
       const envIps = String(env.ADMIN_IPS || '').split(',').map(normIp).filter(Boolean);
       const bans = await getBans(env);
-      return json({ ok: true, ip, allowed: set.has(ip), banned: bans.includes(ip), set: set.size, envIps });
+      const allowed = set.has(ip), banned = bans.includes(ip);
+      // v111: never disclose the owner allow-list (set/envIps) to the public —
+      // allowed callers keep the details for the panel's env-IP seed.
+      return allowed
+        ? json({ ok: true, ip, allowed, banned, set: set.size, envIps })
+        : json({ ok: true, ip, allowed, banned });
     }
 
     if (action === 'track' && request.method === 'POST') {

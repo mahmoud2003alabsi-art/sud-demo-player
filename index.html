@@ -2067,6 +2067,15 @@ try{
     if(root&&root.matches&&root.matches('.rv')&&!root.classList.contains('in'))__io.observe(root);
     (root||document).querySelectorAll('.rv:not(.in)').forEach(function(el){__io.observe(el)});
   };
+  /* v111: a single jump (drag / End key) can skip cards past the viewport
+     without ever intersecting — sweep anything already scrolled above */
+  var __sweep=function(){
+    document.querySelectorAll('.rv:not(.in)').forEach(function(el){
+      if(el.getBoundingClientRect().bottom<0){el.classList.add('in');__io.unobserve(el)}
+    });
+  };
+  window.addEventListener('scroll',__sweep,{passive:true});
+  __sweep();
 }catch(e){}
 
 /* ===== v107: live FX engine (ported from sudvotemap) + Discord-style md() ===== */
@@ -2162,7 +2171,7 @@ function applyCfg(){
       mo.hidden=!show;
       if(show){var up=(SC&&SC.upd)||{};
         document.getElementById('maintT').textContent=up.title||document.getElementById('maintT').textContent;
-        document.getElementById('maintP').textContent=mt.msg||up.msg||document.getElementById('maintP').textContent}}
+        document.getElementById('maintP').textContent=up.msg||mt.msg||document.getElementById('maintP').textContent}}
     if(lo){var lk=(SC&&SC.lock)||{},lshow=!!lk.on&&!window.__SUD_OWNER__&&!banned;
       lo.hidden=!lshow;
       if(lshow){document.getElementById('lockT').textContent=lk.title||document.getElementById('lockT').textContent;
@@ -2179,13 +2188,19 @@ function applyCfg(){
       if(typeof tv==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(tv)){if(hd.style.getPropertyValue(TMAP[tk]).toLowerCase()!==tv.toLowerCase())tch=true;hd.style.setProperty(TMAP[tk],tv)}
       else{if(hd.style.getPropertyValue(TMAP[tk]))tch=true;hd.style.removeProperty(TMAP[tk])}
     }
+    /* ألوان كلمتي SUD و DEMO — تُطبَّق على الهيدر والهيرو حتى مع الثيم «بدون» (v111: تشارك كشف الانتقال) */
+    var CMAP={sudc:'--sudc',democ:'--democ'};
+    for(var ck in CMAP){
+      var cv=th[ck==='sudc'?'sud':'demo'];
+      if(/^#[0-9a-fA-F]{3,8}$/.test(cv||'')){
+        if(hd.style.getPropertyValue(CMAP[ck]).toLowerCase()!==cv.toLowerCase())tch=true;
+        hd.style.setProperty(CMAP[ck],cv);hd.setAttribute('data-'+ck,'1');
+      }else{
+        if(hd.style.getPropertyValue(CMAP[ck]))tch=true;
+        hd.style.removeProperty(CMAP[ck]);hd.removeAttribute('data-'+ck);
+      }
+    }
     if(tch){hd.classList.add('tf');clearTimeout(applyCfg._tf);applyCfg._tf=setTimeout(function(){hd.classList.remove('tf')},700)}
-    /* ألوان كلمتي SUD و DEMO — تُطبَّق على الهيدر والهيرو حتى مع الثيم «بدون» */
-    var sudc=th.sud,democ=th.demo;
-    if(/^#[0-9a-fA-F]{3,8}$/.test(sudc||'')){hd.style.setProperty('--sudc',sudc);hd.setAttribute('data-sudc','1')}
-    else{hd.style.removeProperty('--sudc');hd.removeAttribute('data-sudc')}
-    if(/^#[0-9a-fA-F]{3,8}$/.test(democ||'')){hd.style.setProperty('--democ',democ);hd.setAttribute('data-democ','1')}
-    else{hd.style.removeProperty('--democ');hd.removeAttribute('data-democ')}
   }catch(e){}
 }
 function poll(){
@@ -2197,7 +2212,7 @@ function poll(){
 poll();setInterval(poll,15000);
 /* owner check (IP-gated, same as the votemap panel) — exempt from the update screen */
 try{fetch('api/admin?action=whoami&ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
-  if(j.allowed){window.__SUD_OWNER__=true;var ov=document.getElementById('maintov');if(ov&&(!((LIVE&&LIVE.maint||{}).on)))ov.hidden=true;var lk=document.getElementById('lockov');if(lk)lk.hidden=true}
+  if(j.allowed){window.__SUD_OWNER__=true;try{applyCfg()}catch(e){}}  /* v111: re-apply regardless of network order */
   if(j.banned){window.__SUD_BANNED__=true;try{applyCfg()}catch(e){}}
 }).catch(function(){})}catch(e){}
 /* visitor tracking beacon — same model as sudvotemap (public collector) */

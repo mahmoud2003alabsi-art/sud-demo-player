@@ -215,7 +215,7 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
   <div class="topbar">
     <h1 id="pageTitle">Dashboard</h1>
     <div class="pills">
-      <span class="pill ok" id="pPanel">PANEL v109</span>
+      <span class="pill ok" id="pPanel">PANEL v110</span>
       <span class="pill ok" id="pSite">SITE OPEN</span>
       <span class="pill" id="pAnn">ANN OFF</span>
       <button type="button" class="sbtn btn2" id="refreshBtn">Refresh</button>
@@ -1115,7 +1115,7 @@ function render(st) {
   $('pSite').classList.toggle('warn', $('dashUpd').checked);
   $('pAnn').textContent = $('dashAnn').checked ? 'ANN ON' : 'ANN OFF';
   $('pAnn').classList.toggle('ok', $('dashAnn').checked);
-  $('pPanel').textContent = 'PANEL v109';
+  $('pPanel').textContent = 'PANEL v110';
   renderVisitors(st.visitors);
 }
 function bar(prefix, val, limit) {

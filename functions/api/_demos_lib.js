@@ -41,6 +41,51 @@ export const validDemoFile = (f) => typeof f === 'string' &&
   (BARE_FILE_RE.test(f) || PUBLISHED_FILE_RE.test(f));
 
 /* ---------- KV managed list ---------- */
+/* v111: canonical IP normalizer (IPv4 + IPv6, IPv4-mapped forms collapse) —
+   shared by admin.js and demos.js so both gates accept the same set. */
+export function normIp(s) {
+function normIp(s) {
+  s = String(s || '').trim();
+  const m4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (m4) {
+    for (let i = 1; i <= 4; i++) if (parseInt(m4[i], 10) > 255) return '';
+    return s;
+  }
+  if (!s.includes(':')) return '';
+  const v4 = /^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (v4) {
+    const o = [];
+    for (let i = 2; i <= 5; i++) { const n = parseInt(v4[i], 10); if (n > 255) return ''; o.push(n); }
+    s = v4[1] + ((o[0] << 8) | o[1]).toString(16) + ':' + ((o[2] << 8) | o[3]).toString(16);
+  }
+  if (!/^[0-9A-Fa-f:]{2,45}$/.test(s)) return '';
+  const halves = s.split('::');
+  if (halves.length > 2) return '';
+  const parse = (part) => part === '' ? [] : part.split(':').map(g => /^[0-9A-Fa-f]{1,4}$/.test(g) ? parseInt(g, 16) : -1);
+  const head = parse(halves[0]), tail = parse(halves[1] || '');
+  if (head.concat(tail).some(g => g < 0)) return '';
+  let groups;
+  if (halves.length === 2) {
+    if (head.length + tail.length > 7) return '';
+    groups = head.concat(new Array(8 - head.length - tail.length).fill(0), tail);
+  } else {
+    if (head.length !== 8) return '';
+    groups = head;
+  }
+  if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0 && groups[4] === 0 && groups[5] === 0xffff) {
+    return (groups[6] >> 8) + '.' + (groups[6] & 255) + '.' + (groups[7] >> 8) + '.' + (groups[7] & 255);
+  }
+  let bs = -1, bl = 0, cs = -1, cl = 0;
+  for (let i = 0; i < 8; i++) {
+    if (groups[i] === 0) { if (cs < 0) cs = i; cl = i - cs + 1; if (cl > bl) { bs = cs; bl = cl; } }
+    else { cs = -1; cl = 0; }
+  }
+  const hex = (g) => g.toString(16);
+  if (bl >= 2) return (groups.slice(0, bs).map(hex).join(':') + '::' + groups.slice(bs + bl).map(hex).join(':')).toLowerCase();
+  return groups.map(hex).join(':').toLowerCase();
+}
+}
+
 export async function getDemoKV(env) {
   try {
     if (env.CONFIG_KV && env.CONFIG_KV.get) {
@@ -109,7 +154,7 @@ export function normalizeEntry(b) {
   }
   return {
     file: b.file,
-    player: cap(b.player, 80) || 'ديمو منشور',
+    player: cap(b.player, 80) || 'Published demo',
     reason: cap(b.reason, 80),
     server,
     map: cap(b.map, 64),
@@ -138,7 +183,7 @@ export async function listPublished(bucket, limit = 100) {
       out.push({
         entry: {
           file,
-          player: cap(meta.title, 80) || 'ديمو منشور',
+          player: cap(meta.title, 80) || 'Published demo',
           reason: cap(meta.reason, 80),
           server: meta.server === 'MIX' ? 'MIX' : 'PUBLIC',
           map: cap(meta.map, 64),
@@ -164,20 +209,20 @@ export async function listPublished(bucket, limit = 100) {
    f32 track_time @+76, i32×3. duration = sum of track_time. */
 export function parseDemoInfo(u8) {
   const n = u8.length;
-  if (n < 548) return { ok: false, error: 'الملف صغير جدًا — ليس ملف ديمو سليمًا.' };
+  if (n < 548) return { ok: false, error: 'File is too small — not a valid demo file.' };
   if (u8[0] !== 0x48 || u8[1] !== 0x4C || u8[2] !== 0x44 || u8[3] !== 0x45 ||
       u8[4] !== 0x4D || u8[5] !== 0x4F || u8[6] !== 0 || u8[7] !== 0)
-    return { ok: false, error: 'الملف ليس ديمو HLDEMO صالحًا.' };
+    return { ok: false, error: 'Not a valid HLDEMO demo file.' };
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const demoProto = dv.getInt32(8, true), netProto = dv.getInt32(12, true);
   let map = '';
   for (let i = 16; i < 276 && u8[i]; i++) map += String.fromCharCode(u8[i]);
   map = cap(map, 64);
   const dirOff = dv.getInt32(540, true);
-  if (dirOff < 544 || dirOff + 4 > n) return { ok: false, error: 'جدول الديمو تالف — تعذر قراءة المدة.' };
+  if (dirOff < 544 || dirOff + 4 > n) return { ok: false, error: 'Demo directory is corrupt — could not read the duration.' };
   const count = dv.getInt32(dirOff, true);
   if (count < 0 || count > 100000 || dirOff + 4 + count * 92 > n)
-    return { ok: false, error: 'جدول الديمو تالف — تعذر قراءة المدة.' };
+    return { ok: false, error: 'Demo directory is corrupt — could not read the duration.' };
   let total = 0;
   for (let i = 0; i < count; i++) {
     total += dv.getFloat32(dirOff + 4 + i * 92 + 76, true);
