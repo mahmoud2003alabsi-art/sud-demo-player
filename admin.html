@@ -279,8 +279,9 @@ input[type=color]{width:52px;height:38px;padding:4px;cursor:pointer;vertical-ali
       <label for="demoTitle">Demo title</label>
       <input id="demoTitle" type="text" maxlength="80" placeholder="Title as it will appear to visitors">
       <div class="scanbox" id="demoScan" hidden>
-        <div><b id="scanRecorder" dir="ltr">—</b><span class="mut"> — recorder (demo owner)</span></div>
+        <div><b id="scanRecorder" dir="ltr">—</b><span class="mut"> — recorded player</span></div>
         <div class="scanplayers" id="scanPlayers" dir="ltr"></div>
+        <div id="scanMatch" dir="ltr" style="font-size:11.5px"></div>
       </div>
       <p id="demoUploadStatus" class="hint" role="status" aria-live="polite">Pick a file to start.</p>
       <progress id="demoProgress" max="100" value="0" hidden style="width:100%"></progress>
@@ -600,25 +601,75 @@ function scanDemoNames(u8) {
   }
   return out;
 }
-let scannedPlayers = [], scannedRecorder = '';
+let scannedPlayers = [], scannedRecorder = '', scannedFileBase = '';
+/* Auto-pick the recorded player: fuzzy-match the demo file name (and the
+   typed title) against the player names extracted from the demo bytes.
+   Score = best of containment, 4-char token overlap and edit-distance ratio. */
+function _normName(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function _lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = new Array(n + 1), cur = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+function nameScore(needle, hay) {
+  const a = _normName(needle), b = _normName(hay);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  let sc = 0;
+  if (b.includes(a)) sc = Math.max(sc, a.length / b.length);
+  if (a.includes(b)) sc = Math.max(sc, b.length / a.length);
+  const at = new Set(a.match(/.{1,4}/g) || []), bt = new Set(b.match(/.{1,4}/g) || []);
+  let inter = 0; for (const t of at) if (bt.has(t)) inter++;
+  if (at.size && bt.size) sc = Math.max(sc, (2 * inter) / (at.size + bt.size));
+  sc = Math.max(sc, 1 - _lev(a, b) / Math.max(a.length, b.length));
+  return sc;
+}
+function applyRecorderPick(title) {
+  const el = $('scanRecorder'), note = $('scanMatch');
+  let best = null, bestScore = 0, bestVia = '';
+  for (const p of scannedPlayers) {
+    for (const [via, q] of [['file name', scannedFileBase], ['title', title]]) {
+      if (!q) continue;
+      const v = nameScore(q, p);
+      if (v > bestScore) { bestScore = v; best = p; bestVia = via; }
+    }
+  }
+  if (best && bestScore >= 0.5) {
+    scannedRecorder = best;
+    note.textContent = 'Matched ' + best + ' via ' + bestVia + ' (' + Math.round(bestScore * 100) + '% similarity)';
+  } else if (scannedPlayers.length) {
+    scannedRecorder = scannedPlayers[0];
+    note.textContent = 'No name similarity with file/title — using the first detected name';
+  } else { scannedRecorder = ''; note.textContent = ''; }
+  el.textContent = scannedRecorder || '—';
+}
+$('demoTitle').addEventListener('input', () => applyRecorderPick($('demoTitle').value));
 $('demoFile').addEventListener('change', async () => {
-  scannedPlayers = []; scannedRecorder = '';
+  scannedPlayers = []; scannedRecorder = ''; scannedFileBase = '';
   const file = $('demoFile').files[0];
-  $('demoTitle').value = file ? file.name.replace(/\.dem$/i, '').slice(0, 80) : '';
+  const base = file ? file.name.replace(/\.dem$/i, '') : '';
+  scannedFileBase = base.replace(/[_.-]+/g, ' ').trim();
+  $('demoTitle').value = base.slice(0, 80);
   const box = $('demoScan'), st = $('demoUploadStatus');
   if (!file) { box.hidden = true; st.textContent = 'Pick a file to start.'; return; }
   st.textContent = 'Reading the demo for player names…';
   try {
     const u8 = new Uint8Array(await file.arrayBuffer());
     scannedPlayers = scanDemoNames(u8);
-    scannedRecorder = scannedPlayers[0] || '';
-    $('scanRecorder').textContent = scannedRecorder || '—';
     $('scanPlayers').textContent = scannedPlayers.length
       ? scannedPlayers.length + ' players detected: ' + scannedPlayers.join(', ')
       : 'No player names found in this demo.';
+    applyRecorderPick($('demoTitle').value);
     box.hidden = false;
     st.textContent = scannedPlayers.length
-      ? 'Recorder and players detected — add a title and publish.'
+      ? 'Recorded player and players detected — add a title and publish.'
       : 'Add a title and publish.';
   } catch (e) { box.hidden = true; st.textContent = 'Could not read the file: ' + e; }
 });
@@ -642,7 +693,7 @@ $('demoPublishBtn').addEventListener('click', () => {
     let result; try { result = JSON.parse(xhr.responseText); } catch { result = null; }
     if (xhr.status >= 200 && xhr.status < 300 && result && result.ok) {
       progress.value = 100;
-      const rec = result.recorder ? ' Recorder: ' + result.recorder + '.' : '';
+      const rec = result.recorder ? ' Recorded player: ' + result.recorder + '.' : '';
       const npl = result.players ? ' ' + result.players.length + ' players detected.' : '';
       status.textContent = 'Uploaded and published. Map: ' + result.map + ', duration: ' + Math.floor(result.duration / 60) + ':' + String(result.duration % 60).padStart(2, '0') + '.' + rec + npl + ' The card may take up to 30s to appear.';
       $('demoFile').value = ''; $('demoTitle').value = ''; $('demoScan').hidden = true;
