@@ -18188,7 +18188,17 @@ class qm {
     if (this.running) return;
     this.running = !0;
     const e = () => {
-      this.running && (this.render(t()), requestAnimationFrame(e));
+      if (!this.running) return;
+      // v113: a throwing frame must never kill the loop — playback survives
+      // renderer/WebGL/HUD hiccups (the "demo freezes suddenly" class of
+      // bugs). The error is logged at most once per 5s instead of spamming.
+      try {
+        this.render(t());
+      } catch (n) {
+        const r = performance.now();
+        (!this._lastFrameErr || r - this._lastFrameErr > 5e3) && (this._lastFrameErr = r, console.warn("[cs-viewer] frame error suppressed:", (n && n.message) || n));
+      }
+      requestAnimationFrame(e);
     };
     requestAnimationFrame(e);
   }
