@@ -18420,6 +18420,70 @@ canvas {
 .spec-name.ct { color: #6fb7ff; }
 .spec-name.u { color: #d9d9d9; }
 
+/* --- followed-player health chip (v112) ---
+   One glance at the followed player's health. Fresh values are bright,
+   ≤8s-old HLTV-attributed values are dimmed with "≈", and "—" means the
+   demo file genuinely has no health for this player (never invented). */
+.follow-hp {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 70px;
+  z-index: 26;
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.66);
+  border: 1px solid rgba(255, 176, 0, 0.28);
+  pointer-events: auto;
+  user-select: none;
+  font-family: Verdana, "Segoe UI", Tahoma, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.follow-hp[hidden] { display: none; }
+.follow-hp .fh-name {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(226, 232, 240, 0.88);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+}
+.follow-hp .fh-num {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: #4ade80;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+}
+.follow-hp .fh-num svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8)); }
+.follow-hp.mid .fh-num { color: #ffb000; }
+.follow-hp.low .fh-num { color: #ff5a4e; }
+.follow-hp.na .fh-num { color: rgba(203, 213, 225, 0.6); font-size: 19px; }
+.follow-hp.na .fh-num svg { opacity: 0.35; }
+.follow-hp.stale .fh-num { opacity: 0.62; }
+.follow-hp.stale::after {
+  content: "\\2248";
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 176, 0, 0.85);
+}
+:host(.spec-gui) .follow-hp { bottom: 118px; }
+
+@container (max-width: 720px) { .follow-hp { bottom: 66px; } .follow-hp .fh-name { max-width: 118px; } }
+@media (max-width: 720px) { .follow-hp { bottom: 66px; } .follow-hp .fh-name { max-width: 118px; } }
+:host(.spec-gui) .follow-hp { bottom: 124px; }
+@media (max-width: 720px) { :host(.spec-gui) .follow-hp { bottom: 116px; } }
+
 .hud { top: 62px; }
 
 /* While the spectator GUI is up, nothing player-related may sit outside it —
@@ -19222,6 +19286,44 @@ class Zo {
    * always draw. Series are timestamped, so scrubbing works exactly like
    * playback.
    */
+  /**
+   * Resolves the spectator-recorded SpecHealth that belongs to followed slot
+   * `slot` at replay time `e` (v111 semantics kept byte-for-byte: only the
+   * target the spectator was actually recording when the message arrived).
+   * Returns { valid, value }.
+   */
+  _specHpAt(n, e, slot) {
+    const m = ue(n.specHealth, e), recorded = ue(n.spectating, e);
+    // A health message is normally sent only when the value changes. Keep
+    // it until the recorded target changes or a later round timer arrives,
+    // rather than discarding an unchanged value after ten seconds.
+    const targetAtHealth = m !== null ? ue(n.spectating, m.t) : null;
+    const round = ue(n.roundTime, e);
+    let valid = m !== null && recorded !== null && recorded.slot === slot && targetAtHealth !== null && targetAtHealth.slot === slot && (!round || round.t <= m.t);
+    if (valid) for (let q = n.spectating.length - 1; q >= 0; q--) {
+      const change = n.spectating[q];
+      if (change.t > e) continue;
+      if (change.t <= m.t) break;
+      if (change.slot !== slot) { valid = false; break; }
+    }
+    return { valid, value: valid ? m.v : null };
+  }
+  /**
+   * Most recent SpecHealth attributed to `slot` within `maxAge` seconds of
+   * replay time `e`. The HLTV director revisits players, leaving a short
+   * tail of still-trustworthy values; anything older is refused rather
+   * than showing stale health as if it were current. Null when none.
+   */
+  _specHpRecent(n, e, slot, maxAge = 8) {
+    for (let q = n.specHealth.length - 1; q >= 0; q--) {
+      const m = n.specHealth[q];
+      if (m.t > e) continue;
+      if (e - m.t > maxAge) return null;
+      const rec = ue(n.spectating, m.t);
+      if (rec && rec.slot === slot) return { v: m.v, age: e - m.t };
+    }
+    return null;
+  }
   renderHud() {
     const t = this.replay;
     if (!t) return;
@@ -19259,26 +19361,59 @@ class Zo {
       if (_ && !this.viewer.isDead(_.slot, e)) {
         // SpecHealth belongs to the player actually recorded by spectator,
         // not necessarily the one chosen manually in this viewer. Never carry
-        // a previous target's health over a spectator switch.
-        const m = ue(n.specHealth, e), recorded = ue(n.spectating, e);
-        // A health message is normally sent only when the value changes. Keep
-        // it until the recorded target changes or a later round timer arrives,
-        // rather than discarding an unchanged value after ten seconds.
-        const targetAtHealth = m !== null ? ue(n.spectating, m.t) : null;
-        const round = ue(n.roundTime, e);
-        let valid = m !== null && recorded !== null && recorded.slot === g && targetAtHealth !== null && targetAtHealth.slot === g && (!round || round.t <= m.t);
-        if (valid) for (let q = n.spectating.length - 1; q >= 0; q--) {
-          const change = n.spectating[q];
-          if (change.t > e) continue;
-          if (change.t <= m.t) break;
-          if (change.slot !== g) { valid = false; break; }
-        }
-        if (valid) this._lastSpecHp = { slot: g, v: m.v };
+        // a previous target's health over a spectator switch (v112 helper).
+        const sp = this._specHpAt(n, e, g);
+        if (sp.valid) this._lastSpecHp = { slot: g, v: sp.value };
         // v111: keep the last known health for the same target instead of (—)
-        const E = valid ? ` (${cr(m.v)})` : this._lastSpecHp && this._lastSpecHp.slot === g ? ` (${cr(this._lastSpecHp.v)})` : " (—)";
+        const E = sp.valid ? ` (${cr(sp.value)})` : this._lastSpecHp && this._lastSpecHp.slot === g ? ` (${cr(this._lastSpecHp.v)})` : " (—)";
         this.ui.specName.textContent = `${_.name}${E}`, this.ui.specName.className = `spec-name ${eg(Ho(_, e))}`;
       } else
         this.ui.specName.textContent = _ ? `${_.name} (0)` : "", this.ui.specName.className = "spec-name";
+    }
+    // Followed-player health chip (v112): always visible while a player is
+    // followed and the recorder's big vitals box is not. Real data only —
+    // fresh SpecHealth, a ≤8s HLTV-attributed tail (dimmed "≈"), or "—"
+    // with an explanatory tooltip when the demo carries no health for
+    // this player.
+    {
+      const fh = this.ui.followHp;
+      if (i === null || o) fh.hidden = !0;
+      else {
+        const pl = t.players.find((m) => m.slot === i);
+        if (!pl) fh.hidden = !0;
+        else {
+          fh.hidden = !1;
+          this.ui.followHpName.textContent = pl.name;
+          const num = this.ui.followHpVal;
+          fh.classList.remove("mid", "low", "na", "stale");
+          if (this.viewer.isDead(i, e)) {
+            num.textContent = "0";
+            fh.title = `${pl.name} — dead`;
+          } else {
+            const sp = this._specHpAt(n, e, i);
+            if (sp.valid) {
+              this._lastSpecHp = { slot: i, v: sp.value };
+              const hv = cr(sp.value);
+              num.textContent = String(hv);
+              hv <= 20 ? fh.classList.add("low") : hv <= 49 && fh.classList.add("mid");
+              fh.title = `${pl.name} — health ${hv}`;
+            } else {
+              const rec = this._specHpRecent(n, e, i);
+              if (rec) {
+                const hv = cr(rec.v);
+                num.textContent = String(hv);
+                fh.classList.add("stale");
+                hv <= 20 ? fh.classList.add("low") : hv <= 49 && fh.classList.add("mid");
+                fh.title = `${pl.name} — last known health ${hv} (${Math.max(1, Math.round(rec.age))}s ago)`;
+              } else {
+                num.textContent = "\u2014";
+                fh.classList.add("na");
+                fh.title = `${pl.name} — this demo does not record this player's health (only the recorded / spectated player carries health data)`;
+              }
+            }
+          }
+        }
+      }
     }
     const h = ue(n.barTime, e);
     if (!n.isHltv && !a && n.localSlot === i && h && h.secs > 0 && e - h.t < h.secs * (1 - h.pct / 100)) {
@@ -19552,6 +19687,16 @@ class Zo {
     bt.type = "button", bt.textContent = "›", bt.title = "Next player", bt.setAttribute("aria-label", "Next player");
     const Pt = rt("div", "specbar specbar-bottom");
     Pt.append(St, mt, bt);
+    const fhChip = rt("div", "follow-hp");
+    fhChip.hidden = !0;
+    const fhName = rt("span", "fh-name");
+    fhName.textContent = "";
+    const fhNum = rt("span", "fh-num");
+    fhNum.innerHTML = Km;
+    const fhVal = rt("span", "fh-val");
+    fhVal.textContent = "\u2014";
+    fhNum.append(fhVal);
+    fhChip.append(fhName, fhNum);
     const Kt = rt("div", "vital-fill hp"), It = rt("span", "vital-num hp");
     It.textContent = "100";
     const ne = rt("div", "vital-fill armor"), D = rt("span", "vital-num armor");
@@ -19599,6 +19744,7 @@ class Zo {
       x,
       nt,
       Pt,
+      fhChip,
       Mt,
       K,
       st,
@@ -19632,6 +19778,9 @@ class Zo {
       specTimer: ft,
       specBottom: Pt,
       specName: mt,
+      followHp: fhChip,
+      followHpName: fhName,
+      followHpVal: fhVal,
       vitals: Mt,
       hpFill: Kt,
       hpNum: It,
